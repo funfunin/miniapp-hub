@@ -1793,6 +1793,20 @@ function addErrMsg(text, retryText){
   }
   log.appendChild(d); log.scrollTop=log.scrollHeight;
 }
+/* Auto-retry + automatic model failover.
+   The free text service sometimes refuses a request (402/429 when too many
+   come too fast from one IP) or is slow on one model. Sends go out
+   immediately — never a forced wait. On a failure the app retries by
+   itself: it alternates between the two models (selected -> other ->
+   selected -> ...), honors the Retry-After header on 402/429, and otherwise
+   backs off 5s -> 15s -> 45s. Each try times out after 30s. Only after all
+   tries fail does the error bubble with the manual retry button appear.
+   Honest limit: both models go through the same free service with the
+   same per-IP limit, so switching models does not always help — it helps
+   when one model's queue/load is the problem. Failover is a best-effort
+   fast path, not a guarantee. */
+var chatRetryDelays=[5000,15000,45000];
+var chatFetchTimeoutMs=30000;
 function askModel(userText){
   if (chatBusy) return;
   chatBusy=true;
@@ -1801,25 +1815,70 @@ function askModel(userText){
   var typing=document.createElement('div'); typing.className='msg bot typing';
   typing.innerHTML='답변을 작성하고 있어요 <span class="dots"><i></i><i></i><i></i></span>';
   log.appendChild(typing); log.scrollTop=log.scrollHeight;
-  var url='https://text.pollinations.ai/'+encodeURIComponent(buildPrompt(userText));
-  if (selectedModel.param) url+='?model='+encodeURIComponent(selectedModel.param);
-  fetch(url).then(function(res){
-    if (!res.ok) throw new Error('HTTP '+res.status);
-    return res.text();
-  }).then(function(text){
+  var startModel=selectedModel;
+  var attemptNo=0;
+  var lastWasRateLimit=false;
+  function setTypingText(t){ typing.innerHTML=t+' <span class="dots"><i></i><i></i><i></i></span>'; }
+  function modelForAttempt(n){ return (n%2===1)?startModel:MODELS[(MODELS.indexOf(startModel)+1)%MODELS.length]; }
+  function urlFor(m){ var u='https://text.pollinations.ai/'+encodeURIComponent(buildPrompt(userText)); if(m.param) u+='?model='+encodeURIComponent(m.param); return u; }
+  function finish(){ chatBusy=false; btn.disabled=false; btn.textContent='보내기'; }
+  function fail(){
     typing.remove();
-    var answer=(text||'').trim();
-    if (!answer) throw new Error('empty');
-    chatHistory.push({role:'assistant', text:answer});
-    touchConv(); saveConvs(); renderConvList();
-    addBotMsg(answer);
-  }).catch(function(){
-    typing.remove();
-    addErrMsg('답변을 가져오지 못했어요. 연결을 확인하고 다시 시도해 주세요.', userText);
-  }).then(function(){
-    chatBusy=false; btn.disabled=false; btn.textContent='보내기';
-  });
+    if (lastWasRateLimit) addErrMsg('너무 빨리 보냈어요. 잠시 쉬었다가 다시 시도해 주세요.', userText);
+    else addErrMsg('답변을 가져오지 못했어요. 연결을 확인하고 다시 시도해 주세요.', userText);
+    finish();
+  }
+  function attempt(){
+    attemptNo++;
+    var m=modelForAttempt(attemptNo);
+    var ctrl=null, timer=null;
+    try { ctrl=new AbortController(); } catch(e){ ctrl=null; }
+    if (ctrl){ timer=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, chatFetchTimeoutMs); }
+    var opts={}; if (ctrl) opts.signal=ctrl.signal;
+    fetch(urlFor(m), opts).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok){
+        var e=new Error('HTTP '+res.status);
+        e.status=res.status;
+        try{ e.retryAfter=res.headers&&res.headers.get?res.headers.get('Retry-After'):null; }catch(_){ e.retryAfter=null; }
+        throw e;
+      }
+      return res.text();
+    }).then(function(text){
+      var answer=(text||'').trim();
+      if (!answer) throw new Error('empty');
+      typing.remove();
+      if (m!==selectedModel && selectedModel===startModel){
+        selectedModel=m; renderModels();
+        addBotMsg(m.name+'로 바꿨어요. 여기가 더 빨리 답하네요.');
+      }
+      chatHistory.push({role:'assistant', text:answer});
+      touchConv(); saveConvs(); renderConvList();
+      addBotMsg(answer);
+      finish();
+    }).catch(function(err){
+      if (timer) clearTimeout(timer);
+      if (attemptNo<=3){
+        var rateLimited = err && (err.status===402 || err.status===429);
+        if (rateLimited) lastWasRateLimit=true;
+        var delay=0;
+        if (rateLimited){
+          var ra=err.retryAfter?parseInt(err.retryAfter,10):NaN;
+          if (!isNaN(ra)&&ra>0) delay=Math.min(ra*1000,120000);
+          else delay=chatRetryDelays[Math.min(attemptNo-1,chatRetryDelays.length-1)];
+          setTypingText('잠시만 기다려 주세요. 조금 있다가 다시 보낼게요');
+        } else {
+          setTypingText('다른 모델로 다시 물어볼게요');
+        }
+        setTimeout(attempt, delay);
+      } else {
+        fail();
+      }
+    });
+  }
+  attempt();
 }
+
 function sendChat(){
   var inp=document.getElementById('chatInput'); var v=inp.value.trim(); if(!v || chatBusy) return;
   addMyMsg(v);
