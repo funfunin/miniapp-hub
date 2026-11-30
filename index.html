@@ -159,6 +159,39 @@
   .picon.t-browser{background-color:#e8eef7;background-image:radial-gradient(rgba(74,144,194,.14) 1.3px,transparent 1.3px);background-size:13px 13px;color:#4a90c2}
   .picon.t-game{background-color:#e6f4e1;background-image:radial-gradient(rgba(84,140,52,.15) 1.3px,transparent 1.3px);background-size:13px 13px;color:#4c8a38}
   @media (prefers-color-scheme: dark){ .picon.t-game{background-color:#26371f;color:#a5d68f} }
+  .picon.t-earn{background-color:#e0f3e4;background-image:radial-gradient(rgba(31,138,76,.15) 1.3px,transparent 1.3px);background-size:13px 13px;color:#1f8a4c}
+  @media (prefers-color-scheme: dark){ .picon.t-earn{background-color:#1e3324;color:#8fd6a4} }
+  /* EARN APP — 수익 관리 */
+  #view-earn .data-card{margin-top:14px}
+  #view-earn .data-card:first-of-type{margin-top:4px}
+  .earn-rows{position:relative;display:flex;flex-direction:column}
+  .earn-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .earn-row:last-child{border-bottom:0;padding-bottom:1px}
+  .earn-row>span{color:var(--muted);flex:0 0 auto}
+  .earn-row>b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.01em}
+  .earn-row>b small{font-weight:700;color:var(--muted);font-size:11.5px}
+  .earn-up{color:var(--ok)}
+  .earn-down{color:var(--coral)}
+  .earn-pos{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface2);padding:11px 12px;margin-top:9px}
+  .earn-pos-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .earn-side{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;line-height:1.2}
+  .earn-side.long{background:#e2f4e6;color:#1f8a4c}
+  .earn-side.short{background:var(--coral-soft);color:var(--coral)}
+  @media (prefers-color-scheme: dark){ .earn-side.long{background:#1e3324;color:#8fd6a4} }
+  .earn-pos-head .earn-upnl{margin-left:auto;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .earn-pos-meta{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.65;font-variant-numeric:tabular-nums}
+  .earn-pos-meta b{color:var(--ink);font-weight:700}
+  .earn-tpsl{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+  .earn-tpsl.hit-sl,.earn-tpsl.hit-tp{color:#fff;border-color:transparent}
+  .earn-tpsl.hit-sl{background:var(--coral)}
+  .earn-tpsl.hit-tp{background:var(--ok)}
+  .earn-bot{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;font-weight:700;position:relative}
+  .earn-bot i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block;flex:0 0 auto}
+  .earn-bot.alive i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+  .earn-bot.dead i{background:var(--coral)}
+  .earn-bot span{color:var(--muted);font-weight:600}
+  .earn-empty{position:relative;font-size:13px;color:var(--muted);padding:6px 0 2px}
+  .earn-updated{margin-top:14px}
   .picon.t-cal .cal-dow{font-size:10.5px;font-weight:800;color:var(--coral);letter-spacing:.04em}
   .picon.t-cal .cal-day{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
   .papp .plabel{font-size:12px;font-weight:600;letter-spacing:-.01em;text-align:center;line-height:1.3}
@@ -610,6 +643,10 @@
             <span class="picon t-game" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.5h11l1.8 8.2a2.4 2.4 0 0 1-4.3 1.7L13.6 16H10.4l-1.4 2.4a2.4 2.4 0 0 1-4.3-1.7L6.5 8.5Z"/><path d="M8.6 11.6v3M7.1 13.1h3"/><circle cx="15.6" cy="12.2" r=".4" fill="currentColor"/><circle cx="17" cy="14" r=".4" fill="currentColor"/></svg></span>
             <span class="plabel">스택 타워</span>
           </button>
+          <button class="papp" id="gridEarn" data-app="earn" aria-label="수익 관리 앱 열기">
+            <span class="picon t-earn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/><path d="M6.2 9.6h.01M17.8 14.4h.01" stroke-width="2.6"/></svg></span>
+            <span class="plabel">수익 관리</span>
+          </button>
         </div>
         <div class="home-empty" id="homeEmpty">바로가기가 없어요.<br>아래에서 밀어 올려 서랍에서 + 를 눌러 추가해 보세요.</div>
         <div class="wall-dots" aria-hidden="true"><i></i><i></i></div>
@@ -969,6 +1006,47 @@
       </div>
       <p class="snap-info">검색하면 DuckDuckGo 결과가 텔레그램 브라우저에서 열려요. 이 앱은 계산기 암호로만 열 수 있어요.</p>
     </section>
+
+    <!-- EARN APP — 수익 관리: 페맥스 선물 · Hypercall 옵션 · 1xBet · make.fun.
+         Data comes from the read-only /api/earn endpoint (code-only bot,
+         no agent tokens); on any fetch failure the last saved seed values
+         below are shown with a fallback notice. -->
+    <section class="view" id="view-earn">
+      <div class="gallery-top">
+        <h2>수익 관리</h2>
+      </div>
+      <div class="gallery-status">
+        <span class="live-status" id="earnStatus"><i></i><span>불러오는 중</span></span>
+        <button class="refresh-btn" id="earnRefreshBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span id="earnRefreshLabel">새로고침</span></button>
+      </div>
+
+      <div class="data-card">
+        <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9 11l3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></span>전체 요약</h3>
+        <div class="earn-rows" id="earnSummary"></div>
+      </div>
+
+      <div class="data-card">
+        <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/></svg></span>페맥스 선물</h3>
+        <div id="earnPhemex"></div>
+      </div>
+
+      <div class="data-card">
+        <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5"/><path d="M9.5 19V5"/><path d="M15 19v-8"/><path d="M20 19V7.5"/></svg></span>Hypercall 옵션</h3>
+        <div id="earnHypercall"></div>
+      </div>
+
+      <div class="data-card">
+        <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A8.5 8.5 0 0 1 12 3.5c.8 2 2.6 3 4.7 3.1A8.5 8.5 0 0 1 20 15.5"/><path d="M12 20.5a8.5 8.5 0 0 1-8-5c2.1-.1 3.9-1.1 4.7-3.1.6 1.5 1.8 2.6 3.3 3.1 1.5-.5 2.7-1.6 3.3-3.1.8 2 2.6 3 4.7 3.1a8.5 8.5 0 0 1-8 5Z"/></svg></span>1xBet</h3>
+        <div id="earnOnexbet"></div>
+      </div>
+
+      <div class="data-card">
+        <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-1.6 7 4.8-2.6 4.8 2.6-1.6-7"/></svg></span>make.fun 바운티</h3>
+        <div id="earnMakefun"></div>
+      </div>
+
+      <p class="chat-note earn-updated">마지막 업데이트: <span id="earnUpdated">—</span></p>
+    </section>
   </main>
 
   <footer id="pageFooter">인벤 게시글 제목·작성자·수치는 게시판에서 가져온 것으로, 원문은 각 글 링크에서 확인하세요.</footer>
@@ -1084,7 +1162,7 @@ function shuffleInPlace(arr){
 }
 
 /* view switching */
-var views={home:'view-home', free:'view-free', gallery:'view-gallery', bsky:'view-bsky', x:'view-x', watch:'view-watch', nimi:'view-nimi', browser:'view-browser', clock:'view-clock', calendar:'view-calendar', calc:'view-calc', game:'view-game', ddg:'view-ddg'};
+var views={home:'view-home', free:'view-free', gallery:'view-gallery', bsky:'view-bsky', x:'view-x', watch:'view-watch', nimi:'view-nimi', browser:'view-browser', clock:'view-clock', calendar:'view-calendar', calc:'view-calc', game:'view-game', earn:'view-earn', ddg:'view-ddg'};
 var titles={
   home:['미니앱 홈','홈 화면에서 앱 아이콘을 눌러 실행하세요'],
   free:['무료모델','무료 모델을 골라 대화하는 앱'],
@@ -1098,6 +1176,7 @@ var titles={
   calendar:['달력','달력 앱'],
   calc:['계산기','계산기 앱'],
   game:['스택 타워','블록을 쌓아 올리는 미니게임'],
+  earn:['수익 관리','페맥스·옵션·1xBet·메이크펀 수익 한눈에 보기'],
   ddg:['DuckDuckGo','숨은 검색 앱']
 };
 var currentView='home';
@@ -1126,6 +1205,7 @@ function show(name){
   if (name==='bsky' && typeof bskyFetch==='function') bskyFetch();
   if (name==='x' && typeof xFetch==='function'){ if(xLoaded){ xReshuffleCached(); renderX(); } else if(typeof xAutoFetchOnOpen==='function') xAutoFetchOnOpen(); else renderX(); }
   if (name==='calendar' && typeof renderCalendar==='function') renderCalendar();
+  if (name==='earn' && typeof earnLoad==='function') earnLoad();
 }
 document.getElementById('backBtn').addEventListener('click', function(){ if(typeof drawerOpen!=='undefined' && drawerOpen){ closeDrawer(); return; } show('home'); });
 if (tg && tg.BackButton){ try{ tg.BackButton.onClick(function(){ if(typeof drawerOpen!=='undefined' && drawerOpen){ closeDrawer(); return; } show('home'); }); }catch(e){} }
@@ -1135,7 +1215,7 @@ document.getElementById('dockHome').addEventListener('click', function(){ show('
 
 /* PHONE HOME — drag to reorder home icons (order persists in localStorage),
    app drawer (swipe up from the bottom of home / handle tap). */
-var APP_VIEW={free:'free',gallery:'gallery',bsky:'bsky',x:'x',clock:'clock',calendar:'calendar',calc:'calc',watch:'watch',nimi:'nimi',browser:'browser',game:'game'};
+var APP_VIEW={free:'free',gallery:'gallery',bsky:'bsky',x:'x',clock:'clock',calendar:'calendar',calc:'calc',watch:'watch',nimi:'nimi',browser:'browser',game:'game',earn:'earn'};
 var homeGrid=document.querySelector('#view-home .appgrid');
 /* ALL home buttons, captured once at startup BEFORE the shortcuts filter
    runs: the canonical full app list (drawer source). The hidden
@@ -4634,6 +4714,228 @@ allHomeBtns.forEach(function(el){
   var v=APP_VIEW[k];
   if(v) el.addEventListener('click', function(){ show(v); });
 });
+
+/* EARN APP — 수익 관리. Read-only public endpoint, refreshed by code only
+   (no secrets in this page). Any failure (network, timeout, non-JSON,
+   unexpected shape) falls back to the seed snapshot below and says so. */
+var EARN_API='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/earn';
+var EARN_SEED={
+  phemex:{ total:4.9846, available:4.9029, used:0.0817,
+    positions:[
+      {symbol:'XRP', side:'long', qty:0.1, entry:0.9411, upnl:-0.00071, leverage:10, margin:0.00941},
+      {symbol:'SOL', side:'long', qty:0.01, entry:71.62, upnl:-0.0032, leverage:10, margin:0.07162}
+    ],
+    bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:50 }
+  },
+  hypercall:{ openCount:6, expiries:[{date:'12/01', count:2},{date:'12/04', count:4}], available:3.14, value:4.05 },
+  onexbet:{ account:'1896523689', balance:166184.28,
+    coupons:[ {match:'CSKA 모스크바 승', odds:1.381, stake:10000, type:'싱글', no:'91615978773', start:'2026-12-01 01:30 KST'} ]
+  },
+  makefun:{ awards:0, submittedNote:'그 외 다수 제출됨',
+    bounties:[
+      {name:'token-radar-01', prize:1325, note:'마감 12/14'},
+      {name:'gta6-twitch', prize:250, note:'결과 12/04'},
+      {name:'trophy-rarity', prize:250, note:'마감 12/10'},
+      {name:'tiny-chess', prize:500, note:'제출됨'},
+      {name:"news-image-20261127 'Prime Pendulum'", prize:null, note:'결과 12/13'}
+    ]
+  }
+};
+function earnEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function earnPick(o, keys){ if(!o||typeof o!=='object') return undefined; for(var i=0;i<keys.length;i++){ if(o[keys[i]]!==undefined&&o[keys[i]]!==null) return o[keys[i]]; } return undefined; }
+function earnNum(v, dflt){ var n=(typeof v==='string')?parseFloat(v.replace(/,/g,'')):parseFloat(v); return isFinite(n)?n:dflt; }
+function earnFmt(n, dec){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function earnSigned(n, dec){ return (n>0?'+':'')+earnFmt(n, dec); }
+function earnPnlCls(n){ return n>0?'earn-up':(n<0?'earn-down':''); }
+
+function earnNormalize(raw){
+  if(!raw||typeof raw!=='object') return null;
+  var d=(raw.data&&typeof raw.data==='object')?raw.data:raw;
+  var px=earnPick(d,['phemex','pemax','futures']);
+  var hc=earnPick(d,['hypercall','options']);
+  var xb=earnPick(d,['onexbet','1xbet','xbet','bet']);
+  var mf=earnPick(d,['makefun','make_fun','makeFun']);
+  if(!px&&!hc&&!xb&&!mf) return null;
+  var out=JSON.parse(JSON.stringify(EARN_SEED));
+  if(px&&typeof px==='object'){
+    out.phemex.total=earnNum(earnPick(px,['total','balance','totalUsdt']), out.phemex.total);
+    out.phemex.available=earnNum(earnPick(px,['available','free','availableUsdt']), out.phemex.available);
+    out.phemex.used=earnNum(earnPick(px,['used','inUse','usedUsdt','marginUsed']), out.phemex.used);
+    var pos=earnPick(px,['positions','openPositions']);
+    if(Array.isArray(pos)){
+      out.phemex.positions=pos.map(function(p){
+        return {
+          symbol:String(earnPick(p,['symbol','pair','market'])||''),
+          side:(/short|숏/i.test(String(earnPick(p,['side','direction'])||''))?'short':'long'),
+          qty:earnNum(earnPick(p,['qty','quantity','size','amount']), 0),
+          entry:earnNum(earnPick(p,['entry','entryPrice','price','avgPrice']), 0),
+          upnl:earnNum(earnPick(p,['upnl','unrealizedPnl','pnl','unrealisedPnl']), 0),
+          leverage:earnNum(earnPick(p,['leverage','lev']), 0),
+          margin:earnNum(earnPick(p,['margin','marginUsdt']), 0)
+        };
+      });
+    }
+    var bot=earnPick(px,['bot','liveBot']);
+    if(bot&&typeof bot==='object'){
+      var alive=earnPick(bot,['alive','running']);
+      if(typeof alive==='string') alive=/alive|run|on|true/i.test(alive);
+      out.phemex.bot.alive=!!alive;
+      out.phemex.bot.cycleSec=earnNum(earnPick(bot,['cycleSec','cycle','intervalSec']), out.phemex.bot.cycleSec);
+      out.phemex.bot.lastCycle=String(earnPick(bot,['lastCycle','last_cycle','lastRun','lastCycleAt'])||'');
+      out.phemex.bot.stopLoss=earnNum(earnPick(bot,['stopLoss','sl']), out.phemex.bot.stopLoss);
+      out.phemex.bot.takeProfit=earnNum(earnPick(bot,['takeProfit','tp']), out.phemex.bot.takeProfit);
+    } else if(typeof bot==='boolean'){ out.phemex.bot.alive=bot; }
+  }
+  if(hc&&typeof hc==='object'){
+    out.hypercall.openCount=earnNum(earnPick(hc,['openCount','open','count','total']), out.hypercall.openCount);
+    out.hypercall.available=earnNum(earnPick(hc,['available','free','cash']), out.hypercall.available);
+    out.hypercall.value=earnNum(earnPick(hc,['value','totalValue','evaluation','equity']), out.hypercall.value);
+    var ex=earnPick(hc,['expiries','byExpiry','expiryCounts']);
+    if(Array.isArray(ex)){
+      out.hypercall.expiries=ex.map(function(e){ return {date:String(earnPick(e,['date','expiry','label'])||''), count:earnNum(earnPick(e,['count','n']),0)}; });
+    } else if(ex&&typeof ex==='object'){
+      out.hypercall.expiries=Object.keys(ex).map(function(k){ return {date:k, count:earnNum(ex[k],0)}; });
+    }
+  }
+  if(xb&&typeof xb==='object'){
+    out.onexbet.account=String(earnPick(xb,['account','accountId','accountNo','id'])||out.onexbet.account);
+    out.onexbet.balance=earnNum(earnPick(xb,['balance','lbp','balanceLbp']), out.onexbet.balance);
+    var cp=earnPick(xb,['coupons','openCoupons','bets']);
+    if(Array.isArray(cp)){
+      out.onexbet.coupons=cp.map(function(c){
+        return {
+          match:String(earnPick(c,['match','event','game','title'])||''),
+          odds:earnNum(earnPick(c,['odds','odd','coefficient']), 0),
+          stake:earnNum(earnPick(c,['stake','amount','lbp']), 0),
+          type:String(earnPick(c,['type','kind'])||'싱글'),
+          no:String(earnPick(c,['no','number','id','couponNo'])||''),
+          start:String(earnPick(c,['start','startTime','kickoff','startsAt'])||'')
+        };
+      });
+    }
+  }
+  if(mf&&typeof mf==='object'){
+    out.makefun.awards=earnNum(earnPick(mf,['awards','won','totalAwards','prizeWon']), out.makefun.awards);
+    out.makefun.submittedNote=String(earnPick(mf,['submittedNote','note','submitted'])||out.makefun.submittedNote);
+    var bo=earnPick(mf,['bounties','active','list']);
+    if(Array.isArray(bo)){
+      out.makefun.bounties=bo.map(function(b){
+        var pr=earnPick(b,['prize','reward','amount']);
+        return { name:String(earnPick(b,['name','title','id'])||''), prize:(pr===undefined?null:earnNum(pr,null)), note:String(earnPick(b,['note','deadline','resultDate','status'])||'') };
+      });
+    }
+  }
+  return out;
+}
+
+function earnRender(d){
+  var px=d.phemex, hc=d.hypercall, xb=d.onexbet, mf=d.makefun;
+  /* summary */
+  document.getElementById('earnSummary').innerHTML=
+    '<div class="earn-row"><span>페맥스 선물 잔액</span><b>'+earnFmt(px.total,4)+' <small>USDT</small></b></div>'+
+    '<div class="earn-row"><span>Hypercall 평가액</span><b>$'+earnFmt(hc.value,2)+'</b></div>'+
+    '<div class="earn-row"><span>1xBet 잔액</span><b>'+earnFmt(xb.balance,2)+' <small>LBP</small></b></div>'+
+    '<div class="earn-row"><span>make.fun 수상</span><b>$'+earnFmt(mf.awards,2)+'</b></div>';
+  /* phemex */
+  var h='<div class="earn-rows">'+
+    '<div class="earn-row"><span>총 잔액</span><b>'+earnFmt(px.total,4)+' <small>USDT</small></b></div>'+
+    '<div class="earn-row"><span>사용 가능</span><b>'+earnFmt(px.available,4)+' <small>USDT</small></b></div>'+
+    '<div class="earn-row"><span>사용 중 (마진)</span><b>'+earnFmt(px.used,4)+' <small>USDT</small></b></div></div>';
+  if(px.positions.length){
+    px.positions.forEach(function(p){
+      var pct=p.margin>0?(p.upnl/p.margin*100):0;
+      var sl=px.bot.stopLoss, tp=px.bot.takeProfit, tpsl, tpslCls='';
+      if(pct<=sl){ tpsl='손절 도달 ('+sl+'%)'; tpslCls=' hit-sl'; }
+      else if(pct>=tp){ tpsl='익절 도달 (+'+tp+'%)'; tpslCls=' hit-tp'; }
+      else { tpsl='손절 '+sl+'% · 익절 +'+tp+'% 범위 안'; }
+      h+='<div class="earn-pos"><div class="earn-pos-head">'+earnEsc(p.symbol)+
+        '<span class="earn-side '+(p.side==='short'?'short':'long')+'">'+(p.side==='short'?'숏':'롱')+'</span>'+
+        '<span class="earn-upnl '+earnPnlCls(p.upnl)+'">'+earnSigned(p.upnl,5)+' USDT</span></div>'+
+        '<div class="earn-pos-meta">수량 <b>'+earnFmt(p.qty,4)+'</b> · 진입가 <b>'+earnFmt(p.entry,4)+'</b>'+
+        (p.leverage?' · <b>'+p.leverage+'x</b>':'')+
+        ' · 마진 <b>'+earnFmt(p.margin,5)+' USDT</b><br>마진 대비 손익률 <b class="'+earnPnlCls(pct)+'">'+earnSigned(pct,2)+'%</b></div>'+
+        '<span class="earn-tpsl'+tpslCls+'">'+tpsl+'</span></div>';
+    });
+  } else {
+    h+='<p class="earn-empty">오픈 포지션이 없어요.</p>';
+  }
+  var botParts=[];
+  if(px.bot.lastCycle) botParts.push('마지막 사이클 '+px.bot.lastCycle);
+  if(px.bot.cycleSec) botParts.push(px.bot.cycleSec+'초마다 순환');
+  botParts.push('손절 '+px.bot.stopLoss+'% / 익절 +'+px.bot.takeProfit+'% (마진 기준)');
+  h+='<div class="earn-bot '+(px.bot.alive?'alive':'dead')+'"><i></i>실시간 봇 '+(px.bot.alive?'살아있음':'죽음')+'<span>'+earnEsc(botParts.join(' · '))+'</span></div>';
+  document.getElementById('earnPhemex').innerHTML=h;
+  /* hypercall */
+  var hh='<div class="earn-rows"><div class="earn-row"><span>오픈 포지션</span><b>'+hc.openCount+'개</b></div>';
+  hc.expiries.forEach(function(e){ hh+='<div class="earn-row"><span>만기 '+earnEsc(e.date)+'</span><b>'+e.count+'개</b></div>'; });
+  hh+='<div class="earn-row"><span>가용 금액</span><b>$'+earnFmt(hc.available,2)+'</b></div>'+
+      '<div class="earn-row"><span>총 평가액</span><b>$'+earnFmt(hc.value,2)+'</b></div></div>';
+  document.getElementById('earnHypercall').innerHTML=hh;
+  /* 1xbet */
+  var xh='<div class="earn-rows"><div class="earn-row"><span>잔액</span><b>'+earnFmt(xb.balance,2)+' <small>LBP</small></b></div>'+
+    '<div class="earn-row"><span>계정 번호</span><b>'+earnEsc(xb.account)+'</b></div></div>';
+  if(xb.coupons.length){
+    xb.coupons.forEach(function(c){
+      xh+='<div class="earn-pos"><div class="earn-pos-head">'+earnEsc(c.match)+
+        '<span class="earn-upnl">@'+earnFmt(c.odds,3)+'</span></div>'+
+        '<div class="earn-pos-meta">스테이크 <b>'+earnFmt(c.stake,0)+' LBP</b> · '+earnEsc(c.type)+
+        (c.no?' · 쿠폰 №'+earnEsc(c.no):'')+
+        (c.start?'<br>경기 시작 <b>'+earnEsc(c.start)+'</b>':'')+'</div></div>';
+    });
+  } else {
+    xh+='<p class="earn-empty">오픈 쿠폰이 없어요.</p>';
+  }
+  document.getElementById('earnOnexbet').innerHTML=xh;
+  /* make.fun */
+  var mh='<div class="earn-rows">';
+  mf.bounties.forEach(function(b){
+    mh+='<div class="earn-row"><span>'+earnEsc(b.name)+(b.note?' · '+earnEsc(b.note):'')+'</span><b>'+(b.prize==null?'':'$'+earnFmt(b.prize,0))+'</b></div>';
+  });
+  mh+='<div class="earn-row"><span>수상 합계</span><b>$'+earnFmt(mf.awards,2)+'</b></div></div>';
+  if(mf.submittedNote) mh+='<p class="earn-empty">'+earnEsc(mf.submittedNote)+'</p>';
+  document.getElementById('earnMakefun').innerHTML=mh;
+}
+
+var earnLoading=false;
+function earnLoad(){
+  if(earnLoading) return;
+  earnLoading=true;
+  var btn=document.getElementById('earnRefreshBtn');
+  var label=document.getElementById('earnRefreshLabel');
+  if(btn){ btn.disabled=true; btn.classList.add('spinning'); }
+  if(label) label.textContent='불러오는 중';
+  var done=false;
+  function finish(data, live){
+    if(done) return; done=true;
+    earnRender(data||EARN_SEED);
+    var st=document.getElementById('earnStatus');
+    if(st){
+      st.className='live-status'+(live?' is-live':' is-fallback');
+      st.innerHTML='<i></i><span>'+(live?'실시간 연결됨':'실시간 연결 안 됨 — 마지막으로 저장된 값 표시 중')+'</span>';
+    }
+    var now=new Date();
+    function p2(n){ return (n<10?'0':'')+n; }
+    var up=document.getElementById('earnUpdated');
+    if(up) up.textContent=p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds());
+    if(btn){ btn.disabled=false; btn.classList.remove('spinning'); }
+    if(label) label.textContent='새로고침';
+    earnLoading=false;
+  }
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } finish(null,false); }, 10000);
+  try{
+    fetch(EARN_API, {method:'GET', signal:ctrl?ctrl.signal:undefined}).then(function(res){
+      if(!res.ok) throw new Error('http '+res.status);
+      return res.json();
+    }).then(function(json){
+      clearTimeout(timer);
+      var norm=earnNormalize(json);
+      if(norm) finish(norm, true); else finish(null, false);
+    }).catch(function(){ clearTimeout(timer); finish(null, false); });
+  }catch(e){ clearTimeout(timer); finish(null, false); }
+}
+earnRender(EARN_SEED);
+document.getElementById('earnRefreshBtn').addEventListener('click', earnLoad);
 
 /* CALENDAR APP */
 var calNow=new Date(); var calY=calNow.getFullYear(), calM=calNow.getMonth();
