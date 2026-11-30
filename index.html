@@ -1650,8 +1650,17 @@ document.getElementById('browserReloadBtn').addEventListener('click', function()
   frame.src=browserCurrentUrl;
 });
 
-/* FREE MODEL — in-app chat via the keyless public Pollinations text API.
-   No registered provider key is ever embedded in this page. */
+/* FREE MODEL — in-app chat. Sends go to our own Cloady chat queue
+   (POST /api/chatq to enqueue, then GET /api/chatq?id=... to poll);
+   if the queue is unreachable, slow, or answers badly, the
+   keyless public Pollinations text API is the fallback. No registered
+   provider key is ever embedded in this page, and no token or key is
+   sent with any request. */
+var CHATQ_URL='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq';
+var chatQueuePollIntervalMs=2000; /* poll GET /api/chatq?id=... every 2s */
+var chatQueueTimeoutMs=60000; /* give the queue ~60s before falling back */
+var chatQueueEnqueueTimeoutMs=30000; /* give the enqueue POST 30s, then fall back */
+function chatQueueId(){ return 'q'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); }
 var MODELS=[
   {id:'default', name:'기본 무료 모델', provider:'Pollinations 공개 무료', desc:'키 없이 바로 쓰는 기본 대화 모델', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.6-.3-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.8h.01M12.5 10.8h.01M16.5 10.8h.01" stroke-width="2.6"/></svg>', alt:false, param:''},
   {id:'openai', name:'OpenAI (Pollinations)', provider:'Pollinations 공개 무료', desc:'Pollinations가 제공하는 OpenAI 모델', icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6L12 3Z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15ZM5 16l.6 1.5L7 18l-1.4.5L5 20l-.6-1.5L3 18l1.4-.5L5 16Z"/></svg>', alt:true, param:'openai'}
@@ -1793,18 +1802,30 @@ function addErrMsg(text, retryText){
   }
   log.appendChild(d); log.scrollTop=log.scrollHeight;
 }
-/* Auto-retry + automatic model failover.
-   The free text service sometimes refuses a request (402/429 when too many
-   come too fast from one IP) or is slow on one model. Sends go out
-   immediately — never a forced wait. On a failure the app retries by
-   itself: it alternates between the two models (selected -> other ->
-   selected -> ...), honors the Retry-After header on 402/429, and otherwise
-   backs off 5s -> 15s -> 45s. Each try times out after 30s. Only after all
-   tries fail does the error bubble with the manual retry button appear.
-   Honest limit: both models go through the same free service with the
-   same per-IP limit, so switching models does not always help — it helps
-   when one model's queue/load is the problem. Failover is a best-effort
-   fast path, not a guarantee. */
+/* Queue first, Pollinations fallback.
+   Every send enqueues the recent conversation (last 6 turns + the
+   current message) on our Cloady /api/chatq queue with the selected
+   model id, then polls GET /api/chatq?id=... every 2s for up to ~60s
+   (chatQueueTimeoutMs). The enqueue POST itself times out after 30s
+   (chatQueueEnqueueTimeoutMs). On a queue success the answer is shown
+   exactly like the Pollinations success path, but the picker never
+   switches (the server's provider choice stays invisible). On ANY
+   queue failure — enqueue network error / non-2xx / timeout, poll
+   timeout, poll network error, or a {"status":"error"} reply — the
+   app falls back to the direct Pollinations text service below,
+   unchanged:
+   Auto-retry + automatic model failover. The free text service
+   sometimes refuses a request (402/429 when too many come too fast
+   from one IP) or is slow on one model. Sends go out immediately —
+   never a forced wait. On a failure the app retries by itself: it
+   alternates between the two models (selected -> other -> selected
+   -> ...), honors the Retry-After header on 402/429, and otherwise
+   backs off 5s -> 15s -> 45s. Each try times out after 30s. Only after
+   all tries fail does the error bubble with the manual retry button
+   appear. Honest limit: both models go through the same free service
+   with the same per-IP limit, so switching models does not always
+   help — it helps when one model's queue/load is the problem.
+   Failover is a best-effort fast path, not a guarantee. */
 var chatRetryDelays=[5000,15000,45000];
 var chatFetchTimeoutMs=30000;
 function askModel(userText){
@@ -1827,6 +1848,54 @@ function askModel(userText){
     if (lastWasRateLimit) addErrMsg('너무 빨리 보냈어요. 잠시 쉬었다가 다시 시도해 주세요.', userText);
     else addErrMsg('답변을 가져오지 못했어요. 연결을 확인하고 다시 시도해 주세요.', userText);
     finish();
+  }
+  /* One queue attempt: POST the last 6 turns + the current message
+     (chatHistory already ends with the just-sent user message, so
+     slice(-7) is exactly those turns) to enqueue, then poll GET by id
+     every chatQueuePollIntervalMs until the job is done, errors, or
+     chatQueueTimeoutMs passes. An enqueue failure rejects immediately
+     (no waiting); a slow queue only costs the poll timeout. Any
+     failure rejects and the caller falls through to the Pollinations
+     retries below. */
+  function askChatQueue(){
+    var msgs=chatHistory.slice(-7).map(function(h){ return {role:h.role, text:h.text}; });
+    var qid=chatQueueId();
+    var deadline=Date.now()+chatQueueTimeoutMs;
+    var enqCtrl=null, enqTimer=null;
+    try { enqCtrl=new AbortController(); } catch(e){ enqCtrl=null; }
+    if (enqCtrl){ enqTimer=setTimeout(function(){ try{ enqCtrl.abort(); }catch(e){} }, chatQueueEnqueueTimeoutMs); }
+    function poll(){
+      if (Date.now()>=deadline) return Promise.reject(new Error('queue timeout'));
+      return fetch(CHATQ_URL+'?id='+encodeURIComponent(qid)).then(function(res){
+        if (!res.ok) throw new Error('HTTP '+res.status);
+        return res.json();
+      }).then(function(data){
+        if (!data || typeof data.status!=='string') throw new Error('bad queue reply');
+        if (data.status==='done'){
+          if (typeof data.answer!=='string' || !data.answer.trim()) throw new Error('bad answer');
+          return data.answer.trim();
+        }
+        if (data.status==='error') throw new Error('queue error');
+        if (Date.now()>=deadline) throw new Error('queue timeout');
+        return new Promise(function(resolve, reject){
+          setTimeout(function(){ poll().then(resolve, reject); }, chatQueuePollIntervalMs);
+        });
+      });
+    }
+    var enqOpts={method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:qid, messages:msgs, model:selectedModel.id})};
+    if (enqCtrl) enqOpts.signal=enqCtrl.signal;
+    return fetch(CHATQ_URL, enqOpts).then(function(res){
+      if (enqTimer) clearTimeout(enqTimer);
+      if (!res.ok) throw new Error('HTTP '+res.status);
+      return res.json();
+    }).then(function(data){
+      if (!data || data.status!=='pending') throw new Error('bad enqueue');
+      return poll();
+    }).catch(function(err){
+      if (enqTimer) clearTimeout(enqTimer);
+      throw err;
+    });
   }
   function attempt(){
     attemptNo++;
@@ -1876,7 +1945,18 @@ function askModel(userText){
       }
     });
   }
-  attempt();
+  /* Queue first, Pollinations fallback: try the queue; on any queue
+     failure fall back to the Pollinations retries. The queue success
+     path never switches the picker. */
+  askChatQueue().then(function(answer){
+    typing.remove();
+    chatHistory.push({role:'assistant', text:answer});
+    touchConv(); saveConvs(); renderConvList();
+    addBotMsg(answer);
+    finish();
+  }).catch(function(){
+    attempt();
+  });
 }
 
 function sendChat(){
