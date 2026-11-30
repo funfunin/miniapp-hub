@@ -392,10 +392,15 @@
   .chat-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px;padding:0 2px}
   /* FREE MODEL — saved conversations (localStorage only) */
   .conv-bar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 2px}
+  .conv-toggle{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink)}
   .conv-title{font-size:13px;font-weight:800;color:var(--muted)}
+  .conv-count{font-size:12px;font-weight:800;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .conv-chev{color:var(--muted);font-size:12px;transition:transform .15s}
+  .conv-toggle[aria-expanded="true"] .conv-chev{transform:rotate(180deg)}
+  .conv-panel{margin-top:8px}
   .conv-new{margin-left:auto;border:1.5px solid var(--teal);background:#e6f7f4;color:#067a6f;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
   @media (prefers-color-scheme: dark){ .conv-new{background:#0f2f2c;color:#5eead4} }
-  .conv-list{display:grid;gap:8px;margin-top:8px}
+  .conv-list{display:grid;gap:8px}
   .conv-item{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
   .conv-item.on{border-color:var(--teal)}
   .conv-item .ct{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;color:var(--ink)}
@@ -626,10 +631,16 @@
         <p>질문을 입력하면 <b>이 미니앱 안에서 바로</b> 답변이 옵니다. 앱이 닫히거나 봇 채팅으로 넘어가지 않습니다. 미니앱 안 채팅은 무료 모델로 답합니다.</p>
       </div>
       <div class="conv-bar">
-        <span class="conv-title">대화 목록</span>
+        <button class="conv-toggle" id="convToggleBtn" type="button" aria-expanded="false">
+          <span class="conv-title">대화 목록</span>
+          <span class="conv-count" id="convCount"></span>
+          <span class="conv-chev">▾</span>
+        </button>
         <button class="conv-new" id="convNewBtn" type="button">+ 새 대화</button>
       </div>
-      <div class="conv-list" id="convList"></div>
+      <div class="conv-panel" id="convPanel" hidden>
+        <div class="conv-list" id="convList"></div>
+      </div>
 
       <div class="chatbox">
         <div class="chat-log" id="chatLog">
@@ -1933,7 +1944,16 @@ function renderConvList(){
     });
     item.appendChild(ct); item.appendChild(del); list.appendChild(item);
   });
+  var cnt=document.getElementById('convCount'); if(cnt) cnt.textContent=chatConvs.length+'개';
 }
+function setConvPanel(open){
+  var panel=document.getElementById('convPanel');
+  var btn=document.getElementById('convToggleBtn');
+  if(!panel||!btn) return;
+  panel.hidden=!open;
+  btn.setAttribute('aria-expanded', open?'true':'false');
+}
+function isConvPanelOpen(){ var p=document.getElementById('convPanel'); return !!(p&&!p.hidden); }
 function renderChatLog(){
   var log=document.getElementById('chatLog'); if(!log) return; log.innerHTML='';
   var c=activeConv();
@@ -1971,6 +1991,9 @@ function initChatConvs(){
   chatHistory=activeConv().messages;
   renderConvList(); renderChatLog();
   var nb=document.getElementById('convNewBtn'); if(nb) nb.addEventListener('click', newConv);
+  setConvPanel(window.innerWidth>=700);
+  var ctb=document.getElementById('convToggleBtn');
+  if(ctb) ctb.addEventListener('click', function(){ setConvPanel(!isConvPanelOpen()); });
 }
 var chatHistory=[]; /* active conversation's messages: {role:'user'|'assistant', text} */
 var chatBusy=false;
