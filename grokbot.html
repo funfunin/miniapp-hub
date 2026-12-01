@@ -201,7 +201,7 @@
   <body>
     <div class="wrap">
      <div class="scrollbox">
-      <!-- 참여 모델 로스터: 두 폴백 체인에 들어 있는 무료 모델 전부.
+      <!-- 참여 모델 로스터: 실제로 답하는 무료 모델만.
            실제로 답한 모델은 세션 중 칩이 켜지고 횟수가 붙는다. -->
       <section class="roster" aria-label="참여 중인 무료 모델">
         <div class="roster-head">
@@ -210,8 +210,8 @@
         </div>
         <div class="chips" id="rosterChips"></div>
         <p class="roster-note">
-          <b>체인 A</b> Agnes 우선 · <b>체인 B</b> TokenHarbor 우선 — 앞 모델이 답하지 못하면
-          체인 안의 다른 무료 모델이 순서대로 이어받아요. 카드에 실제로 답한 모델명이 표시됩니다.
+          에이전트마다 전담 모델이 있어요 — <b>조사 Agnes</b> · <b>논리 TokenHarbor</b> · <b>반론 Cohere</b> · <b>리더 Llm7</b>.
+          전담 모델이 답하지 못하면 백업 모델이 이어받아요. 카드에 실제로 답한 모델명이 표시됩니다.
         </p>
       </section>
 
@@ -220,18 +220,18 @@
         <div class="agents">
           <div class="agent-intro">
             <div class="role"><i style="background:var(--research)"></i>조사 · Harper</div>
-            <p>사실과 배경부터 정리해요. 수치와 근거를 앞세우고, 불확실한 건 불확실하다고 밝혀요.</p>
-            <div class="chain">체인 A (Agnes 우선)</div>
+            <p>사실과 배경부터 정리해요. 생각 과정을 먼저 보여주고, 수치와 근거를 앞세워요.</p>
+            <div class="chain">전담 모델: Agnes</div>
           </div>
           <div class="agent-intro">
             <div class="role"><i style="background:var(--logic)"></i>논리 · Benjamin</div>
-            <p>계산·논증·코드를 단계별로 직접 풀고 검증해요. 결론만이 아니라 과정도 보여줘요.</p>
-            <div class="chain">체인 B (TokenHarbor 우선)</div>
+            <p>계산·논증·코드를 단계별로 직접 풀고 검증해요. 생각 과정부터 보여줘요.</p>
+            <div class="chain">전담 모델: TokenHarbor</div>
           </div>
           <div class="agent-intro">
             <div class="role"><i style="background:var(--counter)"></i>반론 · Lucas</div>
-            <p>일부러 반대쪽에 서서 맹점, 예외, 과장된 주장을 파고들어요. 세 답이 서로를 검증하게 돼요.</p>
-            <div class="chain">체인 A (Agnes 우선)</div>
+            <p>일부러 반대쪽에 서서 맹점, 예외, 과장된 주장을 파고들어요. 생각 과정과 비판 근거를 보여줘요.</p>
+            <div class="chain">전담 모델: Cohere</div>
           </div>
         </div>
         <div class="examples">
@@ -263,45 +263,46 @@
 /* ── 그록봇: 무료 모델 멀티 에이전트 ─────────────────────────────
    질문 하나에 조사·논리·반론 에이전트 3개가 병렬로 붙고, 리더가
    세 답을 하나로 종합한다. 호출은 Cloady 채팅 큐(/api/chatq)를
-   통한다. 큐는 model 파라미터로 두 개의 폴백 체인만 지원한다:
-     'default' = Agnes 우선 체인
-     'openai'  = TokenHarbor 우선 체인
-   앞 모델이 답하지 못하면 체인 안의 다른 무료 모델(Agnes,
-   TokenHarbor, Cohere, CommandCode, Crowllm, Gemini, Llm7,
-   Kenari, Iteracompute)이 순서대로 이어받는다. 완료 응답의
-   model 필드가 실제로 답한 모델이라, 카드에 그대로 표시한다.
-   Pollinations 폴백은 쓰지 않는다. */
+   통한다. 큐는 model 파라미터로 에이전트별 전담 모델(피커)을
+   받는다. 전담 모델이 답하지 못하면 백업 모델이 이어받는다.
+   완료 응답의 model 필드가 실제로 답한 모델이라, 카드에 그대로
+   표시한다. Pollinations 폴백은 쓰지 않는다.
+   전담 모델: 조사 Agnes · 논리 TokenHarbor · 반론 Cohere ·
+   리더 Llm7 (백업: CommandCode 등). Gemini/Kenari는 긴 질문에
+   불안정하고, Crowllm은 429, Iteracompute는 403이라 제외. */
 var CHATQ_URL='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq';
 var POLL_MS=2000;
-var ATTEMPT_MS=150000;       /* 체인 한 번 시도의 전체 제한 (등록 재시도 + 폴링) */
+var ATTEMPT_MS=150000;       /* 전담 모델 한 번 시도의 전체 제한 (등록 재시도 + 폴링) */
 var ENQ_TIMEOUT_MS=25000;    /* 등록 POST 한 번은 25초에서 끊고 다시 시도한다 */
 var ENQ_TRIES=4;             /* 등록 재시도 횟수 — 서버가 잠들어 있거나 재시작 중일 때의 연결 실패를 흡수 */
 
-var CHAINS={
-  A:{param:'default', label:'체인 A', first:'Agnes 우선'},
-  B:{param:'openai',  label:'체인 B', first:'TokenHarbor 우선'}
+var PICKERS={
+  agnes:{param:'agnes', label:'Agnes', fallback:'llm7'},
+  tokenharbor:{param:'tokenharbor', label:'TokenHarbor', fallback:'cohere'},
+  cohere:{param:'cohere', label:'Cohere', fallback:'commandcode'},
+  llm7:{param:'llm7', label:'Llm7', fallback:'agnes'},
+  commandcode:{param:'commandcode', label:'CommandCode', fallback:'llm7'}
 };
 var AGENTS=[
-  {key:'research', name:'조사', person:'Harper', color:'var(--research)', chain:'A',
-   role:'너는 멀티 에이전트 팀의 조사 담당 에이전트다. 임무는 질문에 답하는 데 필요한 사실·배경·맥락을 정확하게 정리하는 것이다. 핵심 사실부터 제시하고, 수치가 있으면 수치로 말하고, 불확실한 부분은 불확실하다고 밝혀라. 추측을 사실처럼 말하지 마라.'},
-  {key:'logic', name:'논리', person:'Benjamin', color:'var(--logic)', chain:'B',
-   role:'너는 멀티 에이전트 팀의 논리 담당 에이전트다. 임무는 질문을 단계별로 분석하고, 계산·논증·코드가 있으면 직접 풀고 검증하는 것이다. 결론만 말하지 말고 근거가 되는 계산 과정이나 논리 단계를 짧게 보여줘라. 틀릴 수 있는 지점을 스스로 한 번 점검해라.'},
-  {key:'counter', name:'반론', person:'Lucas', color:'var(--counter)', chain:'A',
-   role:'너는 멀티 에이전트 팀의 반론 담당 에이전트다. 임무는 흔히 나올 법한 답의 맹점을 일부러 파고드는 것이다. 반대 근거, 예외 상황, 간과된 대안, 과장된 주장을 찾아 지적해라. 단 억지 반론은 금지다. 실제로 성립하는 비판만 하고, 동의하는 부분은 동의한다고 밝혀라.'}
+  {key:'research', name:'조사', person:'Harper', color:'var(--research)', picker:'agnes',
+   role:'너는 멀티 에이전트 팀의 조사 담당 에이전트다. 임무는 질문에 답하는 데 필요한 사실·배경·맥락을 정확하게 정리하는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(어떤 사실을 확인할지, 어떤 근거를 쓸지), 그 다음 "답변"을 써라. 핵심 사실부터 제시하고, 수치가 있으면 수치로 말하고, 불확실한 부분은 불확실하다고 밝혀라. 추측을 사실처럼 말하지 마라.'},
+  {key:'logic', name:'논리', person:'Benjamin', color:'var(--logic)', picker:'tokenharbor',
+   role:'너는 멀티 에이전트 팀의 논리 담당 에이전트다. 임무는 질문을 단계별로 분석하고, 계산·논증·코드가 있으면 직접 풀고 검증하는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(문제를 어떻게 나눌지, 어떤 순서로 풀지), 그 다음 계산 과정과 결론을 써라. 틀릴 수 있는 지점을 스스로 한 번 점검해라.'},
+  {key:'counter', name:'반론', person:'Lucas', color:'var(--counter)', picker:'cohere',
+   role:'너는 멀티 에이전트 팀의 반론 담당 에이전트다. 임무는 흔히 나올 법한 답의 맹점을 일부러 파고드는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(어디가 의심스러운지, 어떤 반례를 찾을지), 그 다음 반대 근거, 예외 상황, 간과된 대안을 지적해라. 단 억지 반론은 금지다. 실제로 성립하는 비판만 하고, 동의하는 부분은 동의한다고 밝혀라.'}
 ];
-var LEADER_ROLE='너는 멀티 에이전트 팀의 리더다. 아래에 같은 질문에 대한 조사·논리·반론 에이전트의 답변이 있다. 세 답변을 검토해서 하나의 최종 답변으로 합쳐라. 답변이 서로 충돌하면 어느 쪽 근거가 더 강한지 판단해서 반영하고, 반론이 타당하면 최종 답변에 그 주의사항을 포함해라. 중복은 제거하고 질문에 대한 직접적인 답을 먼저 제시해라. 에이전트 답변을 그대로 나열하지 말고 네 문장으로 새로 써라.';
+var LEADER_ROLE='너는 멀티 에이전트 팀의 리더다. 아래에 같은 질문에 대한 조사·논리·반론 에이전트의 답변이 있다. 세 답변을 검토해서 하나의 최종 답변으로 합쳐라. 먼저 "검토 과정"으로 각 답변의 핵심 근거와 서로 충돌하는 지점을 2~3줄로 정리하고, 그 다음 최종 답변을 써라. 답변이 서로 충돌하면 어느 쪽 근거가 더 강한지 판단해서 반영하고, 반론이 타당하면 최종 답변에 그 주의사항을 포함해라. 중복은 제거하고 질문에 대한 직접적인 답을 먼저 제시해라. 에이전트 답변을 그대로 나열하지 말고 네 문장으로 새로 써라.';
+var LEADER_PICKER='llm7';
 
-/* 로스터: 체인에 포함된 무료 모델 제공자 전부 (APInex는 유료화되어 제외) */
+/* 로스터: 실제로 답하는 무료 모델만 (Gemini/Kenari는 긴 질문에
+   불안정, Crowllm 429, Iteracompute 403, APInex 유료화되어 제외).
+   match는 큐가 돌려주는 실제 모델 ID 기준으로 맞춘다. */
 var PROVIDERS=[
   {name:'Agnes AI',    match:function(m){ return m.indexOf('agnes')===0; }},
-  {name:'TokenHarbor', match:function(m){ return m.indexOf('mimo')===0 || m.indexOf('tokenharbor')>=0; }},
-  {name:'Cohere',      match:function(m){ return m.indexOf('command')===0 || m.indexOf('north')===0; }},
-  {name:'CommandCode', match:function(m){ return m.indexOf('commandcode')>=0; }},
-  {name:'Crowllm',     match:function(m){ return m.indexOf('crow')>=0; }},
-  {name:'Gemini',      match:function(m){ return m.indexOf('gemini')>=0; }},
-  {name:'Llm7',        match:function(m){ return m.indexOf('llm7')>=0; }},
-  {name:'Kenari',      match:function(m){ return m.indexOf('kenari')>=0; }},
-  {name:'Iteracompute',match:function(m){ return m.indexOf('itera')>=0; }}
+  {name:'TokenHarbor', match:function(m){ return m.indexOf('mimo')===0 || m.indexOf('deepseek')===0; }},
+  {name:'Cohere',      match:function(m){ return m.indexOf('command-r')===0; }},
+  {name:'CommandCode', match:function(m){ return m.indexOf('stealth')===0 || m.indexOf('glyph')>=0 || m.indexOf('commandcode')>=0; }},
+  {name:'Llm7',        match:function(m){ return m.indexOf('mistral')===0 || m.indexOf('nemo')>=0 || m.indexOf('llm7')>=0; }}
 ];
 var providerHits={}; /* 세션 안에서 실제로 답한 횟수 (메모리만, 저장 안 함) */
 
@@ -437,16 +438,16 @@ function askQueueOnce(messages, chainParam, token, onNote){
   }
   return attempt(1);
 }
-/* 1차 체인이 실패하면 반대 체인으로 한 번 더 시도한다 */
-function askChain(messages, chainKey, token, onNote){
-  var first=CHAINS[chainKey], second=CHAINS[chainKey==='A'?'B':'A'];
+/* 전담 모델이 실패하면 백업 모델로 한 번 더 시도한다 */
+function askPicker(messages, pickerKey, token, onNote){
+  var first=PICKERS[pickerKey], second=PICKERS[first.fallback];
   return askQueueOnce(messages, first.param, token, onNote).then(function(r){
-    r.chainUsed=first; r.retried=false; return r;
+    r.pickerUsed=first; r.retried=false; return r;
   }).catch(function(err){
     if(token.cancelled) throw err;
-    if(onNote) onNote('첫 번째 체인이 실패해 다른 체인으로 다시 시도하는 중…');
+    if(onNote) onNote('전담 모델이 답하지 못해 백업 모델로 다시 시도하는 중…');
     return askQueueOnce(messages, second.param, token, onNote).then(function(r){
-      r.chainUsed=second; r.retried=true; return r;
+      r.pickerUsed=second; r.retried=true; return r;
     });
   });
 }
@@ -463,7 +464,7 @@ function contextBlock(){
   return lines.join('\n')+'\n\n';
 }
 function agentMessages(agent, question){
-  var text='[역할 지시] '+agent.role+' 답변은 질문과 같은 언어로, 600자 안팎으로 간결하게 써라.\n\n'
+  var text='[역할 지시] '+agent.role+' 답변은 질문과 같은 언어로, 생각 과정과 답변을 합쳐 800자 안팎으로 간결하게 써라.\n\n'
     + contextBlock()
     + '[질문]\n'+question;
   return [{role:'user', text:text}];
@@ -528,7 +529,7 @@ function fillCardFoot(card, agent, result){
   card.footEl.innerHTML='';
   var mc=document.createElement('span'); mc.className='model-chip'; mc.textContent=result.model;
   var ct=document.createElement('span'); ct.className='chain-tag';
-  ct.textContent=result.chainUsed.label+' · '+result.chainUsed.first+(result.retried?' · 폴백으로 성공':'');
+  ct.textContent='전담 '+result.pickerUsed.label+(result.retried?' · 백업으로 성공':'');
   var el=document.createElement('span'); el.className='elapsed';
   el.textContent=Math.max(1,Math.round((Date.now()-card.startedAt)/1000))+'초';
   var cp=document.createElement('button'); cp.type='button'; cp.className='mini-btn'; cp.textContent='복사';
@@ -542,7 +543,7 @@ function failCard(card, agent, round, errMsg){
   setCardStatus(card,'failed','실패');
   card.bodyEl.innerHTML='';
   var p=document.createElement('div'); p.className='err-text';
-  p.textContent='답을 받지 못했어요. ('+errMsg+') 두 체인 모두 재시도까지 했지만 실패했습니다. 서버가 잠들어 있었을 수 있으니 잠시 뒤 다시 시도해 보세요.';
+  p.textContent='답을 받지 못했어요. ('+errMsg+') 전담 모델과 백업 모델 모두 재시도까지 했지만 실패했습니다. 서버가 잠들어 있었을 수 있으니 잠시 뒤 다시 시도해 보세요.';
   card.bodyEl.appendChild(p);
   card.footEl.hidden=false; card.footEl.innerHTML='';
   var rb=document.createElement('button'); rb.type='button'; rb.className='mini-btn'; rb.textContent='이 에이전트 다시 시도';
@@ -604,9 +605,9 @@ function runAgent(round, agent, isRetry){
   var card=round.cards[agent.key];
   card.startedAt=Date.now();
   setCardStatus(card,'working','답변 중');
-  card.bodyEl.innerHTML='<span class="waiting">'+CHAINS[agent.chain].label+'('+CHAINS[agent.chain].first+')에 물어보는 중…</span>';
+  card.bodyEl.innerHTML='<span class="waiting">'+PICKERS[agent.picker].label+'에 물어보는 중…</span>';
   card.footEl.hidden=true; card.footEl.innerHTML='';
-  return askChain(agentMessages(agent, round.question), agent.chain, round.token, waitingNote(card)).then(function(r){
+  return askPicker(agentMessages(agent, round.question), agent.picker, round.token, waitingNote(card)).then(function(r){
     round.results[agent.key]={ok:true, answer:r.answer, model:r.model};
     setCardStatus(card,'done','완료');
     card.bodyEl.innerHTML=fmtMd(r.answer);
@@ -657,14 +658,14 @@ function runLeader(round){
   lc.bodyEl.innerHTML='<span class="waiting">세 답변을 읽고 하나로 합치는 중…</span>';
   lc.footEl.hidden=true; lc.footEl.innerHTML='';
   setBusy(true, round);
-  askChain(leaderMessages(round.question, round.results), 'A', round.token, waitingNote(lc)).then(function(r){
+  askPicker(leaderMessages(round.question, round.results), LEADER_PICKER, round.token, waitingNote(lc)).then(function(r){
     round.leaderState='done';
     setCardStatus(lc,'done','완료');
     lc.bodyEl.innerHTML=fmtMd(r.answer);
     lc.footEl.hidden=false; lc.footEl.innerHTML='';
     var mc=document.createElement('span'); mc.className='model-chip'; mc.textContent=r.model;
     var ct=document.createElement('span'); ct.className='chain-tag';
-    ct.textContent=r.chainUsed.label+' · '+r.chainUsed.first+(r.retried?' · 폴백으로 성공':'');
+    ct.textContent='전담 '+r.pickerUsed.label+(r.retried?' · 백업으로 성공':'');
     var el=document.createElement('span'); el.className='elapsed';
     el.textContent=Math.max(1,Math.round((Date.now()-lc.startedAt)/1000))+'초';
     var cp=document.createElement('button'); cp.type='button'; cp.className='mini-btn'; cp.textContent='복사';
