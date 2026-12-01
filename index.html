@@ -161,6 +161,59 @@
   @media (prefers-color-scheme: dark){ .picon.t-game{background-color:#26371f;color:#a5d68f} }
   .picon.t-earn{background-color:#e0f3e4;background-image:radial-gradient(rgba(31,138,76,.15) 1.3px,transparent 1.3px);background-size:13px 13px;color:#1f8a4c}
   @media (prefers-color-scheme: dark){ .picon.t-earn{background-color:#1e3324;color:#8fd6a4} }
+  .picon.t-wheel{background-color:#fdf0d5;background-image:radial-gradient(rgba(176,116,18,.16) 1.3px,transparent 1.3px);background-size:13px 13px;color:#9a6a0a}
+  @media (prefers-color-scheme: dark){ .picon.t-wheel{background-color:#3a2f16;color:#f0c44c} }
+  /* SPIN WHEEL APP — Mega Wheel style manual game, virtual credits */
+  .wheel-stats{display:flex;gap:8px;margin-top:6px}
+  .wheel-stage{position:relative;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px 14px 16px;overflow:hidden}
+  .wheel-stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.1px);background-size:16px 16px;pointer-events:none}
+  .wheel-wrap{position:relative;width:min(330px,84vw);aspect-ratio:1/1;margin:2px auto 0}
+  .wheel-pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:4;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #e0685a;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+  .wheel-wrap canvas{display:block;width:100%;height:100%}
+  .wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:var(--surface);border:2px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;pointer-events:none;text-align:center}
+  .wheel-center b{font-size:19px;line-height:1;letter-spacing:-.02em}
+  .wheel-center span{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em;margin-top:3px}
+  .wheel-result{position:relative;text-align:center;margin-top:12px;min-height:52px}
+  .wheel-result .wr-num{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 12px;border-radius:50%;color:#fff;font-size:24px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .wheel-result .wr-txt{display:block;margin-top:7px;font-size:14px;font-weight:800;line-height:1.45}
+  .wheel-result .wr-sub{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.5}
+  .wheel-result.idle .wr-txt{color:var(--muted);font-weight:700;font-size:13.5px;margin-top:14px}
+  .chip-label{font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px;letter-spacing:.02em}
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap}
+  .chip-btn{flex:1;min-width:56px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 4px;font-weight:900;font-size:14px;min-height:44px;font-variant-numeric:tabular-nums}
+  .chip-btn.on{border-color:#9a6a0a;background:#fdf0d5;color:#7a5203}
+  @media (prefers-color-scheme: dark){ .chip-btn.on{background:#3a2f16;color:#f0c44c;border-color:#f0c44c} }
+  .bet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bet-btn{position:relative;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:11px 6px 9px;color:var(--ink);min-height:76px;text-align:center}
+  .bet-btn:active{transform:scale(.97)}
+  .bet-btn.has-bet{border-color:var(--ink)}
+  .bet-btn .b-num{display:block;font-size:24px;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .bet-btn .b-pay{display:block;font-size:11px;font-weight:800;margin-top:5px}
+  .bet-btn .b-prob{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .bet-btn .b-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .bet-btn .b-mybet{position:absolute;top:-9px;right:-4px;background:#111;color:#fff;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 8px;box-shadow:0 3px 8px rgba(0,0,0,.22);font-variant-numeric:tabular-nums;display:none}
+  @media (prefers-color-scheme: dark){ .bet-btn .b-mybet{background:#fff;color:#111} }
+  .bet-btn.has-bet .b-mybet{display:block}
+  .bet-btn:disabled{opacity:.55}
+  .wheel-actions{display:flex;gap:8px;margin-top:14px}
+  .wheel-spin{flex:1;border:0;border-radius:16px;background:#b7791f;color:#fff;font-size:17px;font-weight:900;padding:15px;min-height:56px;letter-spacing:.02em;box-shadow:0 8px 20px rgba(183,121,31,.32)}
+  .wheel-spin:active{transform:scale(.98)}
+  .wheel-spin:disabled{opacity:.5;box-shadow:none}
+  .wheel-subbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;font-weight:800;font-size:13.5px;padding:12px 13px;min-height:56px}
+  .wheel-subbtn:disabled{opacity:.45}
+  .wheel-history-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .wh-dot{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .wh-empty{font-size:13px;color:var(--muted)}
+  .wheel-log{display:flex;flex-direction:column}
+  .wheel-log-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .wheel-log-row:last-child{border-bottom:0}
+  .wheel-log-row .wl-res{width:30px;height:30px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:12.5px;flex:0 0 auto}
+  .wheel-log-row .wl-main{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.45}
+  .wheel-log-row .wl-main b{color:var(--ink)}
+  .wheel-log-row .wl-net{font-weight:900;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .practice-head{margin:6px 2px 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .practice-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .practice-head span{font-size:12.5px;color:var(--muted);font-weight:600}
   /* EARN APP — 수익 관리 */
   #view-earn .data-card{margin-top:14px}
   #view-earn .data-card:first-of-type{margin-top:4px}
@@ -192,6 +245,16 @@
   .earn-bot span{color:var(--muted);font-weight:600}
   .earn-empty{position:relative;font-size:13px;color:var(--muted);padding:6px 0 2px}
   .earn-updated{margin-top:14px}
+  /* per-section freshness: how old each value is, never faking live */
+  .earn-fresh{position:relative;display:flex;align-items:flex-start;gap:7px;margin:0 0 10px;font-size:12px;font-weight:700;line-height:1.55;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+  .earn-fresh i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block;flex:0 0 auto;margin-top:4px}
+  .earn-fresh.live{color:var(--ok)}
+  .earn-fresh.live i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+  .earn-fresh.stale{color:#8a5f06;background:#fdf6e0;border-color:#ecd9a0}
+  .earn-fresh.stale i{background:#c9930a}
+  .earn-fresh.off{color:var(--coral)}
+  .earn-fresh.off i{background:var(--coral)}
+  @media (prefers-color-scheme: dark){ .earn-fresh.stale{color:#f0c44c;background:#3a2f16;border-color:#6b5518} .earn-fresh.stale i{background:#f0c44c} }
   .picon.t-cal .cal-dow{font-size:10.5px;font-weight:800;color:var(--coral);letter-spacing:.04em}
   .picon.t-cal .cal-day{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
   .papp .plabel{font-size:12px;font-weight:600;letter-spacing:-.01em;text-align:center;line-height:1.3}
@@ -647,6 +710,10 @@
             <span class="picon t-earn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/><path d="M6.2 9.6h.01M17.8 14.4h.01" stroke-width="2.6"/></svg></span>
             <span class="plabel">수익 관리</span>
           </button>
+          <button class="papp" id="gridWheel" data-app="wheel" aria-label="스핀 휠 앱 열기">
+            <span class="picon t-wheel" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 3.5v6.3M12 14.2v6.3M3.5 12h6.3M14.2 12h6.3M6 6l4.2 4.2M13.8 13.8 18 18M18 6l-4.2 4.2M10.2 13.8 6 18"/></svg></span>
+            <span class="plabel">스핀 휠</span>
+          </button>
         </div>
         <div class="home-empty" id="homeEmpty">바로가기가 없어요.<br>아래에서 밀어 올려 서랍에서 + 를 눌러 추가해 보세요.</div>
         <div class="wall-dots" aria-hidden="true"><i></i><i></i></div>
@@ -992,6 +1059,75 @@
       <p class="chat-note">블록을 정확히 맞추면 PERFECT 보너스로 잘리지 않고 콤보가 쌓여요. 게임 오버 후에는 광고를 끝까지 보면 부활하거나 코인을 2배로 받을 수 있어요.</p>
     </section>
 
+    <!-- WHEEL APP — virtual-credit spin wheel game only.
+         54 segments, bets on 1/2/5/8/10/15/20/30/40, SPIN button,
+         payouts, balance, recent results and round P/L log. -->
+    <section class="view" id="view-wheel">
+      <div class="practice-head" id="wheelPracticeHead"><h3>스핀 휠</h3><span>가상 크레딧 · 실제 돈 아님</span></div>
+      <div class="wheel-stats">
+        <div class="gs-stat"><span>잔액 (가상 크레딧)</span><b id="wheelBalance">10,000</b></div>
+        <div class="gs-stat"><span>총 베팅</span><b id="wheelTotalBet">0</b></div>
+        <div class="gs-stat coin"><span>최근 당첨금</span><b id="wheelLastWin">0</b></div>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="660" height="660" aria-label="스핀 휠"></canvas>
+          <div class="wheel-center" aria-hidden="true"><b id="wheelCenterNum">스핀</b><span id="wheelCenterSub">직접 돌리기</span></div>
+        </div>
+        <div class="wheel-result idle" id="wheelResult" aria-live="polite">
+          <span class="wr-txt" id="wheelResultTxt">숫자를 눌러 베팅한 뒤 SPIN을 눌러 직접 돌려 보세요</span>
+          <span class="wr-sub" id="wheelResultSub">휠은 54칸 · 1은 20칸, 2는 13칸, 5는 7칸, 8·10은 4칸씩, 15·20은 2칸씩, 30·40은 1칸씩 있어요</span>
+        </div>
+      </div>
+
+      <p class="chip-label">칩 금액 — 숫자를 누를 때마다 이 금액만큼 걸려요</p>
+      <div class="chip-row" id="wheelChips">
+        <button type="button" class="chip-btn" data-chip="10">10</button>
+        <button type="button" class="chip-btn" data-chip="50">50</button>
+        <button type="button" class="chip-btn on" data-chip="100">100</button>
+        <button type="button" class="chip-btn" data-chip="500">500</button>
+        <button type="button" class="chip-btn" data-chip="1000">1,000</button>
+      </div>
+
+      <p class="chip-label">베팅할 숫자 — 맞으면 건 금액 × 숫자만큼 지급돼요</p>
+      <div class="bet-grid" id="wheelBetGrid">
+        <button type="button" class="bet-btn" data-bet="1"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#2f80ed"></span>1</span><span class="b-pay">배당 ×1</span><span class="b-prob">나올 확률 37.0%</span></button>
+        <button type="button" class="bet-btn" data-bet="2"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#9b51e0"></span>2</span><span class="b-pay">배당 ×2</span><span class="b-prob">나올 확률 24.1%</span></button>
+        <button type="button" class="bet-btn" data-bet="5"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#d9a404"></span>5</span><span class="b-pay">배당 ×5</span><span class="b-prob">나올 확률 13.0%</span></button>
+        <button type="button" class="bet-btn" data-bet="8"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#27ae60"></span>8</span><span class="b-pay">배당 ×8</span><span class="b-prob">나올 확률 7.4%</span></button>
+        <button type="button" class="bet-btn" data-bet="10"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#eb5757"></span>10</span><span class="b-pay">배당 ×10</span><span class="b-prob">나올 확률 7.4%</span></button>
+        <button type="button" class="bet-btn" data-bet="15"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#00a896"></span>15</span><span class="b-pay">배당 ×15</span><span class="b-prob">나올 확률 3.7%</span></button>
+        <button type="button" class="bet-btn" data-bet="20"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#f2994a"></span>20</span><span class="b-pay">배당 ×20</span><span class="b-prob">나올 확률 3.7%</span></button>
+        <button type="button" class="bet-btn" data-bet="30"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#3a3f47"></span>30</span><span class="b-pay">배당 ×30</span><span class="b-prob">나올 확률 1.9%</span></button>
+        <button type="button" class="bet-btn" data-bet="40"><span class="b-mybet">0</span><span class="b-num"><span class="b-dot" style="background:#b7791f"></span>40</span><span class="b-pay">배당 ×40</span><span class="b-prob">나올 확률 1.9%</span></button>
+      </div>
+
+      <div class="wheel-actions">
+        <button type="button" class="wheel-subbtn" id="wheelClearBtn">베팅 취소</button>
+        <button type="button" class="wheel-spin" id="wheelSpinBtn">SPIN · 직접 돌리기</button>
+        <button type="button" class="wheel-subbtn" id="wheelRebetBtn">다시 걸기</button>
+      </div>
+      <div class="wheel-actions" style="margin-top:8px">
+        <button type="button" class="wheel-subbtn" id="wheelRefillBtn" style="flex:1">가상 크레딧 10,000으로 초기화</button>
+      </div>
+      <p class="chat-note" id="wheelMsg" aria-live="polite">여러 숫자에 나눠 걸 수 있어요. 베팅은 누르는 즉시 잔액에서 차감되고, 맞으면 배당만큼 잔액에 더해져요.</p>
+
+      <div class="data-card">
+        <h3>최근 결과</h3>
+        <div class="wheel-history-strip" id="wheelHistory"><span class="wh-empty">아직 돌린 기록이 없어요. 첫 스핀을 돌려 보세요.</span></div>
+        <div class="earn-rows" id="wheelStats" style="margin-top:10px"></div>
+      </div>
+
+      <div class="data-card">
+        <h3>라운드 기록</h3>
+        <div class="wheel-log" id="wheelLog"><p class="earn-empty">라운드가 끝나면 여기에 결과·베팅·지급이 쌓여요.</p></div>
+      </div>
+
+      <p class="chat-note">게임 규칙: 숫자에 건 금액은 스핀 전에 차감돼요. 결과가 그 숫자와 같으면 건 금액 × 숫자를 받고, 아니면 건 금액을 잃어요. 결과는 54칸 중 무작위로 한 칸이 걸리는 방식이라 위 확률과 같아요.</p>
+    </section>
+
     <!-- HIDDEN DUCKDUCKGO SEARCH — opens ONLY via the calculator code.
          Never listed on the home grid or in the app drawer. Results open in
          Telegram's browser (openLink); duckduckgo.com sends
@@ -1022,30 +1158,35 @@
 
       <div class="data-card">
         <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9 11l3.5 3.5L20 7"/><path d="M14.5 7H20v5.5"/></svg></span>전체 요약</h3>
+        <div class="earn-fresh note" id="earnFreshSummary">불러오는 중…</div>
         <div class="earn-rows" id="earnSummary"></div>
       </div>
 
       <div class="data-card">
         <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/></svg></span>페맥스 선물</h3>
+        <div class="earn-fresh" id="earnFreshPhemex"><i></i><span>불러오는 중…</span></div>
         <div id="earnPhemex"></div>
       </div>
 
       <div class="data-card">
         <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5"/><path d="M9.5 19V5"/><path d="M15 19v-8"/><path d="M20 19V7.5"/></svg></span>Hypercall 옵션</h3>
+        <div class="earn-fresh stale" id="earnFreshHypercall"><i></i><span>불러오는 중…</span></div>
         <div id="earnHypercall"></div>
       </div>
 
       <div class="data-card">
         <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A8.5 8.5 0 0 1 12 3.5c.8 2 2.6 3 4.7 3.1A8.5 8.5 0 0 1 20 15.5"/><path d="M12 20.5a8.5 8.5 0 0 1-8-5c2.1-.1 3.9-1.1 4.7-3.1.6 1.5 1.8 2.6 3.3 3.1 1.5-.5 2.7-1.6 3.3-3.1.8 2 2.6 3 4.7 3.1a8.5 8.5 0 0 1-8 5Z"/></svg></span>1xBet</h3>
+        <div class="earn-fresh stale" id="earnFreshOnexbet"><i></i><span>불러오는 중…</span></div>
         <div id="earnOnexbet"></div>
       </div>
 
       <div class="data-card">
         <h3><span class="dic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-1.6 7 4.8-2.6 4.8 2.6-1.6-7"/></svg></span>make.fun 바운티</h3>
+        <div class="earn-fresh stale" id="earnFreshMakefun"><i></i><span>불러오는 중…</span></div>
         <div id="earnMakefun"></div>
       </div>
 
-      <p class="chat-note earn-updated">마지막 업데이트: <span id="earnUpdated">—</span></p>
+      <p class="chat-note earn-updated">마지막 갱신 (서버 기준): <span id="earnUpdated">—</span><br>이 기기에서 불러온 시각: <span id="earnFetched">—</span></p>
     </section>
   </main>
 
@@ -1162,7 +1303,7 @@ function shuffleInPlace(arr){
 }
 
 /* view switching */
-var views={home:'view-home', free:'view-free', gallery:'view-gallery', bsky:'view-bsky', x:'view-x', watch:'view-watch', nimi:'view-nimi', browser:'view-browser', clock:'view-clock', calendar:'view-calendar', calc:'view-calc', game:'view-game', earn:'view-earn', ddg:'view-ddg'};
+var views={home:'view-home', free:'view-free', gallery:'view-gallery', bsky:'view-bsky', x:'view-x', watch:'view-watch', nimi:'view-nimi', browser:'view-browser', clock:'view-clock', calendar:'view-calendar', calc:'view-calc', game:'view-game', earn:'view-earn', wheel:'view-wheel', ddg:'view-ddg'};
 var titles={
   home:['미니앱 홈','홈 화면에서 앱 아이콘을 눌러 실행하세요'],
   free:['무료모델','무료 모델을 골라 대화하는 앱'],
@@ -1177,6 +1318,7 @@ var titles={
   calc:['계산기','계산기 앱'],
   game:['스택 타워','블록을 쌓아 올리는 미니게임'],
   earn:['수익 관리','페맥스·옵션·1xBet·메이크펀 수익 한눈에 보기'],
+  wheel:['스핀 휠','가상 크레딧으로 돌리는 54칸 휠 게임'],
   ddg:['DuckDuckGo','숨은 검색 앱']
 };
 var currentView='home';
@@ -1190,13 +1332,14 @@ function show(name){
   document.getElementById('backBtn').classList.toggle('show', name!=='home');
   document.getElementById('mainEl').classList.toggle('flush', name==='gallery');
   document.body.classList.toggle('in-gallery', name==='gallery');
-  document.getElementById('dockHome').classList.toggle('on', name==='home'||name==='clock'||name==='calendar'||name==='calc'||name==='bsky'||name==='x'||name==='watch'||name==='nimi'||name==='browser'||name==='game'||name==='ddg');
+  document.getElementById('dockHome').classList.toggle('on', name==='home'||name==='clock'||name==='calendar'||name==='calc'||name==='bsky'||name==='x'||name==='watch'||name==='nimi'||name==='browser'||name==='game'||name==='wheel'||name==='ddg');
   document.getElementById('drawerHandle').classList.toggle('show', name==='home');
   document.getElementById('dockFree').classList.toggle('on', name==='free');
   document.getElementById('dockGallery').classList.toggle('on', name==='gallery');
   if (name==='nimi' && typeof nimiLoad==='function') nimiLoad();
   if (name==='game' && typeof gameOnShow==='function') gameOnShow();
   if (name!=='game' && typeof gameOnHide==='function') gameOnHide();
+  if (name==='wheel' && typeof wheelOnShow==='function') wheelOnShow();
   if (name==='watch' && typeof watchLoadAuto==='function') watchLoadAuto();
   if (tg && tg.BackButton){ try{ name==='home'?tg.BackButton.hide():tg.BackButton.show(); }catch(e){} }
   window.scrollTo(0,0);
@@ -1215,7 +1358,7 @@ document.getElementById('dockHome').addEventListener('click', function(){ show('
 
 /* PHONE HOME — drag to reorder home icons (order persists in localStorage),
    app drawer (swipe up from the bottom of home / handle tap). */
-var APP_VIEW={free:'free',gallery:'gallery',bsky:'bsky',x:'x',clock:'clock',calendar:'calendar',calc:'calc',watch:'watch',nimi:'nimi',browser:'browser',game:'game',earn:'earn'};
+var APP_VIEW={free:'free',gallery:'gallery',bsky:'bsky',x:'x',clock:'clock',calendar:'calendar',calc:'calc',watch:'watch',nimi:'nimi',browser:'browser',game:'game',earn:'earn',wheel:'wheel'};
 var homeGrid=document.querySelector('#view-home .appgrid');
 /* ALL home buttons, captured once at startup BEFORE the shortcuts filter
    runs: the canonical full app list (drawer source). The hidden
@@ -4727,8 +4870,8 @@ var EARN_SEED={
     ],
     bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:50 }
   },
-  hypercall:{ openCount:6, expiries:[{date:'12/01', count:2},{date:'12/04', count:4}], available:3.14, value:4.05 },
-  onexbet:{ account:'1896523689', balance:166184.28,
+  hypercall:{ openCount:6, expiries:[{date:'12/01', count:2},{date:'12/04', count:4}], available:3.14, value:4.05, note:'RFQ 자동거래, 4시간마다' },
+  onexbet:{ account:'1896523689', balance:166189,
     coupons:[ {match:'CSKA 모스크바 승', odds:1.381, stake:10000, type:'싱글', no:'91615978773', start:'2026-12-01 01:30 KST'} ]
   },
   makefun:{ awards:0, submittedNote:'그 외 다수 제출됨',
@@ -4737,9 +4880,10 @@ var EARN_SEED={
       {name:'gta6-twitch', prize:250, note:'결과 12/04'},
       {name:'trophy-rarity', prize:250, note:'마감 12/10'},
       {name:'tiny-chess', prize:500, note:'제출됨'},
-      {name:"news-image-20261127 'Prime Pendulum'", prize:null, note:'결과 12/13'}
+      {name:"news-image-20261127 'Prime Pendulum'", prize:100, note:'결과 12/13'}
     ]
-  }
+  },
+  updatedAt:null
 };
 function earnEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function earnPick(o, keys){ if(!o||typeof o!=='object') return undefined; for(var i=0;i<keys.length;i++){ if(o[keys[i]]!==undefined&&o[keys[i]]!==null) return o[keys[i]]; } return undefined; }
@@ -4747,6 +4891,80 @@ function earnNum(v, dflt){ var n=(typeof v==='string')?parseFloat(v.replace(/,/g
 function earnFmt(n, dec){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
 function earnSigned(n, dec){ return (n>0?'+':'')+earnFmt(n, dec); }
 function earnPnlCls(n){ return n>0?'earn-up':(n<0?'earn-down':''); }
+
+/* --- freshness helpers: parse server timestamps, show exact check
+   times and ages per section. Phemex's bot cycles every 30s; Hypercall
+   and 1xBet are only re-checked every 4h, so they are NEVER labelled
+   live — they always show '마지막 확인: … — 실시간이 아님'. --- */
+function earnParseTime(v){
+  if(v==null||v==='') return null;
+  if(typeof v==='number'){ var dn=new Date(v<1e12?v*1000:v); return isNaN(dn.getTime())?null:dn; }
+  var d=new Date(String(v));
+  return isNaN(d.getTime())?null:d;
+}
+function earnPad(n){ return (n<10?'0':'')+n; }
+function earnFmtDT(d){
+  if(!d) return '—';
+  return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+earnPad(d.getHours())+':'+earnPad(d.getMinutes())+':'+earnPad(d.getSeconds());
+}
+function earnAgeText(d){
+  if(!d) return '';
+  var s=Math.max(0, Math.round((Date.now()-d.getTime())/1000));
+  if(s<10) return '방금 전';
+  if(s<60) return s+'초 전';
+  var m=Math.floor(s/60);
+  if(m<60) return m+'분 전';
+  var h=Math.floor(m/60);
+  if(h<24) return h+'시간'+(m%60?' '+(m%60)+'분':'')+' 전';
+  return Math.floor(h/24)+'일 전';
+}
+var earnState={ live:false, fetchedAt:null, data:null };
+function earnSetFresh(id, cls, html){
+  var el=document.getElementById(id); if(!el) return;
+  el.className='earn-fresh '+cls; el.innerHTML=html;
+}
+function earnPaintFresh(){
+  var d=earnState.data||EARN_SEED;
+  var upd=earnParseTime(d.updatedAt);
+  if(earnState.live){
+    earnSetFresh('earnFreshSummary','note','페맥스는 30초마다 도는 실시간 봇 값이고, Hypercall·1xBet은 4시간마다 확인하는 값이에요. 섹션마다 마지막 확인 시간을 따로 표시해요.');
+  } else {
+    earnSetFresh('earnFreshSummary','off','<i></i><span>실시간 연결 안 됨 — 저장된 값을 표시 중이에요. 실시간이 아니에요.</span>');
+  }
+  /* phemex — the only near-live section, and only while its bot cycle is fresh */
+  var pxCycle=earnParseTime(d.phemex&&d.phemex.bot?d.phemex.bot.lastCycle:null)||upd;
+  if(earnState.live&&pxCycle){
+    var ageS=(Date.now()-pxCycle.getTime())/1000;
+    if(ageS<=120){
+      earnSetFresh('earnFreshPhemex','live','<i></i><span>실시간 봇 연결됨 · 마지막 사이클 '+earnFmtDT(pxCycle)+' ('+earnAgeText(pxCycle)+') · 30초마다 갱신</span>');
+    } else {
+      earnSetFresh('earnFreshPhemex','stale','<i></i><span>마지막 확인: '+earnFmtDT(pxCycle)+' ('+earnAgeText(pxCycle)+') — 봇 사이클이 늦어 실시간이 아닐 수 있어요</span>');
+    }
+  } else if(pxCycle){
+    earnSetFresh('earnFreshPhemex','off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(pxCycle)+' — 실시간이 아님 (저장된 값)</span>');
+  } else {
+    earnSetFresh('earnFreshPhemex','off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 확인 시간 정보 없음</span>');
+  }
+  /* hypercall & 1xbet — 4h checks only, never live */
+  function staleLine(id, extra){
+    if(upd&&earnState.live){
+      earnSetFresh(id,'stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 실시간이 아님 · 4시간마다 확인'+(extra?' · '+earnEsc(extra):'')+'</span>');
+    } else if(upd){
+      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(upd)+' — 실시간이 아님 (4시간마다 확인)</span>');
+    } else {
+      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 실시간이 아님 (4시간마다 확인)</span>');
+    }
+  }
+  staleLine('earnFreshHypercall', d.hypercall?d.hypercall.note:'');
+  staleLine('earnFreshOnexbet','');
+  if(upd&&earnState.live){
+    earnSetFresh('earnFreshMakefun','stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 실시간이 아님</span>');
+  } else if(upd){
+    earnSetFresh('earnFreshMakefun','off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(upd)+' — 실시간이 아님 (저장된 값)</span>');
+  } else {
+    earnSetFresh('earnFreshMakefun','off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 실시간이 아님</span>');
+  }
+}
 
 function earnNormalize(raw){
   if(!raw||typeof raw!=='object') return null;
@@ -4757,10 +4975,16 @@ function earnNormalize(raw){
   var mf=earnPick(d,['makefun','make_fun','makeFun']);
   if(!px&&!hc&&!xb&&!mf) return null;
   var out=JSON.parse(JSON.stringify(EARN_SEED));
+  /* server-side assembly time of this payload — the '마지막 갱신' clock */
+  var updDate=earnParseTime(earnPick(d,['updated_at','updatedAt','updated']));
+  if(!updDate) updDate=earnParseTime(earnPick(d,['updated_epoch','server_updated_at','serverUpdatedAt']));
+  out.updatedAt=updDate?updDate.toISOString():null;
   if(px&&typeof px==='object'){
-    out.phemex.total=earnNum(earnPick(px,['total','balance','totalUsdt']), out.phemex.total);
-    out.phemex.available=earnNum(earnPick(px,['available','free','availableUsdt']), out.phemex.available);
-    out.phemex.used=earnNum(earnPick(px,['used','inUse','usedUsdt','marginUsed']), out.phemex.used);
+    /* live API nests the money under phemex.balance{total,free,used} */
+    var bal=(px.balance&&typeof px.balance==='object')?px.balance:px;
+    out.phemex.total=earnNum(earnPick(bal,['total','totalUsdt','balance']), out.phemex.total);
+    out.phemex.available=earnNum(earnPick(bal,['available','free','availableUsdt']), out.phemex.available);
+    out.phemex.used=earnNum(earnPick(bal,['used','inUse','usedUsdt','marginUsed']), out.phemex.used);
     var pos=earnPick(px,['positions','openPositions']);
     if(Array.isArray(pos)){
       out.phemex.positions=pos.map(function(p){
@@ -4778,19 +5002,21 @@ function earnNormalize(raw){
     var bot=earnPick(px,['bot','liveBot']);
     if(bot&&typeof bot==='object'){
       var alive=earnPick(bot,['alive','running']);
+      if(alive===undefined) alive=earnPick(bot,['status']);
       if(typeof alive==='string') alive=/alive|run|on|true/i.test(alive);
       out.phemex.bot.alive=!!alive;
-      out.phemex.bot.cycleSec=earnNum(earnPick(bot,['cycleSec','cycle','intervalSec']), out.phemex.bot.cycleSec);
+      out.phemex.bot.cycleSec=earnNum(earnPick(bot,['cycleSec','cycle','intervalSec','cycle_secs','cycleSecs']), out.phemex.bot.cycleSec);
       out.phemex.bot.lastCycle=String(earnPick(bot,['lastCycle','last_cycle','lastRun','lastCycleAt'])||'');
-      out.phemex.bot.stopLoss=earnNum(earnPick(bot,['stopLoss','sl']), out.phemex.bot.stopLoss);
-      out.phemex.bot.takeProfit=earnNum(earnPick(bot,['takeProfit','tp']), out.phemex.bot.takeProfit);
+      out.phemex.bot.stopLoss=earnNum(earnPick(bot,['stopLoss','sl','stop_loss_pct','stopLossPct']), out.phemex.bot.stopLoss);
+      out.phemex.bot.takeProfit=earnNum(earnPick(bot,['takeProfit','tp','take_profit_pct','takeProfitPct']), out.phemex.bot.takeProfit);
     } else if(typeof bot==='boolean'){ out.phemex.bot.alive=bot; }
   }
   if(hc&&typeof hc==='object'){
-    out.hypercall.openCount=earnNum(earnPick(hc,['openCount','open','count','total']), out.hypercall.openCount);
+    out.hypercall.openCount=earnNum(earnPick(hc,['openCount','open_count','open','count','total']), out.hypercall.openCount);
     out.hypercall.available=earnNum(earnPick(hc,['available','free','cash']), out.hypercall.available);
     out.hypercall.value=earnNum(earnPick(hc,['value','totalValue','evaluation','equity']), out.hypercall.value);
-    var ex=earnPick(hc,['expiries','byExpiry','expiryCounts']);
+    out.hypercall.note=String(earnPick(hc,['note'])||out.hypercall.note||'');
+    var ex=earnPick(hc,['expiries','byExpiry','expiryCounts','expiry']);
     if(Array.isArray(ex)){
       out.hypercall.expiries=ex.map(function(e){ return {date:String(earnPick(e,['date','expiry','label'])||''), count:earnNum(earnPick(e,['count','n']),0)}; });
     } else if(ex&&typeof ex==='object'){
@@ -4799,29 +5025,37 @@ function earnNormalize(raw){
   }
   if(xb&&typeof xb==='object'){
     out.onexbet.account=String(earnPick(xb,['account','accountId','accountNo','id'])||out.onexbet.account);
-    out.onexbet.balance=earnNum(earnPick(xb,['balance','lbp','balanceLbp']), out.onexbet.balance);
-    var cp=earnPick(xb,['coupons','openCoupons','bets']);
+    out.onexbet.balance=earnNum(earnPick(xb,['balance','lbp','balanceLbp','balance_lbp']), out.onexbet.balance);
+    var cp=earnPick(xb,['coupons','openCoupons','bets','open_coupons']);
     if(Array.isArray(cp)){
       out.onexbet.coupons=cp.map(function(c){
         return {
           match:String(earnPick(c,['match','event','game','title'])||''),
           odds:earnNum(earnPick(c,['odds','odd','coefficient']), 0),
-          stake:earnNum(earnPick(c,['stake','amount','lbp']), 0),
+          stake:earnNum(earnPick(c,['stake','amount','lbp','stake_lbp','stakeLbp']), 0),
           type:String(earnPick(c,['type','kind'])||'싱글'),
-          no:String(earnPick(c,['no','number','id','couponNo'])||''),
+          no:String(earnPick(c,['no','number','id','couponNo','coupon'])||''),
           start:String(earnPick(c,['start','startTime','kickoff','startsAt'])||'')
         };
       });
     }
   }
   if(mf&&typeof mf==='object'){
-    out.makefun.awards=earnNum(earnPick(mf,['awards','won','totalAwards','prizeWon']), out.makefun.awards);
+    out.makefun.awards=earnNum(earnPick(mf,['awards','won','totalAwards','prizeWon','won_usd','wonUsd']), out.makefun.awards);
     out.makefun.submittedNote=String(earnPick(mf,['submittedNote','note','submitted'])||out.makefun.submittedNote);
     var bo=earnPick(mf,['bounties','active','list']);
     if(Array.isArray(bo)){
       out.makefun.bounties=bo.map(function(b){
         var pr=earnPick(b,['prize','reward','amount']);
-        return { name:String(earnPick(b,['name','title','id'])||''), prize:(pr===undefined?null:earnNum(pr,null)), note:String(earnPick(b,['note','deadline','resultDate','status'])||'') };
+        var note=String(earnPick(b,['note'])||'');
+        if(!note){
+          var parts=[];
+          var bst=String(earnPick(b,['status'])||''); if(bst) parts.push(bst);
+          var bdl=earnPick(b,['deadline']); if(bdl) parts.push('마감 '+bdl);
+          var brs=earnPick(b,['result','resultDate']); if(brs) parts.push('결과 '+brs);
+          note=parts.join(' · ');
+        }
+        return { name:String(earnPick(b,['name','title','id'])||''), prize:(pr===undefined?null:earnNum(pr,null)), note:note };
       });
     }
   }
@@ -4829,6 +5063,7 @@ function earnNormalize(raw){
 }
 
 function earnRender(d){
+  earnState.data=d;
   var px=d.phemex, hc=d.hypercall, xb=d.onexbet, mf=d.makefun;
   /* summary */
   document.getElementById('earnSummary').innerHTML=
@@ -4880,7 +5115,7 @@ function earnRender(d){
         '<span class="earn-upnl">@'+earnFmt(c.odds,3)+'</span></div>'+
         '<div class="earn-pos-meta">스테이크 <b>'+earnFmt(c.stake,0)+' LBP</b> · '+earnEsc(c.type)+
         (c.no?' · 쿠폰 №'+earnEsc(c.no):'')+
-        (c.start?'<br>경기 시작 <b>'+earnEsc(c.start)+'</b>':'')+'</div></div>';
+        (c.start?'<br>경기 시작 <b>'+earnEsc(earnParseTime(c.start)?earnFmtDT(earnParseTime(c.start)):c.start)+'</b>':'')+'</div></div>';
     });
   } else {
     xh+='<p class="earn-empty">오픈 쿠폰이 없어요.</p>';
@@ -4894,6 +5129,7 @@ function earnRender(d){
   mh+='<div class="earn-row"><span>수상 합계</span><b>$'+earnFmt(mf.awards,2)+'</b></div></div>';
   if(mf.submittedNote) mh+='<p class="earn-empty">'+earnEsc(mf.submittedNote)+'</p>';
   document.getElementById('earnMakefun').innerHTML=mh;
+  earnPaintFresh();
 }
 
 var earnLoading=false;
@@ -4907,24 +5143,33 @@ function earnLoad(){
   var done=false;
   function finish(data, live){
     if(done) return; done=true;
-    earnRender(data||EARN_SEED);
+    earnState.live=live;
+    earnState.fetchedAt=new Date();
+    if(data) earnState.data=data;
+    earnRender(earnState.data||EARN_SEED);
+    var upd=earnParseTime(earnState.data?earnState.data.updatedAt:null);
     var st=document.getElementById('earnStatus');
     if(st){
       st.className='live-status'+(live?' is-live':' is-fallback');
-      st.innerHTML='<i></i><span>'+(live?'실시간 연결됨':'실시간 연결 안 됨 — 마지막으로 저장된 값 표시 중')+'</span>';
+      st.innerHTML='<i></i><span>'+(live
+        ? '연결됨 · 데이터 기준 '+(upd?earnFmtDT(upd):'시각 정보 없음')
+        : '실시간 연결 안 됨 — 마지막으로 저장된 값 표시 중')+'</span>';
     }
-    var now=new Date();
-    function p2(n){ return (n<10?'0':'')+n; }
     var up=document.getElementById('earnUpdated');
-    if(up) up.textContent=p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds());
+    if(up) up.textContent=upd?earnFmtDT(upd):'— (서버 시각 없음 · 저장된 값)';
+    var fe=document.getElementById('earnFetched');
+    if(fe) fe.textContent=earnFmtDT(earnState.fetchedAt);
     if(btn){ btn.disabled=false; btn.classList.remove('spinning'); }
     if(label) label.textContent='새로고침';
     earnLoading=false;
   }
   var ctrl=('AbortController' in window)?new AbortController():null;
   var timer=setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } finish(null,false); }, 10000);
+  /* cache-bust + no-store: every open and every refresh press really
+     goes back to the server instead of reusing a cached response */
+  var url=EARN_API+(EARN_API.indexOf('?')===-1?'?':'&')+'_t='+Date.now();
   try{
-    fetch(EARN_API, {method:'GET', signal:ctrl?ctrl.signal:undefined}).then(function(res){
+    fetch(url, {method:'GET', cache:'no-store', signal:ctrl?ctrl.signal:undefined}).then(function(res){
       if(!res.ok) throw new Error('http '+res.status);
       return res.json();
     }).then(function(json){
@@ -4936,6 +5181,8 @@ function earnLoad(){
 }
 earnRender(EARN_SEED);
 document.getElementById('earnRefreshBtn').addEventListener('click', earnLoad);
+/* keep the '몇 분 전' ages honest while the page stays open */
+setInterval(function(){ if(earnState.data) earnPaintFresh(); }, 30000);
 
 /* CALENDAR APP */
 var calNow=new Date(); var calY=calNow.getFullYear(), calM=calNow.getMonth();
@@ -5430,6 +5677,269 @@ function gameOnHide(){
   if(promorTimer||!document.getElementById('promoRewarded').hidden){ promorRewardCb=null; hideRewarded(false); }
   closePromoInfo();
 }
+
+/* --- SPIN WHEEL engine (canvas, virtual credits, fully playable) ---
+   54 segments with Mega Wheel frequencies. A spin picks ONE segment
+   uniformly at random (so P(number) = its segment count / 54), then
+   animates the wheel so that exact segment stops under the top
+   pointer — the shown result IS the picked segment, never faked
+   afterwards. Bets are deducted when placed; a hit pays bet x number
+   back into the balance. All state is in-memory for the session. */
+var WHEEL_COUNTS={'1':20,'2':13,'5':7,'8':4,'10':4,'15':2,'20':2,'30':1,'40':1};
+var WHEEL_COLORS={'1':'#2f80ed','2':'#9b51e0','5':'#f2c94c','8':'#27ae60','10':'#eb5757','15':'#00a896','20':'#e67e22','30':'#3a3f47','40':'#b7791f'};
+var WHEEL_DARKTEXT={'5':1};
+var WHEEL_NUMS=[1,2,5,8,10,15,20,30,40];
+var wheelSegments=(function(){
+  var arr=[];
+  WHEEL_NUMS.forEach(function(n){ for(var i=0;i<WHEEL_COUNTS[String(n)];i++) arr.push(n); });
+  /* deterministic shuffle (fixed seed) so the wheel layout is the
+     same on every load while the counts stay exact */
+  var seed=987654321;
+  function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+  return arr;
+})();
+var wheelBalance=10000, wheelBets={}, wheelChip=100, wheelSpinning=false;
+var wheelRotation=0, wheelHistory=[], wheelRounds=[], wheelLastBets=null;
+var wheelLastWin=0, wheelRoundNo=0, wheelInitDone=false, wheelAnim=null;
+WHEEL_NUMS.forEach(function(n){ wheelBets[n]=0; });
+function wheelFmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function wheelTotalBet(){ var s=0; WHEEL_NUMS.forEach(function(n){ s+=wheelBets[n]||0; }); return s; }
+function wheelMsg(t){ var el=document.getElementById('wheelMsg'); if(el) el.textContent=t; }
+function wheelDraw(rot){
+  var c=document.getElementById('wheelCanvas'); if(!c) return;
+  var ctx=c.getContext('2d'); if(!ctx) return;
+  var S=660, cx=S/2, cy=S/2, R=322, seg=Math.PI*2/wheelSegments.length;
+  ctx.clearRect(0,0,S,S);
+  /* outer rim */
+  ctx.beginPath(); ctx.arc(cx,cy,R+6,0,Math.PI*2); ctx.fillStyle='#1c1f24'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,R+6,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.stroke();
+  var rotRad=rot*Math.PI/180;
+  for(var i=0;i<wheelSegments.length;i++){
+    var num=wheelSegments[i];
+    var a0=rotRad+i*seg-Math.PI/2, a1=a0+seg;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,a0,a1); ctx.closePath();
+    ctx.fillStyle=WHEEL_COLORS[String(num)]; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.stroke();
+    /* number label near the rim, rotated along the segment */
+    var mid=a0+seg/2;
+    ctx.save();
+    ctx.translate(cx+Math.cos(mid)*(R-52), cy+Math.sin(mid)*(R-52));
+    ctx.rotate(mid+Math.PI/2);
+    ctx.fillStyle=WHEEL_DARKTEXT[String(num)]?'#1c1f24':'#ffffff';
+    ctx.font='900 '+(num>=10?'30':'34')+'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(num),0,0);
+    ctx.restore();
+  }
+  /* hub */
+  ctx.beginPath(); ctx.arc(cx,cy,58,0,Math.PI*2); ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='rgba(28,31,36,.15)'; ctx.stroke();
+}
+function wheelRenderAll(){
+  document.getElementById('wheelBalance').textContent=wheelFmt(wheelBalance);
+  document.getElementById('wheelTotalBet').textContent=wheelFmt(wheelTotalBet());
+  document.getElementById('wheelLastWin').textContent=wheelFmt(wheelLastWin);
+  Array.prototype.slice.call(document.querySelectorAll('#wheelBetGrid .bet-btn')).forEach(function(b){
+    var n=+b.getAttribute('data-bet'), amt=wheelBets[n]||0;
+    b.classList.toggle('has-bet', amt>0);
+    var badge=b.querySelector('.b-mybet'); if(badge) badge.textContent=wheelFmt(amt);
+    b.disabled=wheelSpinning;
+  });
+  document.getElementById('wheelSpinBtn').disabled=wheelSpinning;
+  document.getElementById('wheelSpinBtn').textContent=wheelSpinning?'돌아가는 중…':'SPIN · 직접 돌리기';
+  document.getElementById('wheelClearBtn').disabled=wheelSpinning||wheelTotalBet()===0;
+  document.getElementById('wheelRebetBtn').disabled=wheelSpinning||!wheelLastBets;
+  document.getElementById('wheelRefillBtn').disabled=wheelSpinning;
+  Array.prototype.slice.call(document.querySelectorAll('#wheelChips .chip-btn')).forEach(function(b){ b.disabled=wheelSpinning; });
+  /* recent results strip */
+  var h=document.getElementById('wheelHistory');
+  if(!wheelHistory.length){ h.innerHTML='<span class="wh-empty">아직 돌린 기록이 없어요. 첫 스핀을 돌려 보세요.</span>'; }
+  else{
+    h.innerHTML=wheelHistory.slice(0,14).map(function(n){
+      var col=WHEEL_COLORS[String(n)];
+      var tc=WHEEL_DARKTEXT[String(n)]?'color:#1c1f24;':'';
+      return '<span class="wh-dot" style="background:'+col+';'+tc+'">'+n+'</span>';
+    }).join('');
+  }
+  /* session stats: per-number counts this session */
+  var st=document.getElementById('wheelStats');
+  if(!wheelRounds.length){ st.innerHTML=''; }
+  else{
+    var wagered=0, paid=0;
+    wheelRounds.forEach(function(r){ wagered+=r.totalBet; paid+=r.payout; });
+    var counts={}; wheelHistory.forEach(function(n){ counts[n]=(counts[n]||0)+1; });
+    var top=WHEEL_NUMS.map(function(n){ return [n,counts[n]||0]; }).filter(function(p){ return p[1]>0; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,3);
+    var topTxt=top.length?(' · 많이 나온 숫자 '+top.map(function(p){ return p[0]+' ('+p[1]+'번)'; }).join(', ')):'';
+    st.innerHTML='<div class="earn-row"><span>이번 세션 라운드</span><b>'+wheelRounds.length+'판</b></div>'
+      +'<div class="earn-row"><span>총 베팅 / 총 지급</span><b>'+wheelFmt(wagered)+' / '+wheelFmt(paid)+'</b></div>'
+      +'<div class="earn-row"><span>세션 손익</span><b class="'+(paid-wagered>=0?'earn-up':'earn-down')+'">'+(paid-wagered>=0?'+':'')+wheelFmt(paid-wagered)+'</b></div>'
+      +(topTxt?'<div class="earn-row"><span>기록</span><b style="font-size:12px">'+esc(topTxt.replace(' · 많이 나온 숫자 ',''))+'</b></div>':'');
+  }
+  /* round log */
+  var lg=document.getElementById('wheelLog');
+  if(!wheelRounds.length){ lg.innerHTML='<p class="earn-empty">라운드가 끝나면 여기에 결과·베팅·지급이 쌓여요.</p>'; }
+  else{
+    lg.innerHTML=wheelRounds.slice(0,8).map(function(r){
+      var col=WHEEL_COLORS[String(r.result)];
+      var tc=WHEEL_DARKTEXT[String(r.result)]?'color:#1c1f24;':'';
+      var net=r.payout-r.totalBet;
+      return '<div class="wheel-log-row"><span class="wl-res" style="background:'+col+';'+tc+'">'+r.result+'</span>'
+        +'<span class="wl-main"><b>'+r.no+'라운드</b> · 베팅 '+wheelFmt(r.totalBet)+' · 지급 '+wheelFmt(r.payout)+'</span>'
+        +'<span class="wl-net '+(net>=0?'earn-up':'earn-down')+'">'+(net>=0?'+':'')+wheelFmt(net)+'</span></div>';
+    }).join('');
+  }
+}
+function wheelSetResultIdle(){
+  var box=document.getElementById('wheelResult');
+  box.classList.add('idle');
+  box.innerHTML='<span class="wr-txt" id="wheelResultTxt">숫자를 눌러 베팅한 뒤 SPIN을 눌러 직접 돌려 보세요</span><span class="wr-sub" id="wheelResultSub">휠은 54칸 · 1은 20칸, 2는 13칸, 5는 7칸, 8·10은 4칸씩, 15·20은 2칸씩, 30·40은 1칸씩 있어요</span>';
+}
+function wheelPlaceBet(n){
+  if(wheelSpinning) return;
+  if(wheelBalance<wheelChip){ wheelMsg('잔액이 부족해요. 칩 금액을 낮추거나 아래 초기화 버튼으로 가상 크레딧을 다시 채워 보세요.'); return; }
+  wheelBalance-=wheelChip; wheelBets[n]+=wheelChip;
+  wheelMsg(n+'에 '+wheelFmt(wheelChip)+'을 걸었어요. '+n+' 누적 베팅 '+wheelFmt(wheelBets[n])+' · 총 베팅 '+wheelFmt(wheelTotalBet()));
+  wheelRenderAll();
+}
+function wheelClearBets(){
+  if(wheelSpinning) return;
+  var t=wheelTotalBet(); if(!t) return;
+  wheelBalance+=t; WHEEL_NUMS.forEach(function(n){ wheelBets[n]=0; });
+  wheelMsg('베팅을 모두 취소했어요. '+wheelFmt(t)+'이 잔액으로 돌아왔어요.');
+  wheelRenderAll();
+}
+function wheelRebet(){
+  if(wheelSpinning||!wheelLastBets) return;
+  var sum=0; WHEEL_NUMS.forEach(function(n){ sum+=wheelLastBets[n]||0; });
+  if(!sum) return;
+  var cur=wheelTotalBet();
+  if(cur>0){ wheelBalance+=cur; WHEEL_NUMS.forEach(function(n){ wheelBets[n]=0; }); }
+  if(wheelBalance<sum){ wheelMsg('잔액이 부족해서 직전 베팅('+wheelFmt(sum)+')을 다시 걸 수 없어요.'); wheelRenderAll(); return; }
+  wheelBalance-=sum; WHEEL_NUMS.forEach(function(n){ wheelBets[n]=wheelLastBets[n]||0; });
+  wheelMsg('직전 라운드와 똑같이 다시 걸었어요. 총 베팅 '+wheelFmt(sum));
+  wheelRenderAll();
+}
+function wheelFinishSpin(idx, betsCopy, totalBetSnap){
+  var result=wheelSegments[idx];
+  var winBet=betsCopy[result]||0;
+  var payout=winBet*result;
+  wheelLastWin=payout;
+  if(payout>0) wheelBalance+=payout;
+  wheelRoundNo++;
+  wheelHistory.unshift(result); if(wheelHistory.length>40) wheelHistory.length=40;
+  wheelRounds.unshift({no:wheelRoundNo, result:result, totalBet:totalBetSnap, payout:payout});
+  if(wheelRounds.length>40) wheelRounds.length=40;
+  wheelLastBets=betsCopy;
+  WHEEL_NUMS.forEach(function(n){ wheelBets[n]=0; });
+  wheelSpinning=false;
+  var net=payout-totalBetSnap;
+  var box=document.getElementById('wheelResult');
+  box.classList.remove('idle');
+  var col=WHEEL_COLORS[String(result)];
+  var tc=WHEEL_DARKTEXT[String(result)]?'color:#1c1f24;':'';
+  if(payout>0){
+    box.innerHTML='<span class="wr-num" style="background:'+col+';'+tc+'">'+result+'</span>'
+      +'<span class="wr-txt">당첨! '+result+'에 건 '+wheelFmt(winBet)+' × '+result+'배 = '+wheelFmt(payout)+' 지급</span>'
+      +'<span class="wr-sub">이번 라운드 순손익 '+(net>=0?'+':'')+wheelFmt(net)+' · 잔액 '+wheelFmt(wheelBalance)+'</span>';
+    wheelMsg('축하해요! '+result+'이 나와서 '+wheelFmt(payout)+'을 받았어요. 다시 걸려면 숫자 버튼이나 다시 걸기를 눌러 보세요.');
+  }else{
+    box.innerHTML='<span class="wr-num" style="background:'+col+';'+tc+'">'+result+'</span>'
+      +'<span class="wr-txt">'+result+'이 나왔어요'+(totalBetSnap>0?' — 이번 베팅 '+wheelFmt(totalBetSnap)+'은 아쉽게 놓쳤어요':'')+'</span>'
+      +'<span class="wr-sub">잔액 '+wheelFmt(wheelBalance)+' · 다시 걸려면 숫자 버튼이나 다시 걸기를 눌러 보세요</span>';
+    wheelMsg(totalBetSnap>0?('결과는 '+result+'. 건 숫자와 달라서 지급이 없어요.'):'베팅 없이 결과만 확인했어요. 결과는 '+result+'.');
+  }
+  document.getElementById('wheelCenterNum').textContent=String(result);
+  document.getElementById('wheelCenterSub').textContent=payout>0?'당첨!':'결과';
+  try{ if(tg&&tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(payout>0?'success':'error'); }catch(e){}
+  wheelRenderAll();
+}
+function wheelSpin(){
+  if(wheelSpinning) return;
+  var totalBetSnap=wheelTotalBet();
+  var betsCopy={}; WHEEL_NUMS.forEach(function(n){ betsCopy[n]=wheelBets[n]||0; });
+  /* pick the winning segment FIRST (uniform over 54), then animate
+     the wheel so that segment lands exactly under the pointer */
+  var idx=Math.floor(Math.random()*wheelSegments.length);
+  var segDeg=360/wheelSegments.length;
+  var targetMod=((-(idx*segDeg+segDeg/2))%360+360)%360;
+  var curMod=((wheelRotation%360)+360)%360;
+  var delta=((targetMod-curMod)%360+360)%360;
+  var totalSpin=360*6+delta;
+  var startRot=wheelRotation, startTs=null, dur=5200;
+  wheelSpinning=true;
+  document.getElementById('wheelCenterNum').textContent='···';
+  document.getElementById('wheelCenterSub').textContent='돌아가는 중';
+  var box=document.getElementById('wheelResult');
+  box.classList.add('idle');
+  box.innerHTML='<span class="wr-txt">휠이 돌아가고 있어요…</span><span class="wr-sub">총 베팅 '+wheelFmt(totalBetSnap)+' · 멈추는 칸이 결과예요</span>';
+  wheelRenderAll();
+  function easeOut(t){ return 1-Math.pow(1-t,5); }
+  function step(ts){
+    if(!startTs) startTs=ts;
+    var p=Math.min(1,(ts-startTs)/dur);
+    wheelRotation=startRot+totalSpin*easeOut(p);
+    wheelDraw(wheelRotation);
+    if(p<1){ wheelAnim=requestAnimationFrame(step); }
+    else{
+      wheelRotation=startRot+totalSpin;
+      wheelDraw(wheelRotation);
+      wheelAnim=null;
+      wheelFinishSpin(idx, betsCopy, totalBetSnap);
+    }
+  }
+  if(wheelAnim) cancelAnimationFrame(wheelAnim);
+  wheelAnim=requestAnimationFrame(step);
+}
+function wheelOnShow(){
+  if(!wheelInitDone){
+    wheelInitDone=true;
+    wheelDraw(wheelRotation);
+    wheelRenderAll();
+  }else{
+    wheelDraw(wheelRotation);
+  }
+}
+document.getElementById('wheelChips').addEventListener('click', function(e){
+  var b=e.target.closest?e.target.closest('[data-chip]'):null; if(!b||wheelSpinning) return;
+  wheelChip=+b.getAttribute('data-chip');
+  Array.prototype.slice.call(document.querySelectorAll('#wheelChips .chip-btn')).forEach(function(x){ x.classList.toggle('on', x===b); });
+  wheelMsg('칩 금액이 '+wheelFmt(wheelChip)+'으로 바뀌었어요. 숫자를 누르면 이 금액만큼 걸려요.');
+});
+document.getElementById('wheelBetGrid').addEventListener('click', function(e){
+  var b=e.target.closest?e.target.closest('[data-bet]'):null; if(!b) return;
+  wheelPlaceBet(+b.getAttribute('data-bet'));
+});
+document.getElementById('wheelSpinBtn').addEventListener('click', function(){
+  if(wheelTotalBet()===0){
+    wheelMsg('먼저 숫자를 눌러 베팅해 주세요. 베팅 없이 돌리려면 아무 숫자에 최소 칩(10)이라도 걸어 보세요.');
+    var grid=document.getElementById('wheelBetGrid');
+    grid.style.transition='none'; grid.style.transform='translateX(-5px)';
+    setTimeout(function(){ grid.style.transition='transform .3s'; grid.style.transform=''; },40);
+    return;
+  }
+  wheelSpin();
+});
+document.getElementById('wheelClearBtn').addEventListener('click', wheelClearBets);
+document.getElementById('wheelRebetBtn').addEventListener('click', wheelRebet);
+document.getElementById('wheelRefillBtn').addEventListener('click', function(){
+  if(wheelSpinning) return;
+  /* bets were already deducted when placed, so a clean reset is
+     simply: drop the open bets and set the balance back to 10,000 */
+  wheelBalance=10000;
+  WHEEL_NUMS.forEach(function(n){ wheelBets[n]=0; });
+  wheelLastWin=0;
+  wheelSetResultIdle();
+  wheelMsg('가상 크레딧을 10,000으로 초기화했어요. 현재 베팅은 취소됐어요. (연습용 가상 크레딧이라 실제 돈이 아니에요)');
+  document.getElementById('wheelCenterNum').textContent='스핀';
+  document.getElementById('wheelCenterSub').textContent='직접 돌리기';
+  wheelRenderAll();
+});
+/* debug/test handle: lets a checker drive one real spin end-to-end */
+window.__spinWheel={ segments:wheelSegments, spin:wheelSpin, placeBet:wheelPlaceBet,
+  getState:function(){ return {balance:wheelBalance, bets:Object.assign({},wheelBets), totalBet:wheelTotalBet(), spinning:wheelSpinning, history:wheelHistory.slice(), rounds:wheelRounds.slice(), lastWin:wheelLastWin}; } };
+wheelDraw(0);
+wheelRenderAll();
 
 initChatConvs();
 renderFeed();
