@@ -714,6 +714,10 @@
             <span class="picon t-wheel" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 3.5v6.3M12 14.2v6.3M3.5 12h6.3M14.2 12h6.3M6 6l4.2 4.2M13.8 13.8 18 18M18 6l-4.2 4.2M10.2 13.8 6 18"/></svg></span>
             <span class="plabel">스핀 휠</span>
           </button>
+          <button class="papp" id="gridGrokbot" data-app="grokbot" aria-label="그록봇 앱 열기">
+            <span class="picon t-free" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M12 4.5h.01" stroke-width="2.4"/><path d="M9 13.5h.01M15 13.5h.01" stroke-width="2.6"/><path d="M9.5 16.5h5"/></svg></span>
+            <span class="plabel">그록봇</span>
+          </button>
         </div>
         <div class="home-empty" id="homeEmpty">바로가기가 없어요.<br>아래에서 밀어 올려 서랍에서 + 를 눌러 추가해 보세요.</div>
         <div class="wall-dots" aria-hidden="true"><i></i><i></i></div>
@@ -1670,8 +1674,10 @@ document.getElementById('drawerApps').addEventListener('click', function(e){
   }
   var b=e.target.closest?e.target.closest('[data-open]'):null;
   if(!b) return;
-  var v=APP_VIEW[b.getAttribute('data-open')];
+  var dk=b.getAttribute('data-open');
+  var v=APP_VIEW[dk];
   closeDrawer();
+  if(dk==='grokbot'){ location.href='grokbot.html'; return; }
   if(v) show(v);
 });
 /* swipe up from the bottom of the home screen opens the drawer.
@@ -4854,6 +4860,7 @@ tickClock(); setInterval(tickClock, 1000);
 allHomeBtns.forEach(function(el){
   var k=el.getAttribute('data-app');
   if(k==='free'||k==='gallery') return; /* wired above, free/gallery dock lines */
+  if(k==='grokbot'){ el.addEventListener('click', function(){ location.href='grokbot.html'; }); return; } /* separate page, not an in-hub view */
   var v=APP_VIEW[k];
   if(v) el.addEventListener('click', function(){ show(v); });
 });
