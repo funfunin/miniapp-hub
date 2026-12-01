@@ -210,7 +210,7 @@
         </div>
         <div class="chips" id="rosterChips"></div>
         <p class="roster-note">
-          에이전트마다 전담 모델이 있어요 — <b>조사 Agnes</b> · <b>논리 TokenHarbor</b> · <b>반론 Cohere</b> · <b>리더 Llm7</b>.
+          에이전트마다 전담 모델이 있어요 — <b>조사 Agnes</b> · <b>논리 TokenHarbor</b> · <b>반론 Cohere</b> · <b>리더 Agnes</b>.
           전담 모델이 답하지 못하면 백업 모델이 이어받아요. 카드에 실제로 답한 모델명이 표시됩니다.
         </p>
       </section>
@@ -268,8 +268,10 @@
    완료 응답의 model 필드가 실제로 답한 모델이라, 카드에 그대로
    표시한다. Pollinations 폴백은 쓰지 않는다.
    전담 모델: 조사 Agnes · 논리 TokenHarbor · 반론 Cohere ·
-   리더 Llm7 (백업: CommandCode 등). Gemini/Kenari는 긴 질문에
-   불안정하고, Crowllm은 429, Iteracompute는 403이라 제외. */
+   리더 Agnes (백업: TokenHarbor — 가장 빠르고 안정적이라 리더는
+   Agnes가 맡는다). Gemini/Kenari는 긴 질문에
+   불안정하고, Crowllm은 429, Iteracompute는 403이라 제외. Llm7은
+   리더 긴 프롬프트에서 4연속 실패해서 리더 전담에서 빠짐. */
 var CHATQ_URL='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq';
 var POLL_MS=2000;
 var ATTEMPT_MS=150000;       /* 전담 모델 한 번 시도의 전체 제한 (등록 재시도 + 폴링) */
@@ -292,7 +294,8 @@ var AGENTS=[
    role:'너는 멀티 에이전트 팀의 반론 담당 에이전트다. 임무는 흔히 나올 법한 답의 맹점을 일부러 파고드는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(어디가 의심스러운지, 어떤 반례를 찾을지), 그 다음 반대 근거, 예외 상황, 간과된 대안을 지적해라. 단 억지 반론은 금지다. 실제로 성립하는 비판만 하고, 동의하는 부분은 동의한다고 밝혀라.'}
 ];
 var LEADER_ROLE='너는 멀티 에이전트 팀의 리더다. 아래에 같은 질문에 대한 조사·논리·반론 에이전트의 답변이 있다. 세 답변을 검토해서 하나의 최종 답변으로 합쳐라. 먼저 "검토 과정"으로 각 답변의 핵심 근거와 서로 충돌하는 지점을 2~3줄로 정리하고, 그 다음 최종 답변을 써라. 답변이 서로 충돌하면 어느 쪽 근거가 더 강한지 판단해서 반영하고, 반론이 타당하면 최종 답변에 그 주의사항을 포함해라. 중복은 제거하고 질문에 대한 직접적인 답을 먼저 제시해라. 에이전트 답변을 그대로 나열하지 말고 네 문장으로 새로 써라.';
-var LEADER_PICKER='llm7';
+var LEADER_PICKER='agnes';
+var LEADER_FALLBACK='tokenharbor'; /* 리더 백업은 deepseek (긴 프롬프트 실측 통과, ~40초) */
 
 /* 로스터: 실제로 답하는 무료 모델만 (Gemini/Kenari는 긴 질문에
    불안정, Crowllm 429, Iteracompute 403, APInex 유료화되어 제외).
@@ -438,9 +441,10 @@ function askQueueOnce(messages, chainParam, token, onNote){
   }
   return attempt(1);
 }
-/* 전담 모델이 실패하면 백업 모델로 한 번 더 시도한다 */
-function askPicker(messages, pickerKey, token, onNote){
-  var first=PICKERS[pickerKey], second=PICKERS[first.fallback];
+/* 전담 모델이 실패하면 백업 모델로 한 번 더 시도한다.
+   fallbackKey를 주면 그 모델을 백업으로 쓴다 (리더용). */
+function askPicker(messages, pickerKey, token, onNote, fallbackKey){
+  var first=PICKERS[pickerKey], second=PICKERS[fallbackKey||first.fallback];
   return askQueueOnce(messages, first.param, token, onNote).then(function(r){
     r.pickerUsed=first; r.retried=false; return r;
   }).catch(function(err){
@@ -658,7 +662,7 @@ function runLeader(round){
   lc.bodyEl.innerHTML='<span class="waiting">세 답변을 읽고 하나로 합치는 중…</span>';
   lc.footEl.hidden=true; lc.footEl.innerHTML='';
   setBusy(true, round);
-  askPicker(leaderMessages(round.question, round.results), LEADER_PICKER, round.token, waitingNote(lc)).then(function(r){
+  askPicker(leaderMessages(round.question, round.results), LEADER_PICKER, round.token, waitingNote(lc), LEADER_FALLBACK).then(function(r){
     round.leaderState='done';
     setCardStatus(lc,'done','완료');
     lc.bodyEl.innerHTML=fmtMd(r.answer);
