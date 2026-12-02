@@ -210,7 +210,7 @@
         </div>
         <div class="chips" id="rosterChips"></div>
         <p class="roster-note">
-          에이전트마다 전담 모델이 있어요 — <b>조사 Agnes</b> · <b>논리 TokenHarbor</b> · <b>반론 Cohere</b> · <b>리더 Agnes</b>.
+          에이전트마다 전담 모델이 있어요 — <b>조사 Agnes</b> · <b>논리 TokenHarbor</b> · <b>반론 Grok</b> · <b>리더 Agnes</b>.
           전담 모델이 답하지 못하면 백업 모델이 이어받아요. 카드에 실제로 답한 모델명이 표시됩니다.
         </p>
       </section>
@@ -231,7 +231,7 @@
           <div class="agent-intro">
             <div class="role"><i style="background:var(--counter)"></i>반론 · Lucas</div>
             <p>일부러 반대쪽에 서서 맹점, 예외, 과장된 주장을 파고들어요. 생각 과정과 비판 근거를 보여줘요.</p>
-            <div class="chain">전담 모델: Cohere</div>
+            <div class="chain">전담 모델: Grok</div>
           </div>
         </div>
         <div class="examples">
@@ -267,9 +267,9 @@
    받는다. 전담 모델이 답하지 못하면 백업 모델이 이어받는다.
    완료 응답의 model 필드가 실제로 답한 모델이라, 카드에 그대로
    표시한다. Pollinations 폴백은 쓰지 않는다.
-   전담 모델: 조사 Agnes · 논리 TokenHarbor · 반론 Cohere ·
+   전담 모델: 조사 Agnes · 논리 TokenHarbor · 반론 Grok ·
    리더 Agnes (백업: TokenHarbor — 가장 빠르고 안정적이라 리더는
-   Agnes가 맡는다). Gemini/Kenari는 긴 질문에
+   Agnes가 맡는다). 반론 백업은 Cohere. Gemini/Kenari는 긴 질문에
    불안정하고, Crowllm은 429, Iteracompute는 403이라 제외. Llm7은
    리더 긴 프롬프트에서 4연속 실패해서 리더 전담에서 빠짐. */
 var CHATQ_URL='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq';
@@ -282,6 +282,7 @@ var PICKERS={
   agnes:{param:'agnes', label:'Agnes', fallback:'llm7'},
   tokenharbor:{param:'tokenharbor', label:'TokenHarbor', fallback:'cohere'},
   cohere:{param:'cohere', label:'Cohere', fallback:'commandcode'},
+  grok:{param:'grok', label:'Grok', fallback:'cohere'},
   llm7:{param:'llm7', label:'Llm7', fallback:'agnes'},
   commandcode:{param:'commandcode', label:'CommandCode', fallback:'llm7'}
 };
@@ -290,7 +291,7 @@ var AGENTS=[
    role:'너는 멀티 에이전트 팀의 조사 담당 에이전트다. 임무는 질문에 답하는 데 필요한 사실·배경·맥락을 정확하게 정리하는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(어떤 사실을 확인할지, 어떤 근거를 쓸지), 그 다음 "답변"을 써라. 핵심 사실부터 제시하고, 수치가 있으면 수치로 말하고, 불확실한 부분은 불확실하다고 밝혀라. 추측을 사실처럼 말하지 마라.'},
   {key:'logic', name:'논리', person:'Benjamin', color:'var(--logic)', picker:'tokenharbor',
    role:'너는 멀티 에이전트 팀의 논리 담당 에이전트다. 임무는 질문을 단계별로 분석하고, 계산·논증·코드가 있으면 직접 풀고 검증하는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(문제를 어떻게 나눌지, 어떤 순서로 풀지), 그 다음 계산 과정과 결론을 써라. 틀릴 수 있는 지점을 스스로 한 번 점검해라.'},
-  {key:'counter', name:'반론', person:'Lucas', color:'var(--counter)', picker:'cohere',
+  {key:'counter', name:'반론', person:'Lucas', color:'var(--counter)', picker:'grok',
    role:'너는 멀티 에이전트 팀의 반론 담당 에이전트다. 임무는 흔히 나올 법한 답의 맹점을 일부러 파고드는 것이다. 답변은 "생각 과정" 3~5줄을 먼저 보여주고(어디가 의심스러운지, 어떤 반례를 찾을지), 그 다음 반대 근거, 예외 상황, 간과된 대안을 지적해라. 단 억지 반론은 금지다. 실제로 성립하는 비판만 하고, 동의하는 부분은 동의한다고 밝혀라.'}
 ];
 var LEADER_ROLE='너는 멀티 에이전트 팀의 리더다. 아래에 같은 질문에 대한 조사·논리·반론 에이전트의 답변이 있다. 세 답변을 검토해서 하나의 최종 답변으로 합쳐라. 먼저 "검토 과정"으로 각 답변의 핵심 근거와 서로 충돌하는 지점을 2~3줄로 정리하고, 그 다음 최종 답변을 써라. 답변이 서로 충돌하면 어느 쪽 근거가 더 강한지 판단해서 반영하고, 반론이 타당하면 최종 답변에 그 주의사항을 포함해라. 중복은 제거하고 질문에 대한 직접적인 답을 먼저 제시해라. 에이전트 답변을 그대로 나열하지 말고 네 문장으로 새로 써라.';
@@ -304,6 +305,7 @@ var PROVIDERS=[
   {name:'Agnes AI',    match:function(m){ return m.indexOf('agnes')===0; }},
   {name:'TokenHarbor', match:function(m){ return m.indexOf('mimo')===0 || m.indexOf('deepseek')===0; }},
   {name:'Cohere',      match:function(m){ return m.indexOf('command-r')===0; }},
+  {name:'Grok',        match:function(m){ return m.indexOf('grok')>=0; }},
   {name:'CommandCode', match:function(m){ return m.indexOf('stealth')===0 || m.indexOf('glyph')>=0 || m.indexOf('commandcode')>=0; }},
   {name:'Llm7',        match:function(m){ return m.indexOf('mistral')===0 || m.indexOf('nemo')>=0 || m.indexOf('llm7')>=0; }}
 ];
