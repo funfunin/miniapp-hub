@@ -4870,7 +4870,7 @@ var EARN_SEED={
     ],
     bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:30 }
   },
-  hypercall:{ openCount:5, expiries:[{date:'12/04', count:5}], available:4.10, value:4.62, note:'RFQ 자동거래, 4시간마다',
+  hypercall:{ openCount:5, expiries:[{date:'12/04', count:5}], available:4.10, value:4.62, note:'RFQ 자동거래, 30초마다 갱신',
     positions:[], unrealizedPnl:null },
   onexbet:{ account:'1896523689', balance:24889.28, balanceUsd:null,
     coupons:[], settledToday:[], todayNet:null, note:'자동거래 차단 중 — IP 차단으로 자동 베팅이 막혀 있어요' },
@@ -4894,9 +4894,10 @@ function earnSigned(n, dec){ return (n>0?'+':'')+earnFmt(n, dec); }
 function earnPnlCls(n){ return n>0?'earn-up':(n<0?'earn-down':''); }
 
 /* --- freshness helpers: parse server timestamps, show exact check
-   times and ages per section. Phemex's bot cycles every 30s; Hypercall
-   and 1xBet are only re-checked every 4h, so they are NEVER labelled
-   live — they always show '마지막 확인: … — 실시간이 아님'. --- */
+   times and ages per section. Phemex's and Hypercall's bots cycle
+   every 30s, so they are labelled live while their data is fresh;
+   1xBet is only re-checked every 1h, so it is NEVER labelled live —
+   it always shows '마지막 확인: … — 실시간이 아님'. --- */
 function earnParseTime(v){
   if(v==null||v==='') return null;
   if(typeof v==='number'){ var dn=new Date(v<1e12?v*1000:v); return isNaN(dn.getTime())?null:dn; }
@@ -4928,7 +4929,7 @@ function earnPaintFresh(){
   var d=earnState.data||EARN_SEED;
   var upd=earnParseTime(d.updatedAt);
   if(earnState.live){
-    earnSetFresh('earnFreshSummary','note','페맥스는 30초마다 도는 실시간 봇 값이고, Hypercall·1xBet은 4시간마다 확인하는 값이에요. 섹션마다 마지막 확인 시간을 따로 표시해요.');
+    earnSetFresh('earnFreshSummary','note','페맥스·Hypercall은 30초마다 도는 실시간 봇 값이고, 1xBet은 1시간마다 확인하는 값이에요. 섹션마다 마지막 확인 시간을 따로 표시해요.');
   } else {
     earnSetFresh('earnFreshSummary','off','<i></i><span>실시간 연결 안 됨 — 저장된 값을 표시 중이에요. 실시간이 아니에요.</span>');
   }
@@ -4946,17 +4947,31 @@ function earnPaintFresh(){
   } else {
     earnSetFresh('earnFreshPhemex','off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 확인 시간 정보 없음</span>');
   }
-  /* hypercall & 1xbet — 4h checks only, never live */
+  /* hypercall — refreshed by the 30s bot cycle like phemex: live
+     while the payload timestamp is fresh, otherwise say so plainly */
+  var hcNote=d.hypercall?d.hypercall.note:'';
+  if(earnState.live&&upd){
+    var hcAgeS=(Date.now()-upd.getTime())/1000;
+    if(hcAgeS<=120){
+      earnSetFresh('earnFreshHypercall','live','<i></i><span>실시간 봇 연결됨 · 마지막 확인 '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') · 30초마다 갱신'+(hcNote?' · '+earnEsc(hcNote):'')+'</span>');
+    } else {
+      earnSetFresh('earnFreshHypercall','stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 봇 갱신이 늦어 실시간이 아닐 수 있어요'+(hcNote?' · '+earnEsc(hcNote):'')+'</span>');
+    }
+  } else if(upd){
+    earnSetFresh('earnFreshHypercall','off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(upd)+' — 실시간이 아님 (저장된 값)'+(hcNote?' · '+earnEsc(hcNote):'')+'</span>');
+  } else {
+    earnSetFresh('earnFreshHypercall','off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 확인 시간 정보 없음'+(hcNote?' · '+earnEsc(hcNote):'')+'</span>');
+  }
+  /* 1xbet — 1h checks only, never live */
   function staleLine(id, extra){
     if(upd&&earnState.live){
-      earnSetFresh(id,'stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 실시간이 아님 · 4시간마다 확인'+(extra?' · '+earnEsc(extra):'')+'</span>');
+      earnSetFresh(id,'stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 실시간이 아님 · 1시간마다 확인'+(extra?' · '+earnEsc(extra):'')+'</span>');
     } else if(upd){
-      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(upd)+' — 실시간이 아님 (4시간마다 확인)</span>');
+      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 · 마지막 확인: '+earnFmtDT(upd)+' — 실시간이 아님 (1시간마다 확인)</span>');
     } else {
-      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 실시간이 아님 (4시간마다 확인)</span>');
+      earnSetFresh(id,'off','<i></i><span>실시간 연결 안 됨 — 저장된 값 · 실시간이 아님 (1시간마다 확인)</span>');
     }
   }
-  staleLine('earnFreshHypercall', d.hypercall?d.hypercall.note:'');
   staleLine('earnFreshOnexbet','');
   if(upd&&earnState.live){
     earnSetFresh('earnFreshMakefun','stale','<i></i><span>마지막 확인: '+earnFmtDT(upd)+' ('+earnAgeText(upd)+') — 실시간이 아님</span>');
@@ -5247,8 +5262,13 @@ function earnLoad(){
 }
 earnRender(EARN_SEED);
 document.getElementById('earnRefreshBtn').addEventListener('click', earnLoad);
-/* keep the '몇 분 전' ages honest while the page stays open */
-setInterval(function(){ if(earnState.data) earnPaintFresh(); }, 30000);
+/* keep the '몇 분 전' ages honest while the page stays open; while the
+   earn view itself is on screen, also refetch the data every 30s so the
+   30s-bot sections (phemex, hypercall) stay current without a manual tap */
+setInterval(function(){
+  if(earnState.data) earnPaintFresh();
+  if(typeof currentView!=='undefined' && currentView==='earn') earnLoad();
+}, 30000);
 
 /* CALENDAR APP */
 var calNow=new Date(); var calY=calNow.getFullYear(), calM=calNow.getMonth();
