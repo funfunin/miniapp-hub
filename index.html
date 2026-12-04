@@ -243,6 +243,19 @@
   .earn-bot.alive i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
   .earn-bot.dead i{background:var(--coral)}
   .earn-bot span{color:var(--muted);font-weight:600}
+  /* market maker (PUMP) sub-section inside the phemex card */
+  .earn-mm{position:relative;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .earn-mm-head{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .earn-mm-head i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block;flex:0 0 auto}
+  .earn-mm-head.alive i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+  .earn-mm-head.dead i{background:var(--coral)}
+  .earn-mm-head .earn-mm-status{margin-left:auto;font-size:12px;font-weight:800}
+  .earn-mm-head.alive .earn-mm-status{color:var(--ok)}
+  .earn-mm-head.dead .earn-mm-status{color:var(--coral)}
+  .earn-mm-head .earn-mm-hb{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .earn-mm-quote{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.65;font-variant-numeric:tabular-nums}
+  .earn-mm-quote b{color:var(--ink);font-weight:700}
+  .earn-mm-wait{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
   .earn-empty{position:relative;font-size:13px;color:var(--muted);padding:6px 0 2px}
   .earn-updated{margin-top:14px}
   /* per-section freshness: how old each value is, never faking live */
@@ -4863,12 +4876,13 @@ allHomeBtns.forEach(function(el){
    unexpected shape) falls back to the seed snapshot below and says so. */
 var EARN_API='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/earn';
 var EARN_SEED={
-  phemex:{ total:4.9846, available:4.9029, used:0.0817,
+  phemex:{ total:4.9604, available:4.8787, used:0.0817,
     positions:[
       {symbol:'XRP', side:'long', qty:0.1, entry:0.9411, upnl:-0.00071, leverage:10, margin:0.00941},
       {symbol:'SOL', side:'long', qty:0.01, entry:71.62, upnl:-0.0032, leverage:10, margin:0.07162}
     ],
-    bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:30 }
+    bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:30 },
+    mm:{ status:'alive', alive:true, heartbeat_age_s:15, symbol:'PUMP', pnl:-0.018464, fills:6, bid:0.002594, ask:0.002626, last:0.002610 }
   },
   hypercall:{ openCount:5, expiries:[{date:'12/04', count:5}], available:4.10, value:4.62, note:'RFQ 자동거래, 30초마다 갱신',
     positions:[], unrealizedPnl:null },
@@ -5027,6 +5041,45 @@ function earnNormalize(raw){
       out.phemex.bot.stopLoss=earnNum(earnPick(bot,['stopLoss','sl','stop_loss_pct','stopLossPct']), out.phemex.bot.stopLoss);
       out.phemex.bot.takeProfit=earnNum(earnPick(bot,['takeProfit','tp','take_profit_pct','takeProfitPct']), out.phemex.bot.takeProfit);
     } else if(typeof bot==='boolean'){ out.phemex.bot.alive=bot; }
+    /* market maker (PUMP) — phemex.mm from the 30s earn-state payload.
+       pnl/bid/ask are nullable: null means "no value / no quote right
+       now" and must survive normalization, so read them directly
+       (earnPick skips nulls by design). */
+    var mmRaw=earnPick(px,['mm','marketMaker','market_maker','marketmaker']);
+    if(mmRaw&&typeof mmRaw==='object'){
+      if(!out.phemex.mm) out.phemex.mm={ status:'dead', alive:false, heartbeat_age_s:null, symbol:'PUMP', pnl:null, fills:0, bid:null, ask:null, last:0 };
+      var mmOut=out.phemex.mm;
+      var mmStatus=earnPick(mmRaw,['status','state']);
+      if(typeof mmStatus==='string'&&mmStatus) mmOut.status=mmStatus.toLowerCase();
+      var mmAlive=mmRaw.alive;
+      if(mmAlive===undefined) mmAlive=mmRaw.running;
+      if(typeof mmAlive==='string') mmAlive=/alive|run|on|true/i.test(mmAlive);
+      if(mmAlive!==undefined&&mmAlive!==null) mmOut.alive=!!mmAlive;
+      else if(mmStatus!==undefined) mmOut.alive=(mmOut.status==='alive');
+      if(mmStatus===undefined) mmOut.status=mmOut.alive?'alive':'dead';
+      var hb=earnPick(mmRaw,['heartbeat_age_s','heartbeatAge','heartbeat_age','age_s','ageSec','age']);
+      if(hb!==undefined) mmOut.heartbeat_age_s=earnNum(hb, null);
+      var mmSym=earnPick(mmRaw,['symbol','pair','market']);
+      if(mmSym) mmOut.symbol=String(mmSym);
+      if(Object.prototype.hasOwnProperty.call(mmRaw,'pnl')) mmOut.pnl=(mmRaw.pnl===null?null:earnNum(mmRaw.pnl, null));
+      else { var pnlAlt=earnPick(mmRaw,['netPnl','net_pnl','realizedPnl','realized_pnl','net_pnl_usdt']); if(pnlAlt!==undefined) mmOut.pnl=earnNum(pnlAlt, null); }
+      mmOut.fills=earnNum(earnPick(mmRaw,['fills','fillCount','fill_count','todayFills','fillsToday','trades','tradeCount']), mmOut.fills);
+      function mmNullable(keys){
+        for(var ki=0;ki<keys.length;ki++){
+          if(Object.prototype.hasOwnProperty.call(mmRaw,keys[ki])){
+            var vv=mmRaw[keys[ki]];
+            return vv===null?null:earnNum(vv, null);
+          }
+        }
+        return undefined;
+      }
+      var mmBid=mmNullable(['bid','bidPrice','bid_price','bestBid']);
+      if(mmBid!==undefined) mmOut.bid=mmBid;
+      var mmAsk=mmNullable(['ask','askPrice','ask_price','bestAsk']);
+      if(mmAsk!==undefined) mmOut.ask=mmAsk;
+      var mmLast=earnPick(mmRaw,['last','lastPrice','last_price','price','mark','markPrice','currentPrice']);
+      if(mmLast!==undefined) mmOut.last=earnNum(mmLast, mmOut.last);
+    }
   }
   if(hc&&typeof hc==='object'){
     out.hypercall.openCount=earnNum(earnPick(hc,['openCount','open_count','open','count','total']), out.hypercall.openCount);
@@ -5119,8 +5172,12 @@ function earnRender(d){
   earnState.data=d;
   var px=d.phemex, hc=d.hypercall, xb=d.onexbet, mf=d.makefun;
   /* summary */
+  var mmSum=(px.mm&&px.mm.pnl!=null)
+    ? '<div class="earn-row"><span>마켓메이커 ('+earnEsc(String(px.mm.symbol||'PUMP'))+') 순손익</span><b class="'+earnPnlCls(Number(px.mm.pnl))+'">'+(Number(px.mm.pnl)>0?'+$':(Number(px.mm.pnl)<0?'−$':'$'))+earnFmt(Math.abs(Number(px.mm.pnl)),6)+' <small>USDT</small></b></div>'
+    : '';
   document.getElementById('earnSummary').innerHTML=
     '<div class="earn-row"><span>페맥스 선물 잔액</span><b>'+earnFmt(px.total,4)+' <small>USDT</small></b></div>'+
+    mmSum+
     '<div class="earn-row"><span>Hypercall 평가액</span><b>$'+earnFmt(hc.value,2)+'</b></div>'+
     '<div class="earn-row"><span>1xBet 잔액</span><b>'+earnFmt(xb.balance,2)+' <small>LBP</small></b></div>'+
     '<div class="earn-row"><span>make.fun 수상</span><b>$'+earnFmt(mf.awards,2)+'</b></div>';
@@ -5153,6 +5210,36 @@ function earnRender(d){
   if(px.bot.cycleSec) botParts.push(px.bot.cycleSec+'초마다 순환');
   botParts.push('손절 '+px.bot.stopLoss+'% / 익절 +'+px.bot.takeProfit+'% (마진 기준)');
   h+='<div class="earn-bot '+(px.bot.alive?'alive':'dead')+'"><i></i>실시간 봇 '+(px.bot.alive?'살아있음':'죽음')+'<span>'+earnEsc(botParts.join(' · '))+'</span></div>';
+  /* market maker (PUMP) — status, net realized pnl, today's fills,
+     live bid/ask quotes. bid/ask null = trend filter paused quoting. */
+  var mm=px.mm;
+  if(mm&&typeof mm==='object'){
+    var mmAlive=(mm.alive!==undefined&&mm.alive!==null)?!!mm.alive:(String(mm.status||'').toLowerCase()==='alive');
+    var mmSym=String(mm.symbol||'PUMP');
+    var mmHb=(mm.heartbeat_age_s!=null&&isFinite(mm.heartbeat_age_s))?Math.round(mm.heartbeat_age_s):null;
+    h+='<div class="earn-mm"><div class="earn-mm-head '+(mmAlive?'alive':'dead')+'"><i></i>마켓메이커 ('+earnEsc(mmSym)+')'+
+      (mmHb!=null?'<span class="earn-mm-hb">하트비트 '+mmHb+'초 전</span>':'')+
+      '<span class="earn-mm-status">'+(mmAlive?'살아있음':'죽음')+'</span></div>';
+    h+='<div class="earn-rows">';
+    if(mm.pnl==null){
+      h+='<div class="earn-row"><span>순손익 (실현)</span><b>—</b></div>';
+    } else {
+      var mmPnl=Number(mm.pnl);
+      var mmPnlTxt=(mmPnl>0?'+$':(mmPnl<0?'−$':'$'))+earnFmt(Math.abs(mmPnl),6)+' <small>USDT</small>';
+      h+='<div class="earn-row"><span>순손익 (실현)</span><b class="'+earnPnlCls(mmPnl)+'">'+mmPnlTxt+'</b></div>';
+    }
+    h+='<div class="earn-row"><span>오늘 체결</span><b>'+earnFmt(earnNum(mm.fills,0),0)+'건</b></div>';
+    if(mm.last) h+='<div class="earn-row"><span>현재가 ('+earnEsc(mmSym)+')</span><b>'+earnFmt(mm.last,6)+'</b></div>';
+    h+='</div>';
+    if(mm.bid!=null&&mm.ask!=null){
+      var mmSpread=(mm.last>0)?((mm.ask-mm.bid)/mm.last*100):0;
+      h+='<div class="earn-mm-quote">현재 호가 · 사기 <b>'+earnFmt(mm.bid,6)+'</b> · 팔기 <b>'+earnFmt(mm.ask,6)+'</b>'+
+        (mmSpread?' · 스프레드 <b>'+earnFmt(mmSpread,2)+'%</b>':'')+'</div>';
+    } else {
+      h+='<span class="earn-mm-wait">호가 대기 중 (추세 멈춤)</span>';
+    }
+    h+='</div>';
+  }
   document.getElementById('earnPhemex').innerHTML=h;
   /* hypercall */
   var hh='<div class="earn-rows"><div class="earn-row"><span>오픈 포지션</span><b>'+hc.openCount+'개</b></div>';
