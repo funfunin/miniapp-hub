@@ -4881,7 +4881,7 @@ var EARN_SEED={
       {symbol:'XRP', side:'long', qty:0.1, entry:0.9411, upnl:-0.00071, leverage:10, margin:0.00941},
       {symbol:'SOL', side:'long', qty:0.01, entry:71.62, upnl:-0.0032, leverage:10, margin:0.07162}
     ],
-    bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:-30, takeProfit:30 },
+    bot:{ alive:true, cycleSec:30, lastCycle:'', stopLoss:null, takeProfit:30 },
     mm:{ status:'alive', alive:true, heartbeat_age_s:15, symbol:'PUMP', pnl:-0.018464, fills:6, bid:0.002594, ask:0.002626, last:0.002610 }
   },
   hypercall:{ openCount:5, expiries:[{date:'12/04', count:5}], available:4.10, value:4.62, note:'RFQ 자동거래, 30초마다 갱신',
@@ -5190,9 +5190,11 @@ function earnRender(d){
     px.positions.forEach(function(p){
       var pct=p.margin>0?(p.upnl/p.margin*100):0;
       var sl=px.bot.stopLoss, tp=px.bot.takeProfit, tpsl, tpslCls='';
-      if(pct<=sl){ tpsl='손절 도달 ('+sl+'%)'; tpslCls=' hit-sl'; }
+      var hasSl=(typeof sl==='number'&&isFinite(sl));
+      if(hasSl&&pct<=sl){ tpsl='손절 도달 ('+sl+'%)'; tpslCls=' hit-sl'; }
       else if(pct>=tp){ tpsl='익절 도달 (+'+tp+'%)'; tpslCls=' hit-tp'; }
-      else { tpsl='손절 '+sl+'% · 익절 +'+tp+'% 범위 안'; }
+      else if(hasSl){ tpsl='손절 '+sl+'% · 익절 +'+tp+'% 범위 안'; }
+      else { tpsl='손절 없음 · 익절 +'+tp+'% 범위 안'; }
       h+='<div class="earn-pos"><div class="earn-pos-head">'+earnEsc(p.symbol)+
         '<span class="earn-side '+(p.side==='short'?'short':'long')+'">'+(p.side==='short'?'숏':'롱')+'</span>'+
         '<span class="earn-upnl '+earnPnlCls(p.upnl)+'">'+earnSigned(p.upnl,5)+' USDT</span></div>'+
@@ -5208,7 +5210,7 @@ function earnRender(d){
   var botParts=[];
   if(px.bot.lastCycle) botParts.push('마지막 사이클 '+px.bot.lastCycle);
   if(px.bot.cycleSec) botParts.push(px.bot.cycleSec+'초마다 순환');
-  botParts.push('손절 '+px.bot.stopLoss+'% / 익절 +'+px.bot.takeProfit+'% (마진 기준)');
+  botParts.push(((typeof px.bot.stopLoss==='number'&&isFinite(px.bot.stopLoss))?'손절 '+px.bot.stopLoss+'%':'손절 없음')+' / 익절 +'+px.bot.takeProfit+'% (마진 기준)');
   h+='<div class="earn-bot '+(px.bot.alive?'alive':'dead')+'"><i></i>실시간 봇 '+(px.bot.alive?'살아있음':'죽음')+'<span>'+earnEsc(botParts.join(' · '))+'</span></div>';
   /* market maker (PUMP) — status, net realized pnl, today's fills,
      live bid/ask quotes. bid/ask null = trend filter paused quoting. */
