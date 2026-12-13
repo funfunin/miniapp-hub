@@ -227,15 +227,15 @@ function chatQueueId(){ return 'q'+Date.now().toString(36)+Math.floor(Math.rando
    meta object ({model, secs, sources?}) is stored on the saved
    message; the hub app ignores fields it does not know. */
 var MODEL_DISPLAY={
-  'agnes-3.0-flash':'Agnes',
-  'deepseek-v4.1-flash:free':'DeepSeek',
-  'mimo-v2.6-flash:free':'MiMo',
-  'xai/grok-4.7':'Grok',
-  'gemini-3.8-flash':'Gemini',
-  'command-a-plus-05-2026':'Cohere',
-  'command-r7b-12-2024':'Cohere',
-  'glm-4-7-flash:free':'GLM',
-  'stealth/glyph-cluster:free':'스텔스',
+  'agnes-3.0-flash':'Agnes agnes-3.0-flash',
+  'deepseek-v4.1-flash:free':'TokenHarbor deepseek-v4.1-flash',
+  'mimo-v2.6-flash:free':'TokenHarbor mimo-v2.6-flash',
+  'xai/grok-4.7':'CommandCode grok-4.7',
+  'gemini-3.8-flash':'Gemini gemini-3.8-flash',
+  'command-a-plus-05-2026':'Cohere command-a-plus-05-2026',
+  'command-r7b-12-2024':'Cohere command-r7b-12-2024',
+  'glm-4-7-flash:free':'Kenari glm-4-7-flash',
+  'stealth/glyph-cluster:free':'CommandCode glyph-cluster',
   '예비 모델':'예비 모델'
 };
 function displayModelName(id){
@@ -406,12 +406,12 @@ function initChatConvs(){
    from the shared conversation keys. */
 var MODEL_OPTIONS=[
   {label:'자동', picker:'default', desc:'빠른 모델부터 순서대로 시도해요'},
-  {label:'Agnes', picker:'agnes', desc:'제일 빨라요'},
-  {label:'DeepSeek', picker:'tokenharbor', desc:'추론·코딩에 강해요'},
-  {label:'Grok', picker:'grok', desc:'xAI Grok이에요'},
-  {label:'Gemini', picker:'gemini', desc:'구글 모델이에요'},
-  {label:'Cohere', picker:'cohere', desc:'안정적이에요'},
-  {label:'GLM', picker:'kenari', desc:'GLM 모델이에요'}
+  {label:'Agnes', picker:'agnes', desc:'agnes-3.0-flash · 제일 빨라요'},
+  {label:'DeepSeek', picker:'tokenharbor', desc:'TokenHarbor deepseek-v4.1-flash · 추론·코딩에 강해요'},
+  {label:'Grok', picker:'grok', desc:'CommandCode grok-4.7 · xAI Grok이에요'},
+  {label:'Gemini', picker:'gemini', desc:'gemini-3.8-flash · 구글 모델이에요'},
+  {label:'Cohere', picker:'cohere', desc:'command-a-plus-05-2026 · 안정적이에요'},
+  {label:'GLM', picker:'kenari', desc:'Kenari glm-4-7-flash · GLM 모델이에요'}
 ];
 var CHAT_MODEL_KEY='chat-model';
 var CHAT_AGENT_KEY='chat-agent';
