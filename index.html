@@ -234,10 +234,6 @@
   .earn-pos-head .earn-upnl{margin-left:auto;font-size:13.5px;font-variant-numeric:tabular-nums}
   .earn-pos-meta{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.65;font-variant-numeric:tabular-nums}
   .earn-pos-meta b{color:var(--ink);font-weight:700}
-  .earn-tpsl{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
-  .earn-tpsl.hit-sl,.earn-tpsl.hit-tp{color:#fff;border-color:transparent}
-  .earn-tpsl.hit-sl{background:var(--coral)}
-  .earn-tpsl.hit-tp{background:var(--ok)}
   .earn-bot{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;font-weight:700;position:relative}
   .earn-bot i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:block;flex:0 0 auto}
   .earn-bot.alive i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
@@ -5254,21 +5250,16 @@ function earnRender(d){
   if(px.positions.length){
     px.positions.forEach(function(p){
       var pct=p.margin>0?(p.upnl/p.margin*100):0;
-      var sl=px.bot.stopLoss, tp=px.bot.takeProfit, tpsl='', tpslCls='';
-      var hasSl=earnHasNum(sl), hasTp=earnHasNum(tp);
-      if(hasSl&&pct<=sl){ tpsl='손절 도달 ('+sl+'%)'; tpslCls=' hit-sl'; }
-      else if(hasTp&&pct>=tp){ tpsl='익절 도달 (+'+tp+'%)'; tpslCls=' hit-tp'; }
-      else if(hasSl&&hasTp){ tpsl='손절 '+sl+'% · 익절 +'+tp+'% 범위 안'; }
-      else if(hasSl){ tpsl='손절 '+sl+'% 범위 안'; }
-      else if(hasTp){ tpsl='익절 +'+tp+'% 범위 안'; }
+      /* price change vs entry (price-based; sign is not flipped for shorts) */
+      var pricePct=(earnHasNum(p.entry)&&earnHasNum(p.mark)&&p.entry!==0&&p.mark!==0)?((p.mark-p.entry)/p.entry*100):null;
       h+='<div class="earn-pos"><div class="earn-pos-head">'+earnEsc(p.symbol)+
         '<span class="earn-side '+(p.side==='short'?'short':'long')+'">'+(p.side==='short'?'숏':'롱')+'</span>'+
         '<span class="earn-upnl '+earnPnlCls(p.upnl)+'">'+earnSigned(p.upnl,5)+' USDT</span></div>'+
         '<div class="earn-pos-meta">수량 <b>'+earnFmt(p.qty,4)+'</b> · 진입가 <b>'+earnFmt(p.entry,4)+'</b>'+
         (p.mark?' · 현재가 <b>'+earnFmt(p.mark,4)+'</b>':'')+
         (p.leverage?' · <b>'+p.leverage+'x</b>':'')+
-        ' · 마진 <b>'+earnFmt(p.margin,5)+' USDT</b><br>마진 대비 손익률 <b class="'+earnPnlCls(pct)+'">'+earnSigned(pct,2)+'%</b></div>'+
-        (tpsl?'<span class="earn-tpsl'+tpslCls+'">'+tpsl+'</span>':'')+'</div>';
+        ' · 마진 <b>'+earnFmt(p.margin,5)+' USDT</b><br>마진 대비 손익률 <b class="'+earnPnlCls(pct)+'">'+earnSigned(pct,2)+'%</b>'+
+        (pricePct!=null?' · 진입가 대비 <b class="'+earnPnlCls(pricePct)+'">'+earnSigned(pricePct,2)+'%</b>':'')+'</div></div>';
     });
     if(earnHasNum(px.openPositionsCount)&&px.openPositionsCount>px.positions.length){
       h+='<p class="earn-empty">포지션 '+px.openPositionsCount+'개 중 '+(px.openPositionsCount-px.positions.length)+'개는 상세를 못 가져왔어요.</p>';
@@ -5288,7 +5279,7 @@ function earnRender(d){
   if(px.bot.cycleSec) botParts.push(px.bot.cycleSec+'초마다 순환');
   var tpslParts=[];
   if(earnHasNum(px.bot.stopLoss)) tpslParts.push('손절 '+px.bot.stopLoss+'%');
-  if(earnHasNum(px.bot.takeProfit)) tpslParts.push('익절 +'+px.bot.takeProfit+'%');
+  if(earnHasNum(px.bot.takeProfit)) tpslParts.push('백스톱 익절 +'+px.bot.takeProfit+'%');
   if(tpslParts.length) botParts.push(tpslParts.join(' / ')+' (마진 기준)');
   var botCls=(px.bot.alive===true?'alive':(px.bot.alive===false?'dead':''));
   var botTxt=(px.bot.alive===true?'살아있음':(px.bot.alive===false?'죽음':'상태 미확인'));
