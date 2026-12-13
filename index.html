@@ -464,6 +464,42 @@
   .model-head{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
   .model-head h2{margin:0 0 4px;font-size:19px}
   .model-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .chat-hint{flex:0 0 auto;margin:0 2px;font-size:12.5px;color:var(--muted);line-height:1.5}
+  /* FREE MODEL — controls row (model picker / agent switch / info) */
+  .chat-controls{position:relative;margin-top:14px;display:flex;flex-direction:column;gap:4px}
+  .controls-row{display:flex;align-items:center;gap:8px}
+  .model-wrap{position:relative}
+  .model-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px}
+  .model-btn .mb-label{color:var(--muted);font-size:12px;font-weight:700}
+  .model-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(330px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+  .model-menu[hidden]{display:none}
+  .model-item{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:0;background:transparent;border-radius:12px;padding:9px 10px;color:var(--ink)}
+  .model-item:hover,.model-item.on{background:var(--accent-soft)}
+  .model-item .mi-main{flex:1;min-width:0}
+  .model-item .mi-main b{display:block;font-size:14.5px}
+  .model-item .mi-main span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .model-item .mi-check{flex:0 0 auto;width:20px;text-align:center;color:var(--accent-dark);font-weight:900;visibility:hidden}
+  .model-item.on .mi-check{visibility:visible}
+  .agent-btn{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 11px;font-weight:800;font-size:14px}
+  .agent-btn .switch{flex:0 0 auto;width:38px;height:22px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative}
+  .agent-btn .switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+  .agent-btn[aria-checked="true"] .switch{background:var(--accent);border-color:var(--accent)}
+  .agent-btn[aria-checked="true"] .switch::after{transform:translateX(16px);background:#fff}
+  .info-btn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:19px;font-weight:800;padding:0}
+  /* FREE MODEL — answer metadata + sources under a bot bubble */
+  .msg-meta{align-self:flex-start;font-size:11.5px;color:var(--muted);margin:-4px 4px 0 6px}
+  .msg-sources{align-self:flex-start;max-width:88%;font-size:12.5px;color:var(--muted);margin:-2px 4px 0 6px;line-height:1.5}
+  .msg-sources ul{margin:3px 0 0;padding-left:17px}
+  .msg-sources li{margin:2px 0;word-break:break-word}
+  /* FREE MODEL — info sheet */
+  .info-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  .info-overlay[hidden]{display:none}
+  .info-sheet{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);max-width:480px;width:100%;max-height:85dvh;overflow:auto;padding:20px}
+  .info-head{display:flex;align-items:center;gap:10px}
+  .info-head h2{flex:1;margin:0;font-size:18px;font-weight:800}
+  .info-close{flex:0 0 auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px}
+  .info-sheet h3{font-size:14.5px;margin:17px 0 4px}
+  .info-sheet p{margin:0;font-size:14px;line-height:1.65;color:var(--ink)}
   .chatbox{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
   .chat-log{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:210px;max-height:360px;overflow:auto}
   .msg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -730,6 +766,17 @@
         <h2 style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:10px;background:var(--free-tile);border:1px solid var(--line);display:inline-grid;place-items:center;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33689e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.6-.3-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>무료모델</h2>
         <p>질문을 입력하면 <b>이 미니앱 안에서 바로</b> 답변이 옵니다. 앱이 닫히거나 봇 채팅으로 넘어가지 않습니다. 미니앱 안 채팅은 무료 모델로 답합니다.</p>
       </div>
+      <div class="chat-controls">
+        <div class="controls-row">
+          <div class="model-wrap">
+            <button class="model-btn" id="chatModelBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="mb-label">모델</span><span id="chatModelName">자동</span><span aria-hidden="true">▾</span></button>
+            <div class="model-menu" id="chatModelMenu" role="menu" hidden></div>
+          </div>
+          <button class="agent-btn" id="chatAgentBtn" type="button" role="switch" aria-checked="false" aria-label="에이전트"><span>에이전트</span><span class="switch" aria-hidden="true"></span></button>
+          <button class="info-btn" id="chatInfoBtn" type="button" aria-label="정보">ⓘ</button>
+        </div>
+        <p class="chat-hint">무료예요. 에이전트 켜면 인터넷에서 찾아보고 출처와 함께 답해요.</p>
+      </div>
       <div class="conv-bar">
         <button class="conv-toggle" id="convToggleBtn" type="button" aria-expanded="false">
           <span class="conv-title">대화 목록</span>
@@ -753,6 +800,24 @@
       </div>
       <p class="chat-note">답변은 이 화면 안에서 이어집니다. 연결이 실패하면 오류 메시지와 다시 시도 버튼이 표시됩니다.</p>
     </section>
+  <div class="info-overlay" id="chatInfoOverlay" hidden>
+    <div class="info-sheet" role="dialog" aria-modal="true" aria-labelledby="chatInfoTitle">
+      <div class="info-head">
+        <h2 id="chatInfoTitle">무료 모델 채팅 안내</h2>
+        <button class="info-close" id="chatInfoClose" type="button">닫기</button>
+      </div>
+      <h3>이 채팅은 무엇인가요?</h3>
+      <p>무료로 쓸 수 있는 여러 인공지능 모델과 대화하는 화면이에요. 아래 칸에 질문을 입력하고 보내기를 누르면 이 화면 안에서 바로 답이 와요. 돈이 들지 않아요.</p>
+      <h3>모델 고르기</h3>
+      <p>위쪽 모델 버튼을 누르면 답할 모델을 고를 수 있어요. 잘 모르겠으면 자동을 그대로 두세요. 빠른 모델부터 순서대로 시도해요. 모델마다 잘하는 게 조금씩 달라서, 마음에 드는 모델을 골라 비교해 봐도 좋아요.</p>
+      <h3>에이전트 모드</h3>
+      <p>에이전트를 켜면 인터넷에서 찾아보고 출처와 함께 답해요. 최신 소식이 필요한 질문에 좋아요. 찾아보는 시간이 있어서 답이 조금 더 걸릴 수 있어요.</p>
+      <h3>대화는 어디에 저장되나요?</h3>
+      <p>대화는 이 기기에만 저장돼요. 다른 기기에서는 보이지 않아요. 앱이나 브라우저의 데이터를 지우면 대화도 함께 사라질 수 있어요.</p>
+      <h3>답 아래 작은 글씨는 무엇인가요?</h3>
+      <p>답 아래에는 답한 모델의 이름과 답이 오기까지 걸린 시간이 작게 표시돼요. 예비 모델이라고 적혀 있으면, 원래 길이 느리거나 안 돼서 다른 길이 대신 답한 경우예요.</p>
+    </div>
+  </div>
 
     <!-- OPEN GALLERY APP -->
     <section class="view" id="view-gallery">
@@ -2097,19 +2162,89 @@ document.getElementById('browserReloadBtn').addEventListener('click', function()
    sent with any request. */
 var CHATQ_URL='https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq';
 var chatQueuePollIntervalMs=2000; /* poll GET /api/chatq?id=... every 2s */
-var chatQueueTimeoutMs=60000; /* give the queue ~60s before falling back */
+var chatQueueTimeoutMs=60000; /* chat mode: give the queue ~60s before falling back */
+var chatQueueAgentTimeoutMs=150000; /* agent mode searches first, so give it ~150s */
 var chatQueueEnqueueTimeoutMs=30000; /* give the enqueue POST 30s, then fall back */
+/* Test harnesses override window.chatQueueTimeoutMs to shorten the wait;
+   an overridden value applies to both modes, the defaults stay 60s/150s. */
+function chatQueueTimeoutFor(mode){
+  if (mode==='agent' && chatQueueTimeoutMs===60000) return chatQueueAgentTimeoutMs;
+  return chatQueueTimeoutMs;
+}
 function chatQueueId(){ return 'q'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); }
-function addBotMsg(text){
+/* Answer metadata: the queue reports the model id that actually
+   answered; show a friendly name for the known ids, the raw id for
+   anything else, and '예비 모델' for the Pollinations fallback. The
+   meta object ({model, secs, sources?}) is stored on the saved
+   message; the hub app ignores fields it does not know. */
+var MODEL_DISPLAY={
+  'agnes-3.0-flash':'Agnes',
+  'deepseek-v4.1-flash:free':'DeepSeek',
+  'mimo-v2.6-flash:free':'MiMo',
+  'xai/grok-4.7':'Grok',
+  'gemini-3.8-flash':'Gemini',
+  'command-a-plus-05-2026':'Cohere',
+  'command-r7b-12-2024':'Cohere',
+  'glm-4-7-flash:free':'GLM',
+  'stealth/glyph-cluster:free':'스텔스',
+  '예비 모델':'예비 모델'
+};
+function displayModelName(id){
+  var s=String(id||'').trim();
+  if (!s) return '';
+  return MODEL_DISPLAY[s]||s;
+}
+/* Keep only http/https sources; titles/URLs are rendered through
+   textContent / href assignment, never as raw HTML. */
+function cleanSources(list){
+  var out=[];
+  if (!Array.isArray(list)) return out;
+  for (var i=0;i<list.length && out.length<10;i++){
+    var s=list[i]; if (!s) continue;
+    var url=String(s.url||'').trim();
+    if (!/^https?:\/\//i.test(url)) continue;
+    try { var u=new URL(url); if (u.protocol!=='http:' && u.protocol!=='https:') continue; } catch(e){ continue; }
+    var title=String(s.title||'').trim();
+    out.push({title:title||url, url:url});
+  }
+  return out;
+}
+function appendMsgMeta(log, meta){
+  if (!meta || typeof meta!=='object') return;
+  var parts=[];
+  var name=displayModelName(meta.model);
+  if (name) parts.push(name);
+  var secs=Number(meta.secs);
+  if (isFinite(secs) && secs>0) parts.push(Math.max(1, Math.round(secs))+'초');
+  if (parts.length){
+    var md=document.createElement('div'); md.className='msg-meta'; md.textContent=parts.join(' · ');
+    log.appendChild(md);
+  }
+  var sources=cleanSources(meta.sources);
+  if (sources.length){
+    var sd=document.createElement('div'); sd.className='msg-sources';
+    var lab=document.createElement('span'); lab.textContent='출처'; sd.appendChild(lab);
+    var ul=document.createElement('ul');
+    sources.forEach(function(s){
+      var li=document.createElement('li');
+      var a=document.createElement('a'); a.href=s.url; a.target='_blank'; a.rel='noopener'; a.textContent=s.title;
+      li.appendChild(a); ul.appendChild(li);
+    });
+    sd.appendChild(ul); log.appendChild(sd);
+  }
+}
+function addBotMsg(text, meta){
   var log=document.getElementById('chatLog');
-  var d=document.createElement('div'); d.className='msg bot'; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight;
+  var d=document.createElement('div'); d.className='msg bot'; d.textContent=text; log.appendChild(d);
+  appendMsgMeta(log, meta);
+  log.scrollTop=log.scrollHeight;
 }
 function addMyMsg(text){
   var log=document.getElementById('chatLog');
   var d=document.createElement('div'); d.className='msg me'; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight;
 }
 /* FREE-MODEL CONVERSATIONS — localStorage only (static page, no server).
-   Keys follow the hub's existing pattern (bkmk-*, hide-*, hub-app-order).
+   Keys follow the hub's existing pattern (bkmk-*, hide-*).
    chat-convs: [{id, title, createdAt, updatedAt, messages:[{role,text}]}]
    chat-conv-active: id of the open conversation. Cap: 50 conversations,
    200 messages per conversation (oldest messages dropped first). */
@@ -2173,18 +2308,21 @@ function setConvPanel(open){
   btn.setAttribute('aria-expanded', open?'true':'false');
 }
 function isConvPanelOpen(){ var p=document.getElementById('convPanel'); return !!(p&&!p.hidden); }
+function convPanelSmall(){ return window.innerWidth<700; }
 function renderChatLog(){
   var log=document.getElementById('chatLog'); if(!log) return; log.innerHTML='';
   var c=activeConv();
   if(!c||!c.messages.length){ var g=document.createElement('div'); g.className='msg bot'; g.textContent='안녕하세요! 궁금한 걸 입력하고 보내기를 누르면 여기, 앱 안에서 바로 답해 드릴게요.'; log.appendChild(g); return; }
   c.messages.forEach(function(m){
     var d=document.createElement('div'); d.className='msg '+(m.role==='user'?'me':'bot'); d.textContent=m.text; log.appendChild(d);
+    if (m.role!=='user') appendMsgMeta(log, m.meta);
   });
   log.scrollTop=log.scrollHeight;
 }
 function switchConv(id){
   if(!chatConvs.some(function(c){ return c.id===id; })) return;
   activeConvId=id; chatHistory=activeConv().messages; saveConvs(); renderConvList(); renderChatLog();
+  if(convPanelSmall()) setConvPanel(false);
 }
 function newConv(){
   var c=makeConv();
@@ -2194,6 +2332,7 @@ function newConv(){
     for(var i=0;i<sorted.length && chatConvs.length>CHAT_CONV_CAP;i++){ if(sorted[i].id!==c.id){ chatConvs.splice(chatConvs.indexOf(sorted[i]),1); } }
   }
   activeConvId=c.id; chatHistory=c.messages; saveConvs(); renderConvList(); renderChatLog();
+  if(convPanelSmall()) setConvPanel(false);
 }
 function deleteConv(id){
   var idx=-1; for(var i=0;i<chatConvs.length;i++) if(chatConvs[i].id===id) idx=i;
@@ -2210,11 +2349,108 @@ function initChatConvs(){
   chatHistory=activeConv().messages;
   renderConvList(); renderChatLog();
   var nb=document.getElementById('convNewBtn'); if(nb) nb.addEventListener('click', newConv);
+  initChatControls();
   setConvPanel(window.innerWidth>=700);
   var ctb=document.getElementById('convToggleBtn');
   if(ctb) ctb.addEventListener('click', function(){ setConvPanel(!isConvPanelOpen()); });
 }
-var chatHistory=[]; /* active conversation's messages: {role:'user'|'assistant', text} */
+/* FREE MODEL — model picker + agent switch + info sheet.
+   The picker value is sent as the enqueue body's model; 'default'
+   (자동) lets the queue try the fast models in order. Choices persist
+   in their own localStorage keys (chat-model / chat-agent), separate
+   from the shared conversation keys. */
+var MODEL_OPTIONS=[
+  {label:'자동', picker:'default', desc:'빠른 모델부터 순서대로 시도해요'},
+  {label:'Agnes', picker:'agnes', desc:'제일 빨라요'},
+  {label:'DeepSeek', picker:'tokenharbor', desc:'추론·코딩에 강해요'},
+  {label:'Grok', picker:'grok', desc:'xAI Grok이에요'},
+  {label:'Gemini', picker:'gemini', desc:'구글 모델이에요'},
+  {label:'Cohere', picker:'cohere', desc:'안정적이에요'},
+  {label:'GLM', picker:'kenari', desc:'GLM 모델이에요'}
+];
+var CHAT_MODEL_KEY='chat-model';
+var CHAT_AGENT_KEY='chat-agent';
+var chatModelPicker='default';
+var chatAgentOn=false;
+function modelOptionFor(picker){
+  for (var i=0;i<MODEL_OPTIONS.length;i++) if (MODEL_OPTIONS[i].picker===picker) return MODEL_OPTIONS[i];
+  return MODEL_OPTIONS[0];
+}
+function renderModelMenu(){
+  var name=document.getElementById('chatModelName');
+  if (name) name.textContent=modelOptionFor(chatModelPicker).label;
+  var menu=document.getElementById('chatModelMenu'); if (!menu) return;
+  menu.innerHTML='';
+  MODEL_OPTIONS.forEach(function(opt){
+    var b=document.createElement('button');
+    b.type='button'; b.className='model-item'+(opt.picker===chatModelPicker?' on':'');
+    b.setAttribute('role','menuitemradio');
+    b.setAttribute('aria-checked', opt.picker===chatModelPicker?'true':'false');
+    b.setAttribute('data-picker', opt.picker);
+    var main=document.createElement('span'); main.className='mi-main';
+    var t=document.createElement('b'); t.textContent=opt.label; main.appendChild(t);
+    var ds=document.createElement('span'); ds.textContent=opt.desc; main.appendChild(ds);
+    var ck=document.createElement('span'); ck.className='mi-check'; ck.setAttribute('aria-hidden','true'); ck.textContent='✓';
+    b.appendChild(main); b.appendChild(ck);
+    b.addEventListener('click', function(){ selectChatModel(opt.picker); });
+    menu.appendChild(b);
+  });
+}
+function setModelMenu(open){
+  var menu=document.getElementById('chatModelMenu');
+  var btn=document.getElementById('chatModelBtn');
+  if (!menu||!btn) return;
+  menu.hidden=!open;
+  btn.setAttribute('aria-expanded', open?'true':'false');
+}
+function isModelMenuOpen(){ var m=document.getElementById('chatModelMenu'); return !!(m&&!m.hidden); }
+function selectChatModel(picker){
+  chatModelPicker=modelOptionFor(picker).picker;
+  try{ localStorage.setItem(CHAT_MODEL_KEY, chatModelPicker); }catch(e){}
+  renderModelMenu();
+  setModelMenu(false);
+}
+function renderAgentToggle(){
+  var btn=document.getElementById('chatAgentBtn'); if (!btn) return;
+  btn.setAttribute('aria-checked', chatAgentOn?'true':'false');
+}
+function setChatAgent(on){
+  chatAgentOn=!!on;
+  try{ localStorage.setItem(CHAT_AGENT_KEY, chatAgentOn?'1':'0'); }catch(e){}
+  renderAgentToggle();
+}
+function setInfoPanel(open){
+  var ov=document.getElementById('chatInfoOverlay'); if (!ov) return;
+  ov.hidden=!open;
+}
+function initChatControls(){
+  var savedModel=null, savedAgent=null;
+  try{ savedModel=localStorage.getItem(CHAT_MODEL_KEY); }catch(e){}
+  try{ savedAgent=localStorage.getItem(CHAT_AGENT_KEY); }catch(e){}
+  chatModelPicker=modelOptionFor(savedModel).picker;
+  chatAgentOn=(savedAgent==='1'||savedAgent==='true');
+  renderModelMenu();
+  renderAgentToggle();
+  var mb=document.getElementById('chatModelBtn');
+  if (mb) mb.addEventListener('click', function(){ setModelMenu(!isModelMenuOpen()); });
+  var ab=document.getElementById('chatAgentBtn');
+  if (ab) ab.addEventListener('click', function(){ setChatAgent(!chatAgentOn); });
+  var ib=document.getElementById('chatInfoBtn');
+  if (ib) ib.addEventListener('click', function(){ setInfoPanel(true); });
+  var ic=document.getElementById('chatInfoClose');
+  if (ic) ic.addEventListener('click', function(){ setInfoPanel(false); });
+  var ov=document.getElementById('chatInfoOverlay');
+  if (ov) ov.addEventListener('click', function(e){ if (e.target===ov) setInfoPanel(false); });
+  document.addEventListener('click', function(e){
+    if (!isModelMenuOpen()) return;
+    var wrap=document.querySelector('.model-wrap');
+    if (wrap && !wrap.contains(e.target)) setModelMenu(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key==='Escape'){ setModelMenu(false); setInfoPanel(false); }
+  });
+}
+var chatHistory=[]; /* active conversation's messages: {role:'user'|'assistant', text, meta?} */
 var chatBusy=false;
 function buildPrompt(userText){
   var lines=['You are a helpful assistant. Answer in the same language the user writes in.'];
@@ -2236,11 +2472,13 @@ function addErrMsg(text, retryText){
 }
 /* Queue first, Pollinations fallback.
    Every send enqueues the recent conversation (last 6 turns + the
-   current message) on our Cloady /api/chatq queue with model
-   'default', then polls GET /api/chatq?id=... every 2s for up to ~60s
-   (chatQueueTimeoutMs). The enqueue POST itself times out after 30s
-   (chatQueueEnqueueTimeoutMs). On a queue success the answer is shown
-   exactly like the Pollinations success path. On ANY
+   current message) on our Cloady /api/chatq queue with the picked
+   model and mode ('chat', or 'agent' when the agent switch is on),
+   then polls GET /api/chatq?id=... every 2s for up to ~60s in chat
+   mode / ~150s in agent mode (chatQueueTimeoutFor). The enqueue POST
+   itself times out after 30s (chatQueueEnqueueTimeoutMs). On a queue
+   success the answer is shown with its model/time line and any
+   sources. On ANY
    queue failure — enqueue network error / non-2xx / timeout, poll
    timeout, poll network error, or a {"status":"error"} reply — the
    app falls back to the direct Pollinations text service below,
@@ -2257,11 +2495,11 @@ function addErrMsg(text, retryText){
    through the same free service with the same per-IP limit, so
    switching sides does not always help — it helps when one side's
    queue/load is the problem. Failover is a best-effort fast path,
-   not a guarantee. No model name is ever shown to the user. */
+   not a guarantee. A fallback answer is labelled '예비 모델'. */
 var chatRetryDelays=[5000,15000,45000];
 var chatFetchTimeoutMs=30000;
-/* Single model: there is no picker. The queue always gets
-   model:'default', and the Pollinations fallback alternates only
+/* The queue gets the picked model (자동 = 'default'); the
+   Pollinations fallback alternates only
    between its two internal params ('' and 'openai') — the param is
    never shown to the user. */
 var FALLBACK_PARAMS=['','openai'];
@@ -2269,9 +2507,15 @@ function askModel(userText){
   if (chatBusy) return;
   chatBusy=true;
   var btn=document.getElementById('chatSend'); btn.disabled=true; btn.textContent='답변 중…';
+  /* Snapshot the picker/mode at send time; the clock for the
+     '모델 · N초' line runs from send to answer. */
+  var sendStartedAt=Date.now();
+  var sendPicker=chatModelPicker;
+  var sendMode=chatAgentOn?'agent':'chat';
+  function elapsedSecs(){ return Math.max(1, Math.round((Date.now()-sendStartedAt)/1000)); }
   var log=document.getElementById('chatLog');
   var typing=document.createElement('div'); typing.className='msg bot typing';
-  typing.innerHTML='답변을 작성하고 있어요 <span class="dots"><i></i><i></i><i></i></span>';
+  typing.innerHTML=(sendMode==='agent'?'찾아보고 답하는 중...':'답변을 작성하고 있어요')+' <span class="dots"><i></i><i></i><i></i></span>';
   log.appendChild(typing); log.scrollTop=log.scrollHeight;
   var attemptNo=0;
   var lastWasRateLimit=false;
@@ -2289,14 +2533,14 @@ function askModel(userText){
      (chatHistory already ends with the just-sent user message, so
      slice(-7) is exactly those turns) to enqueue, then poll GET by id
      every chatQueuePollIntervalMs until the job is done, errors, or
-     chatQueueTimeoutMs passes. An enqueue failure rejects immediately
+     the mode's poll timeout passes. An enqueue failure rejects immediately
      (no waiting); a slow queue only costs the poll timeout. Any
      failure rejects and the caller falls through to the Pollinations
      retries below. */
   function askChatQueue(){
     var msgs=chatHistory.slice(-7).map(function(h){ return {role:h.role, text:h.text}; });
     var qid=chatQueueId();
-    var deadline=Date.now()+chatQueueTimeoutMs;
+    var deadline=Date.now()+chatQueueTimeoutFor(sendMode);
     var enqCtrl=null, enqTimer=null;
     try { enqCtrl=new AbortController(); } catch(e){ enqCtrl=null; }
     if (enqCtrl){ enqTimer=setTimeout(function(){ try{ enqCtrl.abort(); }catch(e){} }, chatQueueEnqueueTimeoutMs); }
@@ -2309,7 +2553,9 @@ function askModel(userText){
         if (!data || typeof data.status!=='string') throw new Error('bad queue reply');
         if (data.status==='done'){
           if (typeof data.answer!=='string' || !data.answer.trim()) throw new Error('bad answer');
-          return data.answer.trim();
+          return {answer:data.answer.trim(),
+                  model:(typeof data.model==='string'?data.model:''),
+                  sources:cleanSources(data.sources)};
         }
         if (data.status==='error') throw new Error('queue error');
         if (Date.now()>=deadline) throw new Error('queue timeout');
@@ -2319,7 +2565,7 @@ function askModel(userText){
       });
     }
     var enqOpts={method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({id:qid, messages:msgs, model:'default'})};
+      body:JSON.stringify({id:qid, messages:msgs, model:sendPicker, mode:sendMode})};
     if (enqCtrl) enqOpts.signal=enqCtrl.signal;
     return fetch(CHATQ_URL, enqOpts).then(function(res){
       if (enqTimer) clearTimeout(enqTimer);
@@ -2354,9 +2600,10 @@ function askModel(userText){
       if (!answer) throw new Error('empty');
       typing.remove();
       if (attemptNo>1) addBotMsg('조금 느려서 다른 쪽으로 다시 물어볼게요.');
-      chatHistory.push({role:'assistant', text:answer});
+      var meta={model:'예비 모델', secs:elapsedSecs()};
+      chatHistory.push({role:'assistant', text:answer, meta:meta});
       touchConv(); saveConvs(); renderConvList();
-      addBotMsg(answer);
+      addBotMsg(answer, meta);
       finish();
     }).catch(function(err){
       if (timer) clearTimeout(timer);
@@ -2380,11 +2627,13 @@ function askModel(userText){
   }
   /* Queue first, Pollinations fallback: try the queue; on any queue
      failure fall back to the Pollinations retries. */
-  askChatQueue().then(function(answer){
+  askChatQueue().then(function(result){
     typing.remove();
-    chatHistory.push({role:'assistant', text:answer});
+    var meta={model:result.model, secs:elapsedSecs()};
+    if (result.sources && result.sources.length) meta.sources=result.sources;
+    chatHistory.push({role:'assistant', text:result.answer, meta:meta});
     touchConv(); saveConvs(); renderConvList();
-    addBotMsg(answer);
+    addBotMsg(result.answer, meta);
     finish();
   }).catch(function(){
     attempt();
