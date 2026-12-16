@@ -90,6 +90,14 @@
     border-radius:18px;margin-top:14px;overflow:hidden;touch-action:none}
   .fall{position:absolute;font-size:36px;cursor:pointer;user-select:none}
   #dropScore{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:800;font-size:18px}
+  @keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}
+    50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+  .shaking{animation:shake .18s}
+  body.fever{background:linear-gradient(180deg,#fff7ed,#fde68a)}
+  body.dark.fever{background:linear-gradient(180deg,#451a03,#78350f)}
+  #feverTxt{text-align:center;font-weight:900;color:#dc2626;font-size:18px;min-height:24px}
+  #gamble{display:flex;gap:8px;margin-top:10px}
+  #gamble button{flex:1}
   #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
     opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center}
@@ -149,8 +157,14 @@
     <button class="boost" id="boostEnergy">⚡ 에너지 충전</button>
     <button class="boost" id="boostTurbo">🚀 터보 x5</button>
   </div>
+  <div id="feverTxt"></div>
   <div id="comboBar"><div id="comboFill"></div></div>
   <div id="comboTxt"></div>
+  <div id="gamble">
+    <button class="boost" id="gambleBtn">🎲 코인 도박 (50% 2배)</button>
+    <button class="boost" id="collectionBtn">🏺 광물 도감</button>
+  </div>
+  <div class="lvl" id="collection"></div>
   <div class="shop" id="shop"></div>
   <div class="lvl" id="lvl"></div>
 </section>
@@ -645,6 +659,84 @@ $("dropStart").onclick = () => {
     };
   }, 420);
 };
+
+/* --- council picks: juice, fever, gacha drops, gamble --- */
+S.collection = S.collection || {};
+let feverUntil = 0, rockHp = 20, rockMaxHp = 20;
+const DROPS = [
+  {name:"평범한 돌", icon:"⚫", p:0.55, val:2},
+  {name:"구리 조각", icon:"🟤", p:0.25, val:8},
+  {name:"은 조각",   icon:"⚪", p:0.12, val:30},
+  {name:"금덩이",    icon:"🟡", p:0.055, val:120},
+  {name:"다이아",    icon:"💎", p:0.02, val:600},
+  {name:"전설의 심장", icon:"❤️", p:0.005, val:5000},
+];
+function rollDrop(){
+  let r = Math.random();
+  for (const d of DROPS){ if (r < d.p) return d; r -= d.p; }
+  return DROPS[0];
+}
+const _tapRock = $("rock");
+_tapRock.addEventListener("pointerdown", e => {
+  /* juice */
+  document.body.classList.remove("shaking"); void document.body.offsetWidth;
+  document.body.classList.add("shaking");
+  if (navigator.vibrate) navigator.vibrate(12);
+  /* fever at 30 combo */
+  if (combo >= 30 && Date.now() > feverUntil){
+    feverUntil = Date.now() + 10000;
+    document.body.classList.add("fever");
+    $("feverTxt").textContent = "🔥 피버 타임! 보상 x5";
+    beep(523,.15,"triangle",.09); setTimeout(()=>beep(784,.15,"triangle",.09),130);
+    setTimeout(()=>beep(1046,.25,"triangle",.09),260);
+    setTimeout(() => { document.body.classList.remove("fever");
+      $("feverTxt").textContent = ""; }, 10000);
+  }
+  /* rock HP: break -> explosion + gacha drop */
+  rockHp--;
+  const scale = 0.82 + 0.18 * (rockHp / rockMaxHp);
+  _tapRock.style.transform = `scale(${scale})`;
+  if (rockHp <= 0){
+    rockMaxHp = Math.min(120, rockMaxHp + 4); rockHp = rockMaxHp;
+    _tapRock.style.transform = "scale(1.12)";
+    setTimeout(() => _tapRock.style.transform = "scale(1)", 140);
+    const wrap = $("rockWrap").getBoundingClientRect();
+    particles(wrap.width/2, 70, "#f59e0b"); particles(wrap.width/2, 70, "#ef4444");
+    const d = rollDrop();
+    const val = d.val * Math.max(1, Math.round(perTap() / 2));
+    S.coins += val; S.total += val;
+    S.collection[d.name] = (S.collection[d.name] || 0) + 1;
+    toast(`${d.icon} ${d.name} 발견! +${fmt(val)}`);
+    beep(d.val >= 600 ? 1318 : 880, .3, "triangle", .1);
+    if (navigator.vibrate) navigator.vibrate([40,30,80]);
+    paintCollection(); render(); save();
+  }
+});
+/* fever multiplier folded into gain via turbo window reuse */
+setInterval(() => { if (Date.now() < feverUntil) turboUntil = Math.max(turboUntil, feverUntil); }, 500);
+function paintCollection(){
+  const parts = DROPS.map(d => `${d.icon}${d.name} ${S.collection[d.name] || 0}`);
+  $("collection").textContent = parts.join(" · ");
+}
+$("collectionBtn").onclick = () => {
+  $("collection").style.display =
+    $("collection").style.display === "none" ? "" : "none";
+  paintCollection();
+};
+$("gambleBtn").onclick = () => {
+  const bet = Math.floor(S.coins * 0.1);
+  if (bet < 10){ toast("도박하려면 코인 100개 이상 필요해"); return; }
+  if (!confirm(`코인 ${fmt(bet)}개를 걸고 50% 확률로 2배. 할래?`)) return;
+  if (Math.random() < 0.5){
+    S.coins += bet; toast(`🎉 성공! +${fmt(bet)}`);
+    beep(988,.25,"triangle",.1); particles(160, 60, "#22c55e");
+  } else {
+    S.coins -= bet; toast(`💸 실패… -${fmt(bet)}`);
+    beep(196,.3,"sawtooth",.08);
+  }
+  save(); render();
+};
+paintCollection();
 paintDaily(); paintBoosts();
 goldenLoop(); paintOre();
 render(); refreshHome();
