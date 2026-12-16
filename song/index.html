@@ -106,7 +106,7 @@
     <button class="play" id="playBtn">▶ 재생</button>
     <button id="againBtn">다른 곡으로</button>
   </div>
-  <div class="note">멜로디와 반주는 이 기기에서 바로 만들어져요.<br>가사는 무료 AI가 써줘요. 목소리 버전은 기기 음성으로 가사를 읽어줘요.</div>
+  <div class="note">멜로디와 반주는 이 기기에서 바로 만들어져요.<br>가사는 무료 AI가 써줘요. 목소리 버전은 신경망 음성으로 가사를 읽어줘요.</div>
 </div>
 
 <script>
@@ -217,6 +217,7 @@ async function makeSong() {
   $("title").textContent = "🎶 " + song.title;
   $("meta").textContent = `${GENRES[genre].name} · ${MOODS[mood]} 분위기` + (byAI ? "" : " · 가사는 예비로 채웠어요");
   $("lyrics").innerHTML = song.lines.map((l, i) => `<div class="line" id="line${i}">${l.replace(/</g, "&lt;")}</div>`).join("");
+  preloadVoices();
   $("songCard").style.display = "block";
   $("status").textContent = "다 만들었어요. 재생을 눌러보세요.";
   $("makeBtn").disabled = false;
@@ -285,22 +286,39 @@ function playSong() {
     timers.push(setTimeout(() => {
       document.querySelectorAll("#lyrics .line").forEach(el => el.classList.remove("now"));
       const el = $("line" + line); if (el) el.classList.add("now");
-      if (voiceMode && window.speechSynthesis) {
-        const u = new SpeechSynthesisUtterance(song.lines[line]);
-        u.lang = "ko-KR";
-        const ko = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ko"));
-        if (ko) u.voice = ko;
-        u.rate = Math.max(0.7, Math.min(1.4, 2.6 / bar));
-        u.pitch = 1.1;
-        speechSynthesis.speak(u);
-      }
+      if (voiceMode) speakLine(line, bar);
     }, (barT - audio.currentTime) * 1000));
   }
   timers.push(setTimeout(stopPlay, (8 * bar + 0.3) * 1000));
 }
 
+let voiceAudios = [];
+function ttsUrl(text) {
+  return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&q=" + encodeURIComponent(text);
+}
+function preloadVoices() {
+  voiceAudios = song.lines.map(l => { const a = new Audio(ttsUrl(l)); a.preload = "auto"; return a; });
+}
+function speakLine(line, bar) {
+  const a = voiceAudios[line];
+  if (a) {
+    a.currentTime = 0;
+    a.playbackRate = Math.max(0.85, Math.min(1.3, 2.8 / bar));
+    a.play().catch(() => deviceSpeak(song.lines[line], bar));
+  } else deviceSpeak(song.lines[line], bar);
+}
+function deviceSpeak(text, bar) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ko-KR";
+  const ko = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ko"));
+  if (ko) u.voice = ko;
+  u.rate = Math.max(0.7, Math.min(1.4, 2.6 / bar));
+  speechSynthesis.speak(u);
+}
 function stopPlay() {
   if (window.speechSynthesis) speechSynthesis.cancel();
+  voiceAudios.forEach(a => { try { a.pause(); } catch (e) {} });
   timers.forEach(clearTimeout); timers = [];
   nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = [];
   playing = false;
