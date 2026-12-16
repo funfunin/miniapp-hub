@@ -136,7 +136,7 @@ async function fetchLyrics(topic) {
   try {
     const r = await fetch(CHATQ_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, model: "default", messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify({ id, model: "default", messages: [{ role: "user", text: prompt }] }),
       signal: ctrl.signal,
     });
     clearTimeout(to);
