@@ -61,6 +61,25 @@
   #golden{position:absolute;font-size:44px;cursor:pointer;animation:bob .5s ease-in-out infinite alternate;z-index:5}
   @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
   #oreName{text-align:center;font-weight:700;margin-top:4px}
+  #leagueBar{height:8px;background:rgba(255,255,255,.35);border-radius:999px;margin-top:8px;overflow:hidden}
+  #leagueFill{height:100%;background:#fff;width:0%}
+  #daily{display:flex;gap:8px;margin-top:12px}
+  .dailyCard{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:10px 6px;text-align:center;cursor:pointer;font-size:12px}
+  .dailyCard .big{font-size:20px}
+  .dailyCard.done{opacity:.45}
+  #energyTxt{text-align:center;font-size:13px;color:var(--sub);margin-top:10px}
+  #energyBar{height:12px;background:var(--chip);border-radius:999px;margin:5px 4px 0;overflow:hidden}
+  #energyFill{height:100%;background:linear-gradient(90deg,#facc15,#f59e0b);width:100%}
+  #boosts{display:flex;gap:8px;margin-top:10px}
+  .boost{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:12px;padding:10px;font-weight:700;cursor:pointer;font-size:13px}
+  .boost:disabled{opacity:.45;cursor:default}
+  .cat{font-weight:800;margin:16px 2px 2px;font-size:14px}
+  #cipherBox{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px;margin-top:10px;text-align:center}
+  #cipherBox button{border:1px solid var(--line);background:var(--chip);color:var(--text);
+    border-radius:10px;padding:10px 22px;font-size:18px;margin:4px;cursor:pointer}
   #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
     opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center}
@@ -91,8 +110,11 @@
   <button class="back" id="backBtn">‹ 앱 모음</button>
   <div class="balance">
     <div class="amt"><span class="coin"></span> <span id="coins">0</span></div>
-    <div class="rate">탭당 +<span id="perTap">1</span> · 초당 +<span id="perSec">0</span></div>
+    <div class="rate">탭당 +<span id="perTap">1</span> · 시간당 +<span id="perHour">0</span></div>
+    <div class="rate" id="league"></div>
+    <div id="leagueBar"><div id="leagueFill"></div></div>
   </div>
+  <div id="daily"></div>
   <div id="oreName"></div>
   <div id="rockWrap"><div id="rock"><svg width="150" height="130" viewBox="0 0 150 130">
 <polygon points="20,110 8,70 35,30 75,12 118,28 142,68 128,110" fill="#8d99ae"/>
@@ -101,6 +123,12 @@
 <circle cx="62" cy="52" r="7" fill="#f59e0b"/><circle cx="98" cy="78" r="6" fill="#fbbf24"/>
 <circle cx="45" cy="88" r="5" fill="#f59e0b"/><circle cx="110" cy="45" r="5" fill="#fde68a"/>
 </svg></div></div>
+  <div id="energyTxt"></div>
+  <div id="energyBar"><div id="energyFill"></div></div>
+  <div id="boosts">
+    <button class="boost" id="boostEnergy">⚡ 에너지 충전</button>
+    <button class="boost" id="boostTurbo">🚀 터보 x5</button>
+  </div>
   <div id="comboBar"><div id="comboFill"></div></div>
   <div id="comboTxt"></div>
   <div class="shop" id="shop"></div>
@@ -145,6 +173,10 @@ const UPGRADES = [
 ];
 let S = JSON.parse(localStorage.getItem("bot4-mine") || "null") ||
         {coins:0, total:0, taps:0, lv:{}, last:Date.now()};
+S.energy = S.energy ?? 1000; S.energyAt = S.energyAt || Date.now();
+S.streak = S.streak || 0; S.streakDay = S.streakDay || "";
+S.comboDay = S.comboDay || ""; S.cipherDay = S.cipherDay || "";
+S.boostDay = S.boostDay || ""; S.boostsUsed = S.boostsUsed || 0;
 UPGRADES.forEach(u => { if (!(u.id in S.lv)) S.lv[u.id] = 0; });
 
 const perTap = () => 1 + UPGRADES.reduce((a,u) =>
@@ -163,7 +195,7 @@ function toast(msg){
 
 /* offline earnings (cap 8h) */
 (function(){
-  const away = Math.min((Date.now() - (S.last || Date.now())) / 1000, 8 * 3600);
+  const away = Math.min((Date.now() - (S.last || Date.now())) / 1000, 3 * 3600);
   const gain = Math.floor(perSec() * away);
   if (gain > 0) { S.coins += gain; S.total += gain;
     setTimeout(() => toast(`자리 비운 동안 코인 ${fmt(gain)} 캤어`), 400); }
@@ -172,7 +204,10 @@ function toast(msg){
 function render(){
   $("coins").textContent = fmt(S.coins);
   $("perTap").textContent = fmt(perTap());
-  $("perSec").textContent = fmt(perSec());
+  $("perHour").textContent = fmt(perSec() * 3600);
+  paintLeague();
+  $("energyTxt").textContent = `⚡ ${Math.floor(S.energy)} / ${energyMax()}`;
+  $("energyFill").style.width = (S.energy / energyMax() * 100) + "%";
   $("lvl").textContent = `총 채굴 ${fmt(S.total)} · 탭 ${fmt(S.taps)}회`;
   document.querySelectorAll(".buy").forEach((b, i) => {
     const u = UPGRADES[i];
@@ -219,10 +254,20 @@ $("rock").addEventListener("pointerdown", e => {
   render();
 });
 
+/* energy: cap grows with pickaxe level, refills 3/sec */
+const energyMax = () => 1000 + 250 * (S.lv.pick || 0);
+function syncEnergy(){
+  const regen = (Date.now() - S.energyAt) / 1000 * 3;
+  S.energy = Math.min(energyMax(), S.energy + regen);
+  S.energyAt = Date.now();
+}
+syncEnergy();
+
 /* auto income + autosave */
 setInterval(() => {
   const g = perSec() / 4;
-  if (g > 0) { S.coins += g; S.total += g; render(); }
+  if (g > 0) { S.coins += g; S.total += g; }
+  syncEnergy(); render();
 }, 250);
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
@@ -279,12 +324,17 @@ function particles(x, y, color){
 }
 /* replace plain tap with combo/crit version */
 $("rock").replaceWith($("rock").cloneNode(true));
+let turboUntil = 0;
 $("rock").addEventListener("pointerdown", e => {
+  syncEnergy();
+  if (S.energy < 1) { toast("에너지가 없어. 충전되길 기다리거나 부스트를 써봐"); return; }
+  S.energy -= 1;
   combo++;
   clearTimeout(comboTimer);
   comboTimer = setTimeout(() => { combo = 0; paintCombo(); }, 1600);
   const crit = Math.random() < 0.07;
-  let gain = Math.round(perTap() * comboMult() * (crit ? 10 : 1));
+  let gain = Math.round(perTap() * comboMult() * (crit ? 10 : 1) *
+               (Date.now() < turboUntil ? 5 : 1));
   S.coins += gain; S.total += gain; S.taps++;
   const wrap = $("rockWrap").getBoundingClientRect();
   const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
@@ -327,6 +377,135 @@ function goldenLoop(){
     goldenLoop();
   }, 45000 + Math.random() * 45000);
 }
+
+/* --- hamster-style daily systems --- */
+const LEAGUES = [[0,"브론즈"],[5000,"실버"],[25000,"골드"],[100000,"플래티넘"],
+                 [500000,"다이아"],[2500000,"마스터"],[10000000,"그랜드마스터"]];
+function paintLeague(){
+  let cur = LEAGUES[0], next = null;
+  for (let i = 0; i < LEAGUES.length; i++){
+    if (S.total >= LEAGUES[i][0]){ cur = LEAGUES[i]; next = LEAGUES[i+1] || null; }
+  }
+  $("league").textContent = next
+    ? `🏆 ${cur[1]} 리그 · 다음 리그까지 ${fmt(next[0] - S.total)}`
+    : `🏆 ${cur[1]} 리그 (최고)`;
+  $("leagueFill").style.width = next
+    ? Math.min(100, (S.total - cur[0]) / (next[0] - cur[0]) * 100) + "%" : "100%";
+}
+const today = () => new Date().toISOString().slice(0, 10);
+function seededPick(seedStr, n, count){
+  let h = 0; for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const idx = [...Array(n).keys()], out = [];
+  for (let i = 0; i < count; i++){
+    h = (h * 1103515245 + 12345) >>> 0;
+    out.push(idx.splice(h % idx.length, 1)[0]);
+  }
+  return out;
+}
+const comboCards = seededPick(today() + "combo", UPGRADES.length, 3)
+                     .map(i => UPGRADES[i]);
+const CIPHER_WORDS = ["GOLD","MINE","COIN","ROCK","PICK","DIAMOND","TURBO","COMBO"];
+const cipherWord = CIPHER_WORDS[seededPick(today() + "cipher", CIPHER_WORDS.length, 1)[0]];
+const MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",G:"--.",I:"..",K:"-.-",
+               L:".-..",M:"--",N:"-.",O:"---",P:".--.",R:".-.",T:"-",U:"..-"};
+let cipherInput = "";
+function dailyBonus(mult){ return Math.max(500, Math.round(perSec() * 3600 * mult + perTap() * 100)); }
+function paintDaily(){
+  const streakDone = S.streakDay === today();
+  const comboDone = S.comboDay === today();
+  const cipherDone = S.cipherDay === today();
+  $("daily").innerHTML = `
+    <div class="dailyCard ${streakDone ? "done" : ""}" id="dStreak">
+      <div class="big">📅</div>출석 보상<br>${streakDone ? "받음" : S.streak + "일 연속"}</div>
+    <div class="dailyCard ${comboDone ? "done" : ""}" id="dCombo">
+      <div class="big">🃏</div>데일리 콤보<br>${comboDone ? "완료" : "카드 3장"}</div>
+    <div class="dailyCard ${cipherDone ? "done" : ""}" id="dCipher">
+      <div class="big">🔐</div>데일리 암호<br>${cipherDone ? "완료" : cipherWord}</div>`;
+  $("dStreak").onclick = () => {
+    if (S.streakDay === today()) return;
+    const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    S.streak = S.streakDay === y ? S.streak + 1 : 1;
+    S.streakDay = today();
+    const bonus = dailyBonus(0.5) * Math.min(S.streak, 10);
+    S.coins += bonus; S.total += bonus;
+    toast(`출석 ${S.streak}일 연속! 보너스 +${fmt(bonus)}`);
+    save(); paintDaily(); render();
+  };
+  $("dCombo").onclick = () => {
+    if (S.comboDay === today()) return;
+    toast("오늘의 콤보: " + comboCards.map(u => u.name).join(", ") +
+          " — 세 카드를 오늘 한 번씩 업그레이드하면 보너스!");
+  };
+  $("dCipher").onclick = () => {
+    if (S.cipherDay === today()) return;
+    let box = $("cipherBox");
+    if (box){ box.remove(); return; }
+    box = document.createElement("div"); box.id = "cipherBox";
+    box.innerHTML = `암호 <b>${cipherWord}</b>를 모스부호로 입력해봐<br>
+      <span id="cipherShow" style="font-size:20px;letter-spacing:3px"></span><br>
+      <button id="cDot">·</button><button id="cDash">−</button>
+      <button id="cClear" style="font-size:13px">지우기</button>`;
+    $("daily").after(box);
+    cipherInput = "";
+    const target = [...cipherWord].map(c => MORSE[c]).join(" ");
+    const show = () => $("cipherShow").textContent = cipherInput;
+    const press = sym => {
+      cipherInput += sym; show();
+      const flat = cipherInput.replace(/ /g, "");
+      const tflat = target.replace(/ /g, "");
+      if (flat === tflat){
+        S.cipherDay = today();
+        const bonus = dailyBonus(1);
+        S.coins += bonus; S.total += bonus;
+        toast(`암호 해독 성공! 보너스 +${fmt(bonus)}`);
+        box.remove(); save(); paintDaily(); render();
+      } else if (!tflat.startsWith(flat)){
+        toast("틀렸어. 처음부터 다시"); cipherInput = ""; show();
+      }
+    };
+    $("cDot").onclick = () => press(".");
+    $("cDash").onclick = () => press("-");
+    $("cClear").onclick = () => { cipherInput = ""; show(); };
+  };
+}
+/* combo completion check on upgrade */
+const _origSave = save;
+save = function(){
+  if (S.comboDay !== today() &&
+      comboCards.every(u => (S.comboUpDay || {})[u.id] === today())){
+    S.comboDay = today();
+    const bonus = dailyBonus(2);
+    S.coins += bonus; S.total += bonus;
+    setTimeout(() => toast(`데일리 콤보 완성! 보너스 +${fmt(bonus)}`), 300);
+    paintDaily();
+  }
+  _origSave();
+};
+document.querySelectorAll(".buy").forEach((b, i) => {
+  b.addEventListener("click", () => {
+    S.comboUpDay = S.comboUpDay || {};
+    S.comboUpDay[UPGRADES[i].id] = today();
+    save();
+  });
+});
+/* boosts: 3 energy refills + turbo per day */
+function paintBoosts(){
+  if (S.boostDay !== today()){ S.boostDay = today(); S.boostsUsed = 0; }
+  $("boostEnergy").disabled = S.boostsUsed >= 3;
+  $("boostEnergy").textContent = `⚡ 에너지 충전 (${3 - S.boostsUsed}/3)`;
+  $("boostTurbo").disabled = Date.now() < turboUntil;
+}
+$("boostEnergy").onclick = () => {
+  if (S.boostsUsed >= 3) return;
+  S.boostsUsed++; syncEnergy(); S.energy = energyMax();
+  toast("에너지 풀충전!"); save(); paintBoosts(); render();
+};
+$("boostTurbo").onclick = () => {
+  turboUntil = Date.now() + 20000;
+  toast("터보 x5! 20초 동안 탭 보상 5배");
+  paintBoosts(); setTimeout(paintBoosts, 20500);
+};
+paintDaily(); paintBoosts();
 goldenLoop(); paintOre();
 render(); refreshHome();
 </script>
