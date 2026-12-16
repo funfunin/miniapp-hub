@@ -259,6 +259,35 @@ function hat(t) {
   src.connect(f).connect(g).connect(audio.destination); src.start(t); nodes.push(src);
 }
 
+let reverb = null, voiceGain = null;
+function ensureFx() {
+  if (reverb) return;
+  const len = audio.sampleRate * 1.8;
+  const buf = audio.createBuffer(2, len, audio.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  }
+  reverb = audio.createConvolver(); reverb.buffer = buf;
+  const wet = audio.createGain(); wet.gain.value = 0.35;
+  reverb.connect(wet).connect(audio.destination);
+  voiceGain = audio.createGain(); voiceGain.gain.value = 1;
+  voiceGain.connect(audio.destination);
+  const send = audio.createGain(); send.gain.value = 0.5;
+  voiceGain.connect(send).connect(reverb);
+}
+function routeVoice(a) {
+  // Only Fish data-URI audio can go through WebAudio (Google TTS is
+  // cross-origin and would be muted). Route once per element.
+  if (!a.dataset.fish || a.dataset.routed) return;
+  try {
+    ensureFx();
+    const src = audio.createMediaElementSource(a);
+    src.connect(voiceGain);
+    a.dataset.routed = "1";
+  } catch (e) {}
+}
+
 function playSong() {
   if (!song) return;
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -275,15 +304,25 @@ function playSong() {
   const bpm = Math.max(56, g.bpm + MOOD_BPM[song.mood] + Math.floor(rand() * 13) - 6);
   const beat = 60 / bpm, bar = beat * 4;
   const t0 = audio.currentTime + 0.1;
+  ensureFx();
   let scaleIdx = 3;
+  // 1-bar intro: chord arpeggio count-in before the voice
+  const introChord = prog[0];
+  (CHORD_TONES[introChord] || [0, 4, 7]).concat([12]).forEach((n, i) =>
+    tone(semis(n + keyShift), t0 + i * beat / 2, beat * 0.9, g.wave, 0.12));
+  if (g.drum) { kick(t0); hat(t0 + beat); hat(t0 + beat * 3); }
   for (let line = 0; line < 8; line++) {
     const chord = prog[line % 4] + keyShift;
-    const barT = t0 + line * bar;
+    const barT = t0 + (line + 1) * bar;
     // chord pad + bass
     (CHORD_TONES[chord - keyShift] || [0, 4, 7]).forEach(n => tone(semis(n + keyShift - 12), barT, bar, "sine", 0.07));
     tone(semis(chord - 24), barT, bar * 0.9, "sine", 0.16);
     tone(semis(chord - 17), barT + beat * 2, beat * 1.8, "sine", 0.10);
     if (g.drum) { drumPat.kick.forEach(s2 => kick(barT + s2 * beat / 2)); drumPat.hat.forEach(s2 => hat(barT + s2 * beat / 2)); }
+    // soft arpeggio for movement
+    const arp = CHORD_TONES[chord - keyShift] || [0, 4, 7];
+    for (let s2 = 0; s2 < 8; s2++)
+      tone(semis(arp[s2 % arp.length] + keyShift + 12), barT + s2 * beat / 2, beat * 0.4, "sine", 0.035);
     // melody: 8 eighth-notes, random walk snapped near chord tones
     for (let s = 0; s < 8; s++) {
       if (rand() > density) continue;
@@ -299,7 +338,7 @@ function playSong() {
       if (voiceMode) speakLine(line, bar);
     }, (barT - audio.currentTime) * 1000));
   }
-  timers.push(setTimeout(stopPlay, (8 * bar + 0.3) * 1000));
+  timers.push(setTimeout(stopPlay, (9 * bar + 0.3) * 1000));
 }
 
 let voiceAudios = [];
@@ -338,7 +377,7 @@ function preloadVoices() {
   }
   song.lines.forEach((l, i) => {
     fetchVoiceLine(l).then(uri => {
-      const a = new Audio(uri); a.preload = "auto";
+      const a = new Audio(uri); a.preload = "auto"; a.dataset.fish = "1";
       if (voiceAudios[i]) voiceAudios[i] = a;
     }).catch(() => {}).finally(() => {
       ready++;
@@ -355,11 +394,23 @@ function speakLine(line, bar) {
   if (window.speechSynthesis) speechSynthesis.cancel();
   const a = voiceAudios[line];
   if (a) {
+    routeVoice(a);
     a.currentTime = 0;
     // fit the line inside its bar: longer lines play a bit faster
     const chars = song.lines[line].length;
     a.playbackRate = Math.max(0.9, Math.min(1.45, (chars * 0.22) / bar));
     a.play().catch(() => deviceSpeak(song.lines[line], bar));
+    // quiet harmony a third up, for a sung feel
+    if (a.dataset.fish) {
+      const h = new Audio(a.src);
+      h.preservesPitch = false;
+      h.playbackRate = a.playbackRate * 1.26;
+      h.volume = 0.3;
+      h.dataset.fish = "1";
+      routeVoice(h);
+      h.play().catch(() => {});
+      voiceAudios.push(h);
+    }
   } else deviceSpeak(song.lines[line], bar);
 }
 function deviceSpeak(text, bar) {
