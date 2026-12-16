@@ -831,6 +831,7 @@ async function checkReferrals(){
   }catch(e){}
 }
 checkReferrals();
+if (myId) queueMsg(`[[SEEN]]${myId}`).catch(() => {});
 $("tileInvite").onclick = () => {
   const link = myId
     ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
