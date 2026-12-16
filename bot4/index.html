@@ -126,6 +126,16 @@
       <div class="name">코인 받기</div>
       <div class="desc" id="dropDesc">떨어지는 코인 잡기</div>
     </div>
+    <div class="tile" id="tileInvite">
+      <div class="icon">👥</div>
+      <div class="name">친구 초대</div>
+      <div class="desc" id="inviteDesc">초대하면 둘 다 보너스</div>
+    </div>
+    <div class="tile" id="tileShare">
+      <div class="icon">📣</div>
+      <div class="name">자랑하기</div>
+      <div class="desc">점수 공유하기</div>
+    </div>
     <a class="tile" href="../song/?v=3">
       <div class="icon">🎵</div>
       <div class="name">노래 만들기</div>
@@ -735,6 +745,70 @@ $("gambleBtn").onclick = () => {
     beep(196,.3,"sawtooth",.08);
   }
   save(); render();
+};
+
+/* --- referral + share --- */
+const TG = window.Telegram && Telegram.WebApp;
+const myId = TG && TG.initDataUnsafe && TG.initDataUnsafe.user
+  ? String(TG.initDataUnsafe.user.id) : "";
+const startParam = TG && TG.initDataUnsafe ? (TG.initDataUnsafe.start_param || "") : "";
+async function queueMsg(text){
+  const id = "ref-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  await fetch("https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({id, model:"default",
+      messages:[{role:"user", text}]})});
+  for (let i = 0; i < 20; i++){
+    await new Promise(r => setTimeout(r, 2000));
+    const j = await (await fetch(
+      "https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq?id=" + id)).json();
+    if (j.status === "done") return j.answer;
+  }
+  return null;
+}
+/* new user arrived via invite link */
+if (startParam.startsWith("ref_") && myId && !S.refClaimed){
+  const inviter = startParam.slice(4);
+  if (inviter && inviter !== myId){
+    S.refClaimed = true; S.coins += 1000; S.total += 1000; save();
+    queueMsg(`[[REF]]${inviter}:${myId}`).catch(() => {});
+    setTimeout(() => toast("초대 보너스 +1,000 코인!"), 600);
+  }
+}
+/* inviter claims per-friend bonus */
+S.refPaid = S.refPaid || 0;
+async function checkReferrals(){
+  if (!myId) return;
+  try{
+    const ans = await queueMsg(`[[REFCHECK]]${myId}`);
+    const count = parseInt(ans || "0", 10) || 0;
+    $("inviteDesc").textContent = count
+      ? `초대한 친구 ${count}명` : "초대하면 둘 다 보너스";
+    if (count > S.refPaid){
+      const bonus = (count - S.refPaid) * 1000;
+      S.refPaid = count; S.coins += bonus; S.total += bonus; save(); render();
+      toast(`친구 초대 보너스 +${fmt(bonus)}!`);
+    }
+  }catch(e){}
+}
+checkReferrals();
+$("tileInvite").onclick = () => {
+  const link = myId
+    ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
+    : "https://t.me/testgame1989bot";
+  const text = "⛏️ 바위 깨서 코인 캐는 게임 같이 하자! 초대 링크로 들어오면 보너스 1,000 코인";
+  const url = "https://t.me/share/url?url=" + encodeURIComponent(link) +
+              "&text=" + encodeURIComponent(text);
+  if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
+  else window.open(url, "_blank");
+};
+$("tileShare").onclick = () => {
+  const text = `⛏️ 채굴 게임에서 코인 ${fmt(S.coins)}개 모았어! 리그 ${$("league").textContent.split("·")[0].replace("🏆","").trim()}`;
+  const url = "https://t.me/share/url?url=" +
+    encodeURIComponent("https://t.me/testgame1989bot") +
+    "&text=" + encodeURIComponent(text);
+  if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
+  else window.open(url, "_blank");
 };
 paintCollection();
 paintDaily(); paintBoosts();
