@@ -138,11 +138,17 @@ chipGroup("moodChips", v => mood = v);
 chipGroup("voiceChips", v => voiceMode = v === "voice");
 
 const GENRES = {
-  pop:    { name: "팝",     bpm: 112, prog: [0, 7, 9, 5],  wave: "triangle", drum: true },
-  ballad: { name: "발라드", bpm: 72,  prog: [0, 9, 5, 7],  wave: "sine",     drum: false },
-  trot:   { name: "트로트", bpm: 128, prog: [0, 5, 0, 7],  wave: "square",   drum: true },
-  kids:   { name: "동요",   bpm: 100, prog: [0, 5, 7, 0],  wave: "triangle", drum: false },
+  pop:    { name: "팝",     bpm: 112, progs: [[0,7,9,5],[0,9,5,7],[9,5,0,7],[0,5,9,7]], wave: "triangle", drum: true },
+  ballad: { name: "발라드", bpm: 72,  progs: [[0,9,5,7],[0,5,9,7],[9,7,5,7],[0,7,9,5]], wave: "sine",     drum: false },
+  trot:   { name: "트로트", bpm: 128, progs: [[0,5,0,7],[0,7,5,7],[5,0,7,0],[0,9,5,7]], wave: "square",   drum: true },
+  kids:   { name: "동요",   bpm: 100, progs: [[0,5,7,0],[0,7,5,0],[0,5,0,7],[0,9,5,7]], wave: "triangle", drum: false },
 };
+const DRUM_PATTERNS = [
+  { kick: [0, 4], hat: [2, 6] },
+  { kick: [0, 3, 4], hat: [2, 4, 6, 7] },
+  { kick: [0, 4, 6], hat: [1, 3, 5, 7] },
+  { kick: [0, 2, 4, 6], hat: [2, 6] },
+];
 const MOODS = { bright: "밝고 경쾌한", calm: "잔잔하고 따뜻한", exciting: "신나고 에너지 넘치는", sad: "아련하고 그리운" };
 const MOOD_BPM = { bright: 0, calm: -12, exciting: 14, sad: -16 };
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16];           // major pentatonic-ish
@@ -261,26 +267,30 @@ function playSong() {
   playing = true;
   $("playBtn").textContent = "⏹ 정지";
   const g = GENRES[song.genre];
-  const bpm = Math.max(56, g.bpm + MOOD_BPM[song.mood]);
-  const beat = 60 / bpm, bar = beat * 4;
   const rand = rng(song.seed);
+  const prog = g.progs[Math.floor(rand() * g.progs.length)];
+  const drumPat = DRUM_PATTERNS[Math.floor(rand() * DRUM_PATTERNS.length)];
+  const keyShift = [0, 0, 2, 5, 7, -3][Math.floor(rand() * 6)];
+  const density = 0.75 + rand() * 0.25;
+  const bpm = Math.max(56, g.bpm + MOOD_BPM[song.mood] + Math.floor(rand() * 13) - 6);
+  const beat = 60 / bpm, bar = beat * 4;
   const t0 = audio.currentTime + 0.1;
   let scaleIdx = 3;
   for (let line = 0; line < 8; line++) {
-    const chord = g.prog[line % 4];
+    const chord = prog[line % 4] + keyShift;
     const barT = t0 + line * bar;
     // chord pad + bass
-    (CHORD_TONES[chord] || [0, 4, 7]).forEach(n => tone(semis(n - 12), barT, bar, "sine", 0.07));
+    (CHORD_TONES[chord - keyShift] || [0, 4, 7]).forEach(n => tone(semis(n + keyShift - 12), barT, bar, "sine", 0.07));
     tone(semis(chord - 24), barT, bar * 0.9, "sine", 0.16);
     tone(semis(chord - 17), barT + beat * 2, beat * 1.8, "sine", 0.10);
-    if (g.drum) { kick(barT); kick(barT + beat * 2); hat(barT + beat); hat(barT + beat * 3); }
+    if (g.drum) { drumPat.kick.forEach(s2 => kick(barT + s2 * beat / 2)); drumPat.hat.forEach(s2 => hat(barT + s2 * beat / 2)); }
     // melody: 8 eighth-notes, random walk snapped near chord tones
     for (let s = 0; s < 8; s++) {
-      if (rand() < 0.12) continue;
+      if (rand() > density) continue;
       scaleIdx += Math.floor(rand() * 5) - 2;
       scaleIdx = Math.max(0, Math.min(SCALE.length - 1, scaleIdx));
-      let note = SCALE[scaleIdx];
-      if (s % 4 === 0) { const ct = CHORD_TONES[chord] || [0, 4, 7]; note = ct[Math.floor(rand() * ct.length)]; }
+      let note = SCALE[scaleIdx] + keyShift;
+      if (s % 4 === 0) { const ct = CHORD_TONES[chord - keyShift] || [0, 4, 7]; note = ct[Math.floor(rand() * ct.length)] + keyShift; }
       tone(semis(note), barT + s * beat / 2, beat * 0.55, g.wave, g.wave === "square" ? 0.05 : 0.14);
     }
     timers.push(setTimeout(() => {
