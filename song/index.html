@@ -306,8 +306,35 @@ let voiceAudios = [];
 function ttsUrl(text) {
   return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&q=" + encodeURIComponent(text);
 }
+async function fetchVoiceLine(text) {
+  // Fish Audio neural voice via the chat queue; answer is an MP3 data URI.
+  const id = "song-tts-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
+  const r = await fetch(CHATQ_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, model: "default", messages: [{ role: "user", text: "[[TTS]]" + text }] }),
+  });
+  if (!r.ok) throw new Error("enqueue " + r.status);
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    await new Promise(r2 => setTimeout(r2, 2000));
+    const g = await fetch(CHATQ_URL + "?id=" + encodeURIComponent(id));
+    if (!g.ok) continue;
+    const j = await g.json();
+    if (j.answer && j.answer.startsWith("data:audio")) return j.answer;
+    if (j.error) throw new Error(j.error);
+  }
+  throw new Error("timeout");
+}
 function preloadVoices() {
+  // Start with Google TTS so playback works immediately, then swap each
+  // line to the Fish Audio neural voice as it arrives.
   voiceAudios = song.lines.map(l => { const a = new Audio(ttsUrl(l)); a.preload = "auto"; return a; });
+  song.lines.forEach((l, i) => {
+    fetchVoiceLine(l).then(uri => {
+      const a = new Audio(uri); a.preload = "auto";
+      if (voiceAudios[i]) voiceAudios[i] = a;
+    }).catch(() => {});
+  });
 }
 function speakLine(line, bar) {
   // stop the previous line so voices never overlap on fast songs
