@@ -408,6 +408,12 @@ function particles(x, y, color){
 /* replace plain tap with combo/crit version */
 $("rock").replaceWith($("rock").cloneNode(true));
 let turboUntil = 0;
+/* golden hour: every day 19:00-21:00 KST, tap x2 */
+function goldenMult(){
+  const h = new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Seoul"})).getHours();
+  return (h >= 19 && h < 21) ? 2 : 1;
+}
+if (goldenMult() > 1) setTimeout(() => toast("⭐ 골든아워! 21시까지 탭 수익 2배"), 800);
 $("rock").addEventListener("pointerdown", e => {
   syncEnergy();
   if (S.energy < 1) { toast("에너지가 없어. 충전되길 기다리거나 부스트를 써봐"); return; }
@@ -417,7 +423,7 @@ $("rock").addEventListener("pointerdown", e => {
   comboTimer = setTimeout(() => { combo = 0; paintCombo(); }, 1600);
   const crit = Math.random() < 0.07;
   let gain = Math.round(perTap() * comboMult() * (crit ? 10 : 1) *
-               (Date.now() < turboUntil ? 5 : 1));
+               (Date.now() < turboUntil ? 5 : 1) * goldenMult());
   S.coins += gain; S.total += gain; S.taps++;
   const wrap = $("rockWrap").getBoundingClientRect();
   const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
