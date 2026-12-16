@@ -129,7 +129,7 @@
     <div class="tile" id="tileInvite">
       <div class="icon">👥</div>
       <div class="name">친구 초대</div>
-      <div class="desc" id="inviteDesc">초대하면 둘 다 보너스</div>
+      <div class="desc" id="inviteDesc">초대하면 둘 다 1,000 코인</div>
     </div>
     <div class="tile" id="tileShare">
       <div class="icon">📣</div>
@@ -783,9 +783,12 @@ async function checkReferrals(){
     const ans = await queueMsg(`[[REFCHECK]]${myId}`);
     const count = parseInt(ans || "0", 10) || 0;
     $("inviteDesc").textContent = count
-      ? `초대한 친구 ${count}명` : "초대하면 둘 다 보너스";
+      ? `초대한 친구 ${count}명` : "초대하면 둘 다 1,000 코인";
     if (count > S.refPaid){
-      const bonus = (count - S.refPaid) * 1000;
+      let bonus = (count - S.refPaid) * 1000;
+      const miles = [[5,5000],[10,15000],[25,50000],[50,150000]];
+      for (const [need, prize] of miles)
+        if (S.refPaid < need && count >= need) bonus += prize;
       S.refPaid = count; S.coins += bonus; S.total += bonus; save(); render();
       toast(`친구 초대 보너스 +${fmt(bonus)}!`);
     }
