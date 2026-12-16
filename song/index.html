@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>노래 만들기</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: linear-gradient(160deg, #1b1035 0%, #2d1b4e 55%, #123a5c 100%);
+    color: #f4f1ff; min-height: 100vh; padding: 18px 16px 40px;
+  }
+  h1 { font-size: 26px; text-align: center; margin: 6px 0 4px; }
+  .sub { text-align: center; color: #c9bdf5; font-size: 13px; margin-bottom: 18px; }
+  .card {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  label { display: block; font-size: 13px; color: #c9bdf5; margin: 10px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input[type=text] {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(0,0,0,.25); color: #fff; font-size: 16px; outline: none;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.06); color: #e8e2ff; font-size: 14px; cursor: pointer;
+  }
+  .chip.on { background: #7c5cff; border-color: #7c5cff; color: #fff; font-weight: 700; }
+  button.big {
+    width: 100%; padding: 15px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(90deg, #ff5c8a, #7c5cff); color: #fff; cursor: pointer;
+  }
+  button.big:disabled { opacity: .55; }
+  #status { text-align: center; font-size: 13px; color: #ffd9e6; min-height: 18px; margin-top: 10px; }
+  #songCard { display: none; }
+  #title { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 2px; }
+  #meta { text-align: center; color: #c9bdf5; font-size: 12px; margin-bottom: 12px; }
+  #lyrics { line-height: 1.9; font-size: 16px; text-align: center; }
+  #lyrics .line { padding: 2px 6px; border-radius: 8px; transition: background .2s; }
+  #lyrics .line.now { background: rgba(255,92,138,.35); font-weight: 700; }
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  .row button {
+    flex: 1; padding: 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .row button.play { background: #2ecc71; border-color: #2ecc71; }
+  .note { font-size: 12px; color: #a99bd8; text-align: center; margin-top: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>🎵 노래 만들기</h1>
+<div class="sub">주제를 적으면 가사와 멜로디를 만들어줘요</div>
+
+<div class="card">
+  <label>노래 주제</label>
+  <input type="text" id="topic" placeholder="예: 비 오는 날의 고양이" maxlength="60">
+  <label>장르</label>
+  <div class="chips" id="genreChips">
+    <button class="chip on" data-v="pop">팝</button>
+    <button class="chip" data-v="ballad">발라드</button>
+    <button class="chip" data-v="trot">트로트</button>
+    <button class="chip" data-v="kids">동요</button>
+  </div>
+  <label>분위기</label>
+  <div class="chips" id="moodChips">
+    <button class="chip on" data-v="bright">밝게</button>
+    <button class="chip" data-v="calm">잔잔하게</button>
+    <button class="chip" data-v="exciting">신나게</button>
+    <button class="chip" data-v="sad">아련하게</button>
+  </div>
+  <div style="height:14px"></div>
+  <button class="big" id="makeBtn">노래 만들기</button>
+  <div id="status"></div>
+</div>
+
+<div class="card" id="songCard">
+  <div id="title"></div>
+  <div id="meta"></div>
+  <div id="lyrics"></div>
+  <div class="row">
+    <button class="play" id="playBtn">▶ 재생</button>
+    <button id="againBtn">다른 곡으로</button>
+  </div>
+  <div class="note">멜로디와 반주는 이 기기에서 바로 만들어져요.<br>가사는 무료 AI가 써줘요.</div>
+</div>
+
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const CHATQ_URL = "https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq";
+const $ = id => document.getElementById(id);
+let genre = "pop", mood = "bright";
+
+function chipGroup(id, set) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    [...$(id).children].forEach(c => c.classList.remove("on"));
+    b.classList.add("on"); set(b.dataset.v);
+  });
+}
+chipGroup("genreChips", v => genre = v);
+chipGroup("moodChips", v => mood = v);
+
+const GENRES = {
+  pop:    { name: "팝",     bpm: 112, prog: [0, 7, 9, 5],  wave: "triangle", drum: true },
+  ballad: { name: "발라드", bpm: 72,  prog: [0, 9, 5, 7],  wave: "sine",     drum: false },
+  trot:   { name: "트로트", bpm: 128, prog: [0, 5, 0, 7],  wave: "square",   drum: true },
+  kids:   { name: "동요",   bpm: 100, prog: [0, 5, 7, 0],  wave: "triangle", drum: false },
+};
+const MOODS = { bright: "밝고 경쾌한", calm: "잔잔하고 따뜻한", exciting: "신나고 에너지 넘치는", sad: "아련하고 그리운" };
+const MOOD_BPM = { bright: 0, calm: -12, exciting: 14, sad: -16 };
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16];           // major pentatonic-ish
+const CHORD_TONES = { 0: [0, 4, 7], 5: [5, 9, 12], 7: [7, 11, 14], 9: [9, 12, 16] };
+const BASE = 261.63;                                  // C4
+const semis = n => BASE * Math.pow(2, n / 12);
+
+let song = null;        // {title, lines[], seed, genre, mood}
+let audio = null, playing = false, timers = [], nodes = [];
+
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+async function fetchLyrics(topic) {
+  const id = "song-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
+  const prompt =
+    `노래 가사를 써줘. 주제: "${topic}". 장르: ${GENRES[genre].name}. 분위기: ${MOODS[mood]}.\n` +
+    `형식: 첫 줄에 제목만 쓰고, 그다음 줄부터 가사 8줄. 각 줄은 짧게(15자 안팎). ` +
+    `설명이나 번호 없이 제목과 가사만 출력해.`;
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const r = await fetch(CHATQ_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, model: "default", messages: [{ role: "user", content: prompt }] }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(to);
+    if (!r.ok) throw new Error("enqueue " + r.status);
+  } catch (e) { clearTimeout(to); throw e; }
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 2000));
+    const r = await fetch(CHATQ_URL + "?id=" + encodeURIComponent(id));
+    if (!r.ok) continue;
+    const j = await r.json();
+    if (j.answer) return j.answer;
+    if (j.error) throw new Error(j.error);
+  }
+  throw new Error("timeout");
+}
+
+function fallbackLyrics(topic) {
+  return {
+    title: topic + "의 노래",
+    lines: [
+      topic + ", 오늘도 반짝여", "바람 따라 노래해요",
+      "작은 꿈이 자라나서", "하늘 높이 날아가요",
+      "웃음꽃이 피어나면", "세상이 환해져요",
+      topic + ", 함께 불러요", "우리 노래 끝나지 않아",
+    ],
+  };
+}
+
+function parseLyrics(text, topic) {
+  const lines = text.split("\n").map(s => s.replace(/^[\s#*\-\d.)]+/, "").trim()).filter(Boolean);
+  if (lines.length < 3) return fallbackLyrics(topic);
+  const title = lines[0].replace(/^(제목[:：]\s*)/, "").slice(0, 30);
+  let body = lines.slice(1).slice(0, 8);
+  while (body.length < 8) body.push(body[body.length % Math.max(1, lines.length - 1)] || "랄랄라 노래해요");
+  return { title, lines: body };
+}
+
+async function makeSong() {
+  const topic = $("topic").value.trim() || "오늘 하루";
+  $("makeBtn").disabled = true;
+  $("status").textContent = "가사 쓰는 중... (최대 1분)";
+  stopPlay();
+  let parsed, byAI = true;
+  try { parsed = parseLyrics(await fetchLyrics(topic), topic); }
+  catch (e) { parsed = fallbackLyrics(topic); byAI = false; }
+  song = { ...parsed, topic, genre, mood, seed: Math.floor(Math.random() * 1e9) };
+  $("title").textContent = "🎶 " + song.title;
+  $("meta").textContent = `${GENRES[genre].name} · ${MOODS[mood]} 분위기` + (byAI ? "" : " · 가사는 예비로 채웠어요");
+  $("lyrics").innerHTML = song.lines.map((l, i) => `<div class="line" id="line${i}">${l.replace(/</g, "&lt;")}</div>`).join("");
+  $("songCard").style.display = "block";
+  $("status").textContent = "다 만들었어요. 재생을 눌러보세요.";
+  $("makeBtn").disabled = false;
+  $("songCard").scrollIntoView({ behavior: "smooth" });
+}
+
+function tone(freq, t, dur, type, vol) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+  nodes.push(o);
+}
+function kick(t) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(50, t + 0.12);
+  g.gain.setValueAtTime(0.5, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.2); nodes.push(o);
+}
+function hat(t) {
+  const len = audio.sampleRate * 0.05;
+  const buf = audio.createBuffer(1, len, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const f = audio.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+  const g = audio.createGain(); g.gain.value = 0.12;
+  src.connect(f).connect(g).connect(audio.destination); src.start(t); nodes.push(src);
+}
+
+function playSong() {
+  if (!song) return;
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+  stopPlay();
+  playing = true;
+  $("playBtn").textContent = "⏹ 정지";
+  const g = GENRES[song.genre];
+  const bpm = Math.max(56, g.bpm + MOOD_BPM[song.mood]);
+  const beat = 60 / bpm, bar = beat * 4;
+  const rand = rng(song.seed);
+  const t0 = audio.currentTime + 0.1;
+  let scaleIdx = 3;
+  for (let line = 0; line < 8; line++) {
+    const chord = g.prog[line % 4];
+    const barT = t0 + line * bar;
+    // chord pad + bass
+    (CHORD_TONES[chord] || [0, 4, 7]).forEach(n => tone(semis(n - 12), barT, bar, "sine", 0.07));
+    tone(semis(chord - 24), barT, bar * 0.9, "sine", 0.16);
+    tone(semis(chord - 17), barT + beat * 2, beat * 1.8, "sine", 0.10);
+    if (g.drum) { kick(barT); kick(barT + beat * 2); hat(barT + beat); hat(barT + beat * 3); }
+    // melody: 8 eighth-notes, random walk snapped near chord tones
+    for (let s = 0; s < 8; s++) {
+      if (rand() < 0.12) continue;
+      scaleIdx += Math.floor(rand() * 5) - 2;
+      scaleIdx = Math.max(0, Math.min(SCALE.length - 1, scaleIdx));
+      let note = SCALE[scaleIdx];
+      if (s % 4 === 0) { const ct = CHORD_TONES[chord] || [0, 4, 7]; note = ct[Math.floor(rand() * ct.length)]; }
+      tone(semis(note), barT + s * beat / 2, beat * 0.55, g.wave, g.wave === "square" ? 0.05 : 0.14);
+    }
+    timers.push(setTimeout(() => {
+      document.querySelectorAll("#lyrics .line").forEach(el => el.classList.remove("now"));
+      const el = $("line" + line); if (el) el.classList.add("now");
+    }, (barT - audio.currentTime) * 1000));
+  }
+  timers.push(setTimeout(stopPlay, (8 * bar + 0.3) * 1000));
+}
+
+function stopPlay() {
+  timers.forEach(clearTimeout); timers = [];
+  nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = [];
+  playing = false;
+  $("playBtn").textContent = "▶ 재생";
+  document.querySelectorAll("#lyrics .line").forEach(el => el.classList.remove("now"));
+}
+
+$("makeBtn").addEventListener("click", makeSong);
+$("againBtn").addEventListener("click", makeSong);
+$("playBtn").addEventListener("click", () => playing ? stopPlay() : playSong());
+$("topic").addEventListener("keydown", e => { if (e.key === "Enter") makeSong(); });
+</script>
+</body>
+</html>
