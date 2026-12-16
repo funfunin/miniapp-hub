@@ -524,7 +524,7 @@ function paintDaily(){
   const cipherDone = S.cipherDay === today();
   $("daily").innerHTML = `
     <div class="dailyCard ${streakDone ? "done" : ""}" id="dStreak">
-      <div class="big">📅</div>출석 보상<br>${streakDone ? "받음" : S.streak + "일 연속"}</div>
+      <div class="big">📅</div>출석 보상<br>${streakDone ? "내일 약 +" + fmt(dailyBonus(0.5) * Math.min(S.streak + 1, 10)) + " 예고" : S.streak + "일 연속 · 오늘 +" + fmt(dailyBonus(0.5) * Math.min((S.streakDay === new Date(Date.now() - 864e5).toISOString().slice(0, 10) ? S.streak + 1 : 1), 10))}</div>
     <div class="dailyCard ${comboDone ? "done" : ""}" id="dCombo">
       <div class="big">🃏</div>데일리 콤보<br>${comboDone ? "완료" : "카드 3장"}</div>
     <div class="dailyCard ${cipherDone ? "done" : ""}" id="dCipher">
@@ -536,7 +536,7 @@ function paintDaily(){
     S.streakDay = today();
     const bonus = dailyBonus(0.5) * Math.min(S.streak, 10);
     S.coins += bonus; S.total += bonus;
-    toast(`출석 ${S.streak}일 연속! 보너스 +${fmt(bonus)}`);
+    toast(`출석 ${S.streak}일 연속! 보너스 +${fmt(bonus)} · 내일 오면 ${S.streak + 1}일차 약 +${fmt(dailyBonus(0.5) * Math.min(S.streak + 1, 10))} 게임 코인`);
     save(); paintDaily(); render();
   };
   $("dCombo").onclick = () => {
