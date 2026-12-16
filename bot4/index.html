@@ -53,6 +53,14 @@
   .buy:disabled{background:var(--chip); color:var(--sub); cursor:default}
   .coin{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b 70%);vertical-align:-.08em}
   .lvl{color:var(--sub); font-size:12px; text-align:center; margin-top:12px}
+  #comboBar{height:10px;background:var(--chip);border-radius:999px;margin:12px 4px 0;overflow:hidden}
+  #comboFill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .15s}
+  #comboTxt{text-align:center;font-size:13px;color:var(--sub);margin-top:5px;min-height:17px}
+  .particle{position:absolute;width:8px;height:8px;border-radius:2px;pointer-events:none}
+  .crit{color:#ef4444 !important;font-size:24px !important}
+  #golden{position:absolute;font-size:44px;cursor:pointer;animation:bob .5s ease-in-out infinite alternate;z-index:5}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+  #oreName{text-align:center;font-weight:700;margin-top:4px}
   #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
     opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center}
@@ -85,6 +93,7 @@
     <div class="amt"><span class="coin"></span> <span id="coins">0</span></div>
     <div class="rate">탭당 +<span id="perTap">1</span> · 초당 +<span id="perSec">0</span></div>
   </div>
+  <div id="oreName"></div>
   <div id="rockWrap"><div id="rock"><svg width="150" height="130" viewBox="0 0 150 130">
 <polygon points="20,110 8,70 35,30 75,12 118,28 142,68 128,110" fill="#8d99ae"/>
 <polygon points="35,30 75,12 88,55 55,80 20,110 8,70" fill="#a8b4c4"/>
@@ -92,6 +101,8 @@
 <circle cx="62" cy="52" r="7" fill="#f59e0b"/><circle cx="98" cy="78" r="6" fill="#fbbf24"/>
 <circle cx="45" cy="88" r="5" fill="#f59e0b"/><circle cx="110" cy="45" r="5" fill="#fde68a"/>
 </svg></div></div>
+  <div id="comboBar"><div id="comboFill"></div></div>
+  <div id="comboTxt"></div>
   <div class="shop" id="shop"></div>
   <div class="lvl" id="lvl"></div>
 </section>
@@ -216,6 +227,107 @@ setInterval(() => {
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
 
+
+/* --- fun layer: ore tiers, combo, crit, golden bonus, sound --- */
+const ORES = [
+  {at:0,      name:"돌 광석",     body:"#8d99ae", hi:"#a8b4c4", lo:"#74839a", gem:"#f59e0b"},
+  {at:500,    name:"구리 광석",   body:"#b87333", hi:"#d99a5b", lo:"#8c5524", gem:"#fde68a"},
+  {at:3000,   name:"은 광석",     body:"#c0c8d4", hi:"#e6ecf4", lo:"#97a3b5", gem:"#38bdf8"},
+  {at:15000,  name:"금 광석",     body:"#eab308", hi:"#fde047", lo:"#ca8a04", gem:"#fff7cc"},
+  {at:80000,  name:"다이아 광석", body:"#67e8f9", hi:"#cffafe", lo:"#22d3ee", gem:"#ffffff"},
+  {at:400000, name:"전설의 광석", body:"#c084fc", hi:"#e9d5ff", lo:"#9333ea", gem:"#f0abfc"},
+];
+function ore(){ let o = ORES[0]; for (const x of ORES) if (S.total >= x.at) o = x; return o; }
+let lastOre = "";
+function paintOre(){
+  const o = ore();
+  if (o.name === lastOre) return;
+  const first = lastOre === "";
+  lastOre = o.name;
+  const polys = document.querySelectorAll("#rock polygon");
+  if (polys.length >= 3){ polys[0].setAttribute("fill",o.body);
+    polys[1].setAttribute("fill",o.hi); polys[2].setAttribute("fill",o.lo); }
+  document.querySelectorAll("#rock circle").forEach(c => c.setAttribute("fill", o.gem));
+  $("oreName").textContent = o.name;
+  if (!first) toast(`새 광석 발견: ${o.name}!`);
+}
+let AC = null;
+function beep(freq, dur, type, vol){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+let combo = 0, comboTimer = null;
+function comboMult(){ return 1 + Math.min(combo, 50) * 0.04; }  /* up to x3 */
+function particles(x, y, color){
+  const wrap = $("rockWrap");
+  for (let i = 0; i < 10; i++){
+    const d = document.createElement("div");
+    d.className = "particle"; d.style.background = color;
+    d.style.left = x + "px"; d.style.top = y + "px";
+    wrap.appendChild(d);
+    const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 70;
+    d.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+               {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+50}px) rotate(${Math.random()*360}deg)`,opacity:0}],
+              {duration:550 + Math.random()*300, easing:"ease-out"}).onfinish = () => d.remove();
+  }
+}
+/* replace plain tap with combo/crit version */
+$("rock").replaceWith($("rock").cloneNode(true));
+$("rock").addEventListener("pointerdown", e => {
+  combo++;
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => { combo = 0; paintCombo(); }, 1600);
+  const crit = Math.random() < 0.07;
+  let gain = Math.round(perTap() * comboMult() * (crit ? 10 : 1));
+  S.coins += gain; S.total += gain; S.taps++;
+  const wrap = $("rockWrap").getBoundingClientRect();
+  const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
+  const f = document.createElement("div");
+  f.className = "float" + (crit ? " crit" : "");
+  f.textContent = (crit ? "크리티컬 +" : "+") + fmt(gain);
+  f.style.left = (x - 14) + "px"; f.style.top = (y - 10) + "px";
+  $("rockWrap").appendChild(f);
+  setTimeout(() => f.remove(), 820);
+  particles(x, y, ore().gem);
+  beep(crit ? 880 : 300 + Math.min(combo, 40) * 12, crit ? 0.25 : 0.07,
+       crit ? "sawtooth" : "square", crit ? 0.09 : 0.04);
+  if (window.Telegram && Telegram.WebApp.HapticFeedback)
+    Telegram.WebApp.HapticFeedback.impactOccurred(crit ? "heavy" : "light");
+  paintCombo(); paintOre(); render();
+});
+function paintCombo(){
+  $("comboFill").style.width = Math.min(combo, 50) * 2 + "%";
+  $("comboTxt").textContent = combo >= 5
+    ? `${combo} 콤보 · 보상 x${comboMult().toFixed(1)}` : "";
+}
+/* golden bonus rock every ~45-90s while in mining view */
+function goldenLoop(){
+  setTimeout(() => {
+    if (!$("mine").classList.contains("hidden") && !$("golden")){
+      const g = document.createElement("div");
+      g.id = "golden"; g.textContent = "⭐";
+      g.style.left = (10 + Math.random() * 70) + "%";
+      g.style.top = (Math.random() * 40) + "px";
+      g.onclick = () => {
+        const bonus = Math.max(50, Math.round(perSec() * 60 + perTap() * 30));
+        S.coins += bonus; S.total += bonus;
+        toast(`황금 보너스 +${fmt(bonus)}!`);
+        beep(660, .15, "triangle", .08); setTimeout(() => beep(990, .2, "triangle", .08), 120);
+        g.remove(); paintOre(); render(); save();
+      };
+      $("rockWrap").appendChild(g);
+      setTimeout(() => g.remove(), 6000);
+    }
+    goldenLoop();
+  }, 45000 + Math.random() * 45000);
+}
+goldenLoop(); paintOre();
 render(); refreshHome();
 </script>
 </body>
