@@ -35,7 +35,7 @@
   .balance .amt{font-size:32px; font-weight:800}
   .balance .rate{font-size:13px; opacity:.92; margin-top:2px}
   #rockWrap{position:relative; text-align:center; padding:26px 0 8px}
-  #rock{font-size:120px; line-height:1; cursor:pointer; user-select:none; display:inline-block;
+  #rock{line-height:1; cursor:pointer; user-select:none; display:inline-block;
     transition:transform .06s}
   #rock:active{transform:scale(.93)}
   .float{position:absolute; font-weight:800; color:var(--accent2); pointer-events:none;
@@ -51,6 +51,7 @@
   .buy{border:none; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
     background:var(--accent); color:#fff; font-size:13px; min-width:92px}
   .buy:disabled{background:var(--chip); color:var(--sub); cursor:default}
+  .coin{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b 70%);vertical-align:-.08em}
   .lvl{color:var(--sub); font-size:12px; text-align:center; margin-top:12px}
   #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
@@ -81,10 +82,16 @@
 <section id="mine" class="hidden">
   <button class="back" id="backBtn">‹ 앱 모음</button>
   <div class="balance">
-    <div class="amt">🪙 <span id="coins">0</span></div>
+    <div class="amt"><span class="coin"></span> <span id="coins">0</span></div>
     <div class="rate">탭당 +<span id="perTap">1</span> · 초당 +<span id="perSec">0</span></div>
   </div>
-  <div id="rockWrap"><div id="rock">🪨</div></div>
+  <div id="rockWrap"><div id="rock"><svg width="150" height="130" viewBox="0 0 150 130">
+<polygon points="20,110 8,70 35,30 75,12 118,28 142,68 128,110" fill="#8d99ae"/>
+<polygon points="35,30 75,12 88,55 55,80 20,110 8,70" fill="#a8b4c4"/>
+<polygon points="75,12 118,28 142,68 128,110 88,55" fill="#74839a"/>
+<circle cx="62" cy="52" r="7" fill="#f59e0b"/><circle cx="98" cy="78" r="6" fill="#fbbf24"/>
+<circle cx="45" cy="88" r="5" fill="#f59e0b"/><circle cx="110" cy="45" r="5" fill="#fde68a"/>
+</svg></div></div>
   <div class="shop" id="shop"></div>
   <div class="lvl" id="lvl"></div>
 </section>
@@ -148,7 +155,7 @@ function toast(msg){
   const away = Math.min((Date.now() - (S.last || Date.now())) / 1000, 8 * 3600);
   const gain = Math.floor(perSec() * away);
   if (gain > 0) { S.coins += gain; S.total += gain;
-    setTimeout(() => toast(`자리 비운 동안 🪙 ${fmt(gain)} 캤어`), 400); }
+    setTimeout(() => toast(`자리 비운 동안 코인 ${fmt(gain)} 캤어`), 400); }
 })();
 
 function render(){
@@ -159,11 +166,11 @@ function render(){
   document.querySelectorAll(".buy").forEach((b, i) => {
     const u = UPGRADES[i];
     b.disabled = S.coins < cost(u);
-    b.textContent = `🪙 ${fmt(cost(u))}`;
+    b.innerHTML = `<span class="coin"></span> ${fmt(cost(u))}`;
   });
 }
 function refreshHome(){
-  $("mineDesc").textContent = S.total > 0 ? `보유 🪙 ${fmt(S.coins)}` : "눌러서 코인 캐기";
+  $("mineDesc").textContent = S.total > 0 ? `보유 코인 ${fmt(S.coins)}` : "눌러서 코인 캐기";
 }
 
 /* shop */
