@@ -329,11 +329,24 @@ function preloadVoices() {
   // Start with Google TTS so playback works immediately, then swap each
   // line to the Fish Audio neural voice as it arrives.
   voiceAudios = song.lines.map(l => { const a = new Audio(ttsUrl(l)); a.preload = "auto"; return a; });
+  let ready = 0;
+  const playBtn = $("playBtn");
+  if (voiceMode) {
+    playBtn.disabled = true;
+    playBtn.textContent = "목소리 준비 중 0/8";
+    setTimeout(() => { if (playBtn.disabled) { playBtn.disabled = false; playBtn.textContent = "▶ 재생"; } }, 60000);
+  }
   song.lines.forEach((l, i) => {
     fetchVoiceLine(l).then(uri => {
       const a = new Audio(uri); a.preload = "auto";
       if (voiceAudios[i]) voiceAudios[i] = a;
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => {
+      ready++;
+      if (voiceMode && playBtn.disabled) {
+        playBtn.textContent = ready >= 8 ? "▶ 재생" : `목소리 준비 중 ${ready}/8`;
+        if (ready >= 8) playBtn.disabled = false;
+      }
+    });
   });
 }
 function speakLine(line, bar) {
