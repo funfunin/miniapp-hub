@@ -80,6 +80,16 @@
     padding:12px;margin-top:10px;text-align:center}
   #cipherBox button{border:1px solid var(--line);background:var(--chip);color:var(--text);
     border-radius:10px;padding:10px 22px;font-size:18px;margin:4px;cursor:pointer}
+  #mergeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .cell{aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+    font-size:34px;user-select:none}
+  .cell.sel{outline:3px solid var(--accent)}
+  .cell .lv{font-size:11px;color:var(--sub);font-weight:700}
+  #dropField{position:relative;height:380px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;margin-top:14px;overflow:hidden;touch-action:none}
+  .fall{position:absolute;font-size:36px;cursor:pointer;user-select:none}
+  #dropScore{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:800;font-size:18px}
   #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
     opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center}
@@ -97,6 +107,16 @@
       <div class="icon">⛏️</div>
       <div class="name">채굴 게임</div>
       <div class="desc" id="mineDesc">눌러서 코인 캐기</div>
+    </div>
+    <div class="tile" id="tileMerge">
+      <div class="icon">💎</div>
+      <div class="name">광석 합치기</div>
+      <div class="desc" id="mergeDesc">같은 광석 합쳐 진화</div>
+    </div>
+    <div class="tile" id="tileDrop">
+      <div class="icon">🪂</div>
+      <div class="name">코인 받기</div>
+      <div class="desc" id="dropDesc">떨어지는 코인 잡기</div>
     </div>
     <a class="tile" href="../song/?v=3">
       <div class="icon">🎵</div>
@@ -135,6 +155,23 @@
   <div class="lvl" id="lvl"></div>
 </section>
 
+<section id="merge" class="hidden">
+  <button class="back" data-back>‹ 앱 모음</button>
+  <div class="balance"><div class="amt"><span class="coin"></span> <span id="mergeCoins">0</span></div>
+  <div class="rate">광석이 초당 코인을 벌어줘 · 같은 광석끼리 합치면 진화</div></div>
+  <div id="mergeGrid"></div>
+  <button class="boost" id="buyOre" style="width:100%;margin-top:12px"></button>
+  <div class="lvl" id="mergeInfo"></div>
+</section>
+
+<section id="drop" class="hidden">
+  <button class="back" data-back>‹ 앱 모음</button>
+  <div class="balance"><div class="amt"><span class="coin"></span> <span id="dropCoins">0</span></div>
+  <div class="rate">30초 동안 코인은 잡고 폭탄은 피해 · 하루 <span id="dropLeft"></span>판</div></div>
+  <div id="dropField"><div id="dropScore"></div></div>
+  <button class="boost" id="dropStart" style="width:100%;margin-top:12px">게임 시작</button>
+</section>
+
 <div id="toast"></div>
 
 <script>
@@ -157,10 +194,15 @@ $("tileMine").onclick = () => {
   $("home").classList.add("hidden"); $("mine").classList.remove("hidden");
   $("title").textContent = "채굴 게임";
 };
-$("backBtn").onclick = () => {
-  $("mine").classList.add("hidden"); $("home").classList.remove("hidden");
-  $("title").textContent = "앱 모음"; refreshHome();
-};
+function show(id, title){
+  ["home","mine","merge","drop"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  $("title").textContent = title;
+  if (id === "home") refreshHome();
+}
+$("backBtn").onclick = () => show("home", "앱 모음");
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => show("home", "앱 모음"));
+$("tileMerge").onclick = () => { show("merge", "광석 합치기"); paintMerge(); };
+$("tileDrop").onclick = () => { show("drop", "코인 받기"); paintDrop(); };
 
 /* mining game state */
 const UPGRADES = [
@@ -504,6 +546,104 @@ $("boostTurbo").onclick = () => {
   turboUntil = Date.now() + 20000;
   toast("터보 x5! 20초 동안 탭 보상 5배");
   paintBoosts(); setTimeout(paintBoosts, 20500);
+};
+
+/* --- merge game (Catizen-style) --- */
+const ORE_ICONS = ["⚫","🟤","⚪","🟡","💎","🟣","🌟","👑"];
+S.merge = S.merge || {grid:Array(12).fill(0), bought:0};
+let mergeSel = -1;
+const oreCost = () => Math.floor(20 * Math.pow(1.35, S.merge.bought));
+const mergeRate = () => S.merge.grid.reduce((a,lv) => a + (lv ? Math.pow(3, lv-1) : 0), 0);
+function paintMerge(){
+  $("mergeCoins").textContent = fmt(S.coins);
+  const g = $("mergeGrid"); g.innerHTML = "";
+  S.merge.grid.forEach((lv, i) => {
+    const c = document.createElement("div");
+    c.className = "cell" + (i === mergeSel ? " sel" : "");
+    c.innerHTML = lv ? `${ORE_ICONS[Math.min(lv-1,7)]}<div class="lv">Lv.${lv}</div>` : "";
+    c.onclick = () => {
+      if (mergeSel === -1){ if (lv) { mergeSel = i; paintMerge(); } return; }
+      if (mergeSel === i){ mergeSel = -1; paintMerge(); return; }
+      const a = S.merge.grid[mergeSel];
+      if (lv === a){
+        S.merge.grid[i] = a + 1; S.merge.grid[mergeSel] = 0;
+        const bonus = Math.pow(3, a) * 10;
+        S.coins += bonus; S.total += bonus;
+        toast(`진화! Lv.${a+1} 광석 · 보너스 +${fmt(bonus)}`);
+        beep(520 + a * 90, .18, "triangle", .08);
+      } else {
+        S.merge.grid[mergeSel] = lv; S.merge.grid[i] = a;
+      }
+      mergeSel = -1; save(); paintMerge(); render();
+    };
+    g.appendChild(c);
+  });
+  $("buyOre").textContent = `광석 사기 · 코인 ${fmt(oreCost())}`;
+  $("buyOre").disabled = S.coins < oreCost() || !S.merge.grid.includes(0);
+  $("mergeInfo").textContent = `광석 수익 초당 +${fmt(mergeRate())} (채굴 게임과 합산)`;
+}
+$("buyOre").onclick = () => {
+  const empty = S.merge.grid.indexOf(0), c = oreCost();
+  if (empty === -1 || S.coins < c) return;
+  S.coins -= c; S.merge.bought++;
+  S.merge.grid[empty] = 1 + (Math.random() < 0.15 ? 1 : 0);
+  save(); paintMerge(); render();
+};
+setInterval(() => {
+  const r = mergeRate();
+  if (r > 0){ S.coins += r; S.total += r;
+    if (!$("merge").classList.contains("hidden")) paintMerge(); }
+}, 1000);
+
+/* --- drop game (Blum-style) --- */
+S.dropDay = S.dropDay || ""; S.dropPlays = S.dropPlays || 0; S.dropBest = S.dropBest || 0;
+function paintDrop(){
+  if (S.dropDay !== today()){ S.dropDay = today(); S.dropPlays = 0; }
+  $("dropCoins").textContent = fmt(S.coins);
+  $("dropLeft").textContent = Math.max(0, 10 - S.dropPlays);
+  $("dropStart").disabled = S.dropPlays >= 10;
+  $("dropStart").textContent = S.dropPlays >= 10 ? "오늘 판수 끝 (내일 다시)" : "게임 시작";
+}
+$("dropStart").onclick = () => {
+  if (S.dropPlays >= 10) return;
+  S.dropPlays++; save(); paintDrop();
+  const field = $("dropField");
+  field.querySelectorAll(".fall").forEach(e => e.remove());
+  let score = 0, timeLeft = 30;
+  $("dropScore").textContent = `점수 0 · ${timeLeft}초`;
+  const tick = setInterval(() => {
+    timeLeft--;
+    $("dropScore").textContent = `점수 ${score} · ${timeLeft}초`;
+    if (timeLeft <= 0){
+      clearInterval(tick); clearInterval(spawn);
+      field.querySelectorAll(".fall").forEach(e => e.remove());
+      const reward = score * Math.max(1, Math.round(perTap()));
+      S.coins += reward; S.total += reward;
+      S.dropBest = Math.max(S.dropBest, score);
+      toast(`끝! ${score}점 · 보상 +${fmt(reward)} (최고 ${S.dropBest}점)`);
+      save(); paintDrop(); render();
+    }
+  }, 1000);
+  const spawn = setInterval(() => {
+    const bomb = Math.random() < 0.22;
+    const el = document.createElement("div");
+    el.className = "fall";
+    el.textContent = bomb ? "💣" : (Math.random() < 0.12 ? "⭐" : "🟡");
+    el.style.left = (Math.random() * 85) + "%";
+    el.style.top = "-50px";
+    field.appendChild(el);
+    const dur = 1400 + Math.random() * 900;
+    const anim = el.animate(
+      [{transform:"translateY(0)"},{transform:`translateY(${field.clientHeight + 60}px)`}],
+      {duration:dur, easing:"linear"});
+    anim.onfinish = () => el.remove();
+    el.onpointerdown = () => {
+      if (bomb){ score = Math.max(0, score - 5); beep(140, .25, "sawtooth", .09); }
+      else { score += el.textContent === "⭐" ? 5 : 1; beep(700 + score * 8, .08, "square", .05); }
+      $("dropScore").textContent = `점수 ${score} · ${timeLeft}초`;
+      el.remove();
+    };
+  }, 420);
 };
 paintDaily(); paintBoosts();
 goldenLoop(); paintOre();
