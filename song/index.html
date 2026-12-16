@@ -88,6 +88,11 @@
     <button class="chip" data-v="exciting">신나게</button>
     <button class="chip" data-v="sad">아련하게</button>
   </div>
+  <label>버전</label>
+  <div class="chips" id="voiceChips">
+    <button class="chip on" data-v="music">연주만</button>
+    <button class="chip" data-v="voice">목소리 같이</button>
+  </div>
   <div style="height:14px"></div>
   <button class="big" id="makeBtn">노래 만들기</button>
   <div id="status"></div>
@@ -101,7 +106,7 @@
     <button class="play" id="playBtn">▶ 재생</button>
     <button id="againBtn">다른 곡으로</button>
   </div>
-  <div class="note">멜로디와 반주는 이 기기에서 바로 만들어져요.<br>가사는 무료 AI가 써줘요.</div>
+  <div class="note">멜로디와 반주는 이 기기에서 바로 만들어져요.<br>가사는 무료 AI가 써줘요. 목소리 버전은 기기 음성으로 가사를 읽어줘요.</div>
 </div>
 
 <script>
@@ -119,7 +124,7 @@ function applyTheme(dark) {
 }
 applyTheme((() => { try { return localStorage.getItem("song-theme") === "dark"; } catch (e) { return false; } })());
 $("themeBtn").addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
-let genre = "pop", mood = "bright";
+let genre = "pop", mood = "bright", voiceMode = false;
 
 function chipGroup(id, set) {
   $(id).addEventListener("click", e => {
@@ -130,6 +135,7 @@ function chipGroup(id, set) {
 }
 chipGroup("genreChips", v => genre = v);
 chipGroup("moodChips", v => mood = v);
+chipGroup("voiceChips", v => voiceMode = v === "voice");
 
 const GENRES = {
   pop:    { name: "팝",     bpm: 112, prog: [0, 7, 9, 5],  wave: "triangle", drum: true },
@@ -279,12 +285,22 @@ function playSong() {
     timers.push(setTimeout(() => {
       document.querySelectorAll("#lyrics .line").forEach(el => el.classList.remove("now"));
       const el = $("line" + line); if (el) el.classList.add("now");
+      if (voiceMode && window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance(song.lines[line]);
+        u.lang = "ko-KR";
+        const ko = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ko"));
+        if (ko) u.voice = ko;
+        u.rate = Math.max(0.7, Math.min(1.4, 2.6 / bar));
+        u.pitch = 1.1;
+        speechSynthesis.speak(u);
+      }
     }, (barT - audio.currentTime) * 1000));
   }
   timers.push(setTimeout(stopPlay, (8 * bar + 0.3) * 1000));
 }
 
 function stopPlay() {
+  if (window.speechSynthesis) speechSynthesis.cancel();
   timers.forEach(clearTimeout); timers = [];
   nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = [];
   playing = false;
