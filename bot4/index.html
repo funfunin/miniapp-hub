@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>앱 모음</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#1a1d26; --sub:#6b7280;
+    --accent:#f59e0b; --accent2:#d97706; --line:#e5e7eb; --chip:#eef1f7;
+  }
+  body.dark{
+    --bg:#14161d; --card:#1e212b; --text:#f2f4f8; --sub:#9aa3b2;
+    --line:#2c303d; --chip:#262a36;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--text); padding:16px; max-width:520px; margin:0 auto}
+  header{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
+  h1{font-size:20px; margin:0}
+  #themeBtn{border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:999px; width:38px; height:38px; font-size:17px; cursor:pointer}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .tile{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 14px; text-align:center; cursor:pointer; text-decoration:none; color:var(--text)}
+  .tile .icon{font-size:40px; line-height:1.1}
+  .tile .name{font-weight:700; margin-top:8px; font-size:15px}
+  .tile .desc{color:var(--sub); font-size:12px; margin-top:3px}
+  .hidden{display:none !important}
+  .back{border:none; background:none; color:var(--sub); font-size:15px; cursor:pointer; padding:0 0 10px}
+  /* mining */
+  .balance{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
+    border-radius:18px; padding:16px; text-align:center}
+  .balance .amt{font-size:32px; font-weight:800}
+  .balance .rate{font-size:13px; opacity:.92; margin-top:2px}
+  #rockWrap{position:relative; text-align:center; padding:26px 0 8px}
+  #rock{font-size:120px; line-height:1; cursor:pointer; user-select:none; display:inline-block;
+    transition:transform .06s}
+  #rock:active{transform:scale(.93)}
+  .float{position:absolute; font-weight:800; color:var(--accent2); pointer-events:none;
+    animation:rise .8s ease-out forwards; font-size:18px}
+  @keyframes rise{to{transform:translateY(-64px); opacity:0}}
+  .shop{margin-top:14px; display:flex; flex-direction:column; gap:10px}
+  .item{display:flex; align-items:center; gap:12px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:12px 14px}
+  .item .icon{font-size:28px}
+  .item .info{flex:1}
+  .item .info .name{font-weight:700; font-size:14px}
+  .item .info .desc{color:var(--sub); font-size:12px; margin-top:2px}
+  .buy{border:none; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
+    background:var(--accent); color:#fff; font-size:13px; min-width:92px}
+  .buy:disabled{background:var(--chip); color:var(--sub); cursor:default}
+  .lvl{color:var(--sub); font-size:12px; text-align:center; margin-top:12px}
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
+    background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px;
+    opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">앱 모음</h1>
+  <button id="themeBtn" aria-label="테마 전환">🌙</button>
+</header>
+
+<section id="home">
+  <div class="grid">
+    <div class="tile" id="tileMine">
+      <div class="icon">⛏️</div>
+      <div class="name">채굴 게임</div>
+      <div class="desc" id="mineDesc">눌러서 코인 캐기</div>
+    </div>
+    <a class="tile" href="../song/?v=3">
+      <div class="icon">🎵</div>
+      <div class="name">노래 만들기</div>
+      <div class="desc">AI 가사·반주·목소리</div>
+    </a>
+  </div>
+</section>
+
+<section id="mine" class="hidden">
+  <button class="back" id="backBtn">‹ 앱 모음</button>
+  <div class="balance">
+    <div class="amt">🪙 <span id="coins">0</span></div>
+    <div class="rate">탭당 +<span id="perTap">1</span> · 초당 +<span id="perSec">0</span></div>
+  </div>
+  <div id="rockWrap"><div id="rock">🪨</div></div>
+  <div class="shop" id="shop"></div>
+  <div class="lvl" id="lvl"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+
+/* theme: light default */
+function applyTheme(t){
+  document.body.classList.toggle("dark", t === "dark");
+  $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("bot4-theme", t);
+}
+applyTheme(localStorage.getItem("bot4-theme") || "light");
+$("themeBtn").onclick = () =>
+  applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+
+/* navigation */
+$("tileMine").onclick = () => {
+  $("home").classList.add("hidden"); $("mine").classList.remove("hidden");
+  $("title").textContent = "채굴 게임";
+};
+$("backBtn").onclick = () => {
+  $("mine").classList.add("hidden"); $("home").classList.remove("hidden");
+  $("title").textContent = "앱 모음"; refreshHome();
+};
+
+/* mining game state */
+const UPGRADES = [
+  {id:"pick",  icon:"⛏️", name:"곡괭이 강화", desc:"탭당 +1",        base:15,   kind:"tap",  gain:1},
+  {id:"miner", icon:"👷", name:"광부 고용",   desc:"초당 +1",        base:60,   kind:"sec",  gain:1},
+  {id:"cart",  icon:"🛒", name:"수레",       desc:"초당 +6",        base:400,  kind:"sec",  gain:6},
+  {id:"drill", icon:"🔩", name:"드릴",       desc:"탭당 +8",        base:900,  kind:"tap",  gain:8},
+  {id:"shaft", icon:"🏭", name:"광산 확장",   desc:"초당 +35",       base:3500, kind:"sec",  gain:35},
+  {id:"laser", icon:"🔦", name:"레이저 채굴기", desc:"탭당 +40 · 초당 +120", base:15000, kind:"both", gain:40, gainSec:120},
+];
+let S = JSON.parse(localStorage.getItem("bot4-mine") || "null") ||
+        {coins:0, total:0, taps:0, lv:{}, last:Date.now()};
+UPGRADES.forEach(u => { if (!(u.id in S.lv)) S.lv[u.id] = 0; });
+
+const perTap = () => 1 + UPGRADES.reduce((a,u) =>
+  a + (u.kind !== "sec" ? u.gain * S.lv[u.id] : 0), 0);
+const perSec = () => UPGRADES.reduce((a,u) =>
+  a + (u.kind === "sec" ? u.gain * S.lv[u.id]
+     : u.kind === "both" ? u.gainSec * S.lv[u.id] : 0), 0);
+const cost = u => Math.floor(u.base * Math.pow(1.55, S.lv[u.id]));
+const fmt = n => Math.floor(n).toLocaleString("ko-KR");
+
+function save(){ S.last = Date.now(); localStorage.setItem("bot4-mine", JSON.stringify(S)); }
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 2600);
+}
+
+/* offline earnings (cap 8h) */
+(function(){
+  const away = Math.min((Date.now() - (S.last || Date.now())) / 1000, 8 * 3600);
+  const gain = Math.floor(perSec() * away);
+  if (gain > 0) { S.coins += gain; S.total += gain;
+    setTimeout(() => toast(`자리 비운 동안 🪙 ${fmt(gain)} 캤어`), 400); }
+})();
+
+function render(){
+  $("coins").textContent = fmt(S.coins);
+  $("perTap").textContent = fmt(perTap());
+  $("perSec").textContent = fmt(perSec());
+  $("lvl").textContent = `총 채굴 ${fmt(S.total)} · 탭 ${fmt(S.taps)}회`;
+  document.querySelectorAll(".buy").forEach((b, i) => {
+    const u = UPGRADES[i];
+    b.disabled = S.coins < cost(u);
+    b.textContent = `🪙 ${fmt(cost(u))}`;
+  });
+}
+function refreshHome(){
+  $("mineDesc").textContent = S.total > 0 ? `보유 🪙 ${fmt(S.coins)}` : "눌러서 코인 캐기";
+}
+
+/* shop */
+UPGRADES.forEach(u => {
+  const div = document.createElement("div");
+  div.className = "item";
+  div.innerHTML = `<div class="icon">${u.icon}</div>
+    <div class="info"><div class="name">${u.name} <span class="cnt"></span></div>
+    <div class="desc">${u.desc}</div></div>
+    <button class="buy"></button>`;
+  div.querySelector(".buy").onclick = () => {
+    const c = cost(u);
+    if (S.coins < c) return;
+    S.coins -= c; S.lv[u.id]++;
+    div.querySelector(".cnt").textContent = `Lv.${S.lv[u.id]}`;
+    save(); render();
+  };
+  if (S.lv[u.id] > 0) div.querySelector(".cnt").textContent = `Lv.${S.lv[u.id]}`;
+  $("shop").appendChild(div);
+});
+
+/* tap */
+$("rock").addEventListener("pointerdown", e => {
+  const gain = perTap();
+  S.coins += gain; S.total += gain; S.taps++;
+  const f = document.createElement("div");
+  f.className = "float"; f.textContent = "+" + fmt(gain);
+  const wrap = $("rockWrap").getBoundingClientRect();
+  f.style.left = (e.clientX - wrap.left - 14) + "px";
+  f.style.top = (e.clientY - wrap.top - 10) + "px";
+  $("rockWrap").appendChild(f);
+  setTimeout(() => f.remove(), 820);
+  if (window.Telegram && Telegram.WebApp.HapticFeedback)
+    Telegram.WebApp.HapticFeedback.impactOccurred("light");
+  render();
+});
+
+/* auto income + autosave */
+setInterval(() => {
+  const g = perSec() / 4;
+  if (g > 0) { S.coins += g; S.total += g; render(); }
+}, 250);
+setInterval(save, 5000);
+window.addEventListener("beforeunload", save);
+
+render(); refreshHome();
+</script>
+</body>
+</html>
