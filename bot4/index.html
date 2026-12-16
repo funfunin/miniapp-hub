@@ -325,6 +325,13 @@ UPGRADES.forEach(u => {
 $("rock").addEventListener("pointerdown", e => {
   const gain = perTap();
   S.coins += gain; S.total += gain; S.taps++;
+  if (S.missionDay !== today()){ S.missionDay = today(); S.missionTaps = 0; }
+  S.missionTaps++;
+  if (S.missionTaps === 100){
+    const prize = Math.max(1000, perTap() * 50);
+    S.coins += prize; S.total += prize;
+    toast(`🎯 오늘 미션 완료! 탭 100회 보상 +${fmt(prize)}`);
+  }
   const f = document.createElement("div");
   f.className = "float"; f.textContent = "+" + fmt(gain);
   const wrap = $("rockWrap").getBoundingClientRect();
@@ -425,6 +432,13 @@ $("rock").addEventListener("pointerdown", e => {
   let gain = Math.round(perTap() * comboMult() * (crit ? 10 : 1) *
                (Date.now() < turboUntil ? 5 : 1) * goldenMult());
   S.coins += gain; S.total += gain; S.taps++;
+  if (S.missionDay !== today()){ S.missionDay = today(); S.missionTaps = 0; }
+  S.missionTaps++;
+  if (S.missionTaps === 100){
+    const prize = Math.max(1000, perTap() * 50);
+    S.coins += prize; S.total += prize;
+    toast(`🎯 오늘 미션 완료! 탭 100회 보상 +${fmt(prize)}`);
+  }
   const wrap = $("rockWrap").getBoundingClientRect();
   const x = e.clientX - wrap.left, y = e.clientY - wrap.top;
   const f = document.createElement("div");
@@ -558,7 +572,6 @@ function paintDaily(){
   };
 }
 /* combo completion check on upgrade */
-const _origSave = save;
 save = function(){
   if (S.comboDay !== today() &&
       comboCards.every(u => (S.comboUpDay || {})[u.id] === today())){
@@ -838,6 +851,13 @@ $("tileShare").onclick = () => {
 };
 $("tileTerms").onclick = () => $("termsModal").style.display = "block";
 $("termsClose").onclick = () => $("termsModal").style.display = "none";
+/* welcome kit + founding badge + daily tap mission */
+if (!S.welcomed){
+  S.welcomed = true; S.founding = true;
+  S.coins += 500; S.total += 500; save();
+  setTimeout(() => toast("🎁 첫 시작 키트 +500 코인! 초기 개척자 배지 획득"), 900);
+}
+S.missionDay = S.missionDay || ""; S.missionTaps = S.missionTaps || 0;
 paintCollection();
 paintDaily(); paintBoosts();
 goldenLoop(); paintOre();
