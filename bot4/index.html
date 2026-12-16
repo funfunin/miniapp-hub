@@ -136,6 +136,11 @@
       <div class="name">자랑하기</div>
       <div class="desc">점수 공유하기</div>
     </div>
+    <div class="tile" id="tileCopyPromo">
+      <div class="icon">📋</div>
+      <div class="name">홍보 문구 복사</div>
+      <div class="desc">내 초대 링크 포함 문구</div>
+    </div>
     <div class="tile" id="tileTerms">
       <div class="icon">📜</div>
       <div class="name">보상 안내·약관</div>
@@ -836,7 +841,7 @@ $("tileInvite").onclick = () => {
   const link = myId
     ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
     : "https://t.me/testgame1989bot";
-  const text = "⛏️ 바위 깨서 코인 캐는 게임 같이 하자! 초대 링크로 들어오면 보너스 1,000 코인";
+  const text = "⛏️ 바위 깨서 코인 캐고 AI 노래도 만드는 텔레그램 게임 같이 하자! 초대 링크로 들어오면 둘 다 보너스 1,000 코인, 저녁 7~9시엔 탭 수익 2배";
   const url = "https://t.me/share/url?url=" + encodeURIComponent(link) +
               "&text=" + encodeURIComponent(text);
   if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
@@ -849,6 +854,25 @@ $("tileShare").onclick = () => {
     "&text=" + encodeURIComponent(text);
   if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
   else window.open(url, "_blank");
+};
+$("tileCopyPromo").onclick = async () => {
+  const link = myId
+    ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
+    : "https://t.me/testgame1989bot";
+  const text = "⛏️ 바위 깨서 코인 캐고 AI 노래도 만드는 텔레그램 미니앱 게임 해보는 중! " +
+    "초대 링크로 들어오면 둘 다 게임 코인 1,000개 보너스, 매일 저녁 7~9시 탭 수익 2배 골든아워도 있어. " +
+    "버그나 아쉬운 점 있으면 알려줘, 피드백 환영! " + link;
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("📋 홍보 문구 복사 완료! 원하는 곳에 붙여넣어줘");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); toast("📋 홍보 문구 복사 완료!"); }
+    catch(e2){ toast("복사 실패 — 친구 초대 버튼을 써줘"); }
+    ta.remove();
+  }
 };
 $("tileTerms").onclick = () => $("termsModal").style.display = "block";
 $("termsClose").onclick = () => $("termsModal").style.display = "none";
