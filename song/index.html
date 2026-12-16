@@ -8,26 +8,41 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
+    --bg: linear-gradient(160deg, #fdf6ec 0%, #fdeef4 55%, #e8f3fd 100%);
+    --text: #2b2140; --sub: #7a6ea3; --card: rgba(255,255,255,.75);
+    --border: rgba(90,70,160,.18); --input-bg: #fff; --chip-bg: rgba(255,255,255,.8);
+    --chip-text: #4a3f73; --status: #c2437a; --note: #9a8fc0;
+    --now: rgba(255,92,138,.22); --btn-bg: rgba(255,255,255,.85);
     font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
-    background: linear-gradient(160deg, #1b1035 0%, #2d1b4e 55%, #123a5c 100%);
-    color: #f4f1ff; min-height: 100vh; padding: 18px 16px 40px;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 18px 16px 40px;
+  }
+  body.dark {
+    --bg: linear-gradient(160deg, #1b1035 0%, #2d1b4e 55%, #123a5c 100%);
+    --text: #f4f1ff; --sub: #c9bdf5; --card: rgba(255,255,255,.08);
+    --border: rgba(255,255,255,.14); --input-bg: rgba(0,0,0,.25); --chip-bg: rgba(255,255,255,.06);
+    --chip-text: #e8e2ff; --status: #ffd9e6; --note: #a99bd8;
+    --now: rgba(255,92,138,.35); --btn-bg: rgba(255,255,255,.1);
+  }
+  #themeBtn {
+    position: fixed; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--card); font-size: 19px; cursor: pointer; z-index: 10;
   }
   h1 { font-size: 26px; text-align: center; margin: 6px 0 4px; }
-  .sub { text-align: center; color: #c9bdf5; font-size: 13px; margin-bottom: 18px; }
+  .sub { text-align: center; color: var(--sub); font-size: 13px; margin-bottom: 18px; }
   .card {
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; padding: 16px; margin-bottom: 14px;
   }
-  label { display: block; font-size: 13px; color: #c9bdf5; margin: 10px 0 6px; }
+  label { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 6px; }
   label:first-child { margin-top: 0; }
   input[type=text] {
-    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25);
-    background: rgba(0,0,0,.25); color: #fff; font-size: 16px; outline: none;
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--input-bg); color: var(--text); font-size: 16px; outline: none;
   }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
-    background: rgba(255,255,255,.06); color: #e8e2ff; font-size: 14px; cursor: pointer;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip-bg); color: var(--chip-text); font-size: 14px; cursor: pointer;
   }
   .chip.on { background: #7c5cff; border-color: #7c5cff; color: #fff; font-weight: 700; }
   button.big {
@@ -35,23 +50,24 @@
     background: linear-gradient(90deg, #ff5c8a, #7c5cff); color: #fff; cursor: pointer;
   }
   button.big:disabled { opacity: .55; }
-  #status { text-align: center; font-size: 13px; color: #ffd9e6; min-height: 18px; margin-top: 10px; }
+  #status { text-align: center; font-size: 13px; color: var(--status); min-height: 18px; margin-top: 10px; }
   #songCard { display: none; }
   #title { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 2px; }
-  #meta { text-align: center; color: #c9bdf5; font-size: 12px; margin-bottom: 12px; }
+  #meta { text-align: center; color: var(--sub); font-size: 12px; margin-bottom: 12px; }
   #lyrics { line-height: 1.9; font-size: 16px; text-align: center; }
   #lyrics .line { padding: 2px 6px; border-radius: 8px; transition: background .2s; }
-  #lyrics .line.now { background: rgba(255,92,138,.35); font-weight: 700; }
+  #lyrics .line.now { background: var(--now); font-weight: 700; }
   .row { display: flex; gap: 10px; margin-top: 14px; }
   .row button {
-    flex: 1; padding: 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3);
-    background: rgba(255,255,255,.1); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    flex: 1; padding: 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--btn-bg); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
   }
-  .row button.play { background: #2ecc71; border-color: #2ecc71; }
-  .note { font-size: 12px; color: #a99bd8; text-align: center; margin-top: 12px; line-height: 1.6; }
+  .row button.play { background: #2ecc71; border-color: #2ecc71; color: #fff; }
+  .note { font-size: 12px; color: var(--note); text-align: center; margin-top: 12px; line-height: 1.6; }
 </style>
 </head>
 <body>
+<button id="themeBtn" aria-label="라이트/다크 전환">🌙</button>
 <h1>🎵 노래 만들기</h1>
 <div class="sub">주제를 적으면 가사와 멜로디를 만들어줘요</div>
 
@@ -95,6 +111,14 @@ if (tg) { tg.ready(); tg.expand(); }
 
 const CHATQ_URL = "https://inven-proxy-nnozu12i-funfunin.cloady.io/api/chatq";
 const $ = id => document.getElementById(id);
+// Theme: light by default, toggle persists on this device.
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  $("themeBtn").textContent = dark ? "☀️" : "🌙";
+  try { localStorage.setItem("song-theme", dark ? "dark" : "light"); } catch (e) {}
+}
+applyTheme((() => { try { return localStorage.getItem("song-theme") === "dark"; } catch (e) { return false; } })());
+$("themeBtn").addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
 let genre = "pop", mood = "bright";
 
 function chipGroup(id, set) {
