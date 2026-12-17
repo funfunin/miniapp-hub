@@ -110,6 +110,7 @@
 </header>
 
 <section id="home">
+  <div id="goldenBanner" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:700;text-align:center;line-height:1.5">⭐ 골든아워 확인 중…</div>
   <div class="grid">
     <div class="tile" id="tileMine">
       <div class="icon">⛏️</div>
@@ -879,15 +880,33 @@ $("tileCopyPromo").onclick = async () => {
     ta.remove();
   }
 };
-/* daily lucky ore: free once a day, game coins + collectible title only */
+/* golden hour countdown banner (KST 19:00-21:00, tap x2) + KST day helper */
+function kstNow(){ return new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Seoul"})); }
+function kstDay(){ const d = kstNow(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function paintGolden(){
+  const el = $("goldenBanner"); if (!el) return;
+  const d = kstNow(), h = d.getHours();
+  const fmtLeft = ms => { const s = Math.max(0, Math.floor(ms/1000));
+    return Math.floor(s/3600) + "시간 " + String(Math.floor(s%3600/60)).padStart(2,"0") + "분 " + String(s%60).padStart(2,"0") + "초"; };
+  if (h >= 19 && h < 21){
+    const end = new Date(d); end.setHours(21,0,0,0);
+    el.textContent = "⭐ 골든아워 진행 중! 탭 수익 2배 · 마감까지 " + fmtLeft(end - d);
+  } else {
+    const start = new Date(d); start.setHours(19,0,0,0);
+    if (d >= start) start.setDate(start.getDate() + 1);
+    el.textContent = "⭐ 오늘 저녁 7~9시 골든아워 탭 수익 2배 · 시작까지 " + fmtLeft(start - d);
+  }
+}
+paintGolden(); setInterval(paintGolden, 1000);
+/* daily lucky ore: free once a day (KST day), game coins + collectible title only */
 function paintLucky(){
-  const today = new Date().toISOString().slice(0, 10);
+  const today = kstDay();
   $("luckyDesc").textContent = S.luckyDay === today
     ? "오늘 뽑음 · " + (S.luckyTitle || "") + " · 내일 또 와줘"
     : "하루 1번 무료 뽑기";
 }
 $("tileLucky").onclick = () => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = kstDay();
   if (S.luckyDay === today){ toast("🔮 오늘 행운 광석은 이미 뽑았어. 내일 다시 와줘!"); return; }
   const r = Math.random();
   let prize, title;
