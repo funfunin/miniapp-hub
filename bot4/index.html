@@ -854,9 +854,12 @@ $("tileInvite").onclick = () => {
   else window.open(url, "_blank");
 };
 $("tileShare").onclick = () => {
-  const text = `⛏️ 채굴 게임에서 코인 ${fmt(S.coins)}개 모았어! 리그 ${$("league").textContent.split("·")[0].replace("🏆","").trim()}`;
+  const link = myId
+    ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
+    : "https://t.me/testgame1989bot";
+  const text = `⛏️ 채굴 게임에서 게임 코인 ${fmt(S.coins)}개 모았어! 리그 ${$("league").textContent.split("·")[0].replace("🏆","").trim()} 초대 링크로 들어오면 둘 다 게임 코인 1,000개 보너스`;
   const url = "https://t.me/share/url?url=" +
-    encodeURIComponent("https://t.me/testgame1989bot") +
+    encodeURIComponent(link) +
     "&text=" + encodeURIComponent(text);
   if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
   else window.open(url, "_blank");
@@ -902,12 +905,22 @@ paintGolden(); setInterval(paintGolden, 1000);
 function paintLucky(){
   const today = kstDay();
   $("luckyDesc").textContent = S.luckyDay === today
-    ? "오늘 뽑음 · " + (S.luckyTitle || "") + " · 내일 또 와줘"
+    ? "오늘 뽑음 · " + (S.luckyTitle || "") + " · 눌러서 자랑 공유"
     : "하루 1번 무료 뽑기";
 }
 $("tileLucky").onclick = () => {
   const today = kstDay();
-  if (S.luckyDay === today){ toast("🔮 오늘 행운 광석은 이미 뽑았어. 내일 다시 와줘!"); return; }
+  if (S.luckyDay === today){
+    const link = myId
+      ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
+      : "https://t.me/testgame1989bot";
+    const text = `🔮 오늘의 행운 광석에서 "${S.luckyTitle || "행운의 광부"}" 뽑았어! 매일 1번 무료 뽑기, 초대 링크로 들어오면 둘 다 게임 코인 1,000개 보너스, 저녁 7~9시 탭 수익 2배`;
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link) +
+                "&text=" + encodeURIComponent(text);
+    if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
+    else window.open(url, "_blank");
+    return;
+  }
   const r = Math.random();
   let prize, title;
   if (r < 0.05){ prize = 3000; title = "전설 광석 발견자"; }
@@ -915,7 +928,7 @@ $("tileLucky").onclick = () => {
   else { prize = 100 + Math.floor(Math.random() * 201); title = "행운의 광부"; }
   S.luckyDay = today; S.luckyTitle = title;
   S.coins += prize; S.total += prize; save(); paintLucky();
-  toast(`🔮 ${title}! 게임 코인 +${fmt(prize)} · 내일 또 뽑을 수 있어`);
+  toast(`🔮 ${title}! 게임 코인 +${fmt(prize)} · 타일 다시 누르면 자랑 공유`);
 };
 paintLucky();
 $("tileTerms").onclick = () => $("termsModal").style.display = "block";
