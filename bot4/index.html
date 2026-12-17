@@ -147,6 +147,11 @@
       <div class="name">오늘의 행운 광석</div>
       <div class="desc" id="luckyDesc">하루 1번 무료 뽑기</div>
     </div>
+    <div class="tile" id="tileMorning">
+      <div class="icon">🌅</div>
+      <div class="name">아침 보너스</div>
+      <div class="desc" id="morningDesc">아침 6~9시 게임 코인 +300</div>
+    </div>
     <div class="tile" id="tileTerms">
       <div class="icon">📜</div>
       <div class="name">보상 안내·약관</div>
@@ -931,6 +936,23 @@ $("tileLucky").onclick = () => {
   toast(`🔮 ${title}! 게임 코인 +${fmt(prize)} · 타일 다시 누르면 자랑 공유`);
 };
 paintLucky();
+/* morning bonus: KST 06:00-09:00 claim once a day, game coins only.
+   Morning visit + evening golden hour = two return trips a day. */
+function paintMorning(){
+  const h = kstNow().getHours(), today = kstDay();
+  $("morningDesc").textContent = S.morningDay === today
+    ? "오늘 받음 · 내일 아침 6~9시에 또"
+    : (h >= 6 && h < 9 ? "지금 눌러서 게임 코인 +300 받기"
+                       : "아침 6~9시에 게임 코인 +300");
+}
+$("tileMorning").onclick = () => {
+  const h = kstNow().getHours(), today = kstDay();
+  if (S.morningDay === today){ toast("🌅 오늘 아침 보너스는 이미 받았어. 내일 아침 6~9시에 또 와줘"); return; }
+  if (h < 6 || h >= 9){ toast("🌅 아침 보너스는 아침 6~9시에 받을 수 있어. 저녁 7~9시 골든아워도 잊지 마"); return; }
+  S.morningDay = today; S.coins += 300; S.total += 300; save(); paintMorning(); render();
+  toast("🌅 아침 보너스! 게임 코인 +300 · 저녁 7~9시 골든아워에 또 와줘");
+};
+paintMorning();
 $("tileTerms").onclick = () => $("termsModal").style.display = "block";
 $("termsClose").onclick = () => $("termsModal").style.display = "none";
 /* welcome kit + founding badge + daily tap mission */
