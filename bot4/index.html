@@ -1071,10 +1071,20 @@ function todaysClue(){
 }
 function paintClue(){
   $("clueDesc").textContent = S.clueDay === kstDay()
-    ? "오늘 단서 해결 · 내일 새 단서" : "단서 풀고 게임 코인 받기";
+    ? "오늘 단서 해결 · 눌러서 인증 공유" : "단서 풀고 게임 코인 받기";
 }
 $("tileClue").onclick = () => {
-  if (S.clueDay === kstDay()){ toast("🗝️ 오늘 단서는 해결했어. 내일 새 단서가 나와"); return; }
+  if (S.clueDay === kstDay()){
+    const link = myId
+      ? `https://t.me/testgame1989bot?startapp=ref_${myId}`
+      : "https://t.me/testgame1989bot";
+    const text = "🗝️ 오늘의 숨겨진 단서 해결 인증! 매일 새 단서 풀고 게임 코인 받고, 초대 링크로 들어오면 둘 다 게임 코인 1,000개 보너스, 저녁 7~9시 탭 수익 2배. 너도 오늘 단서 풀어봐";
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link) +
+                "&text=" + encodeURIComponent(text);
+    if (TG && TG.openTelegramLink) TG.openTelegramLink(url);
+    else window.open(url, "_blank");
+    return;
+  }
   const clue = todaysClue();
   $("clueText").textContent = clue.q;
   const box = $("clueOpts"); box.innerHTML = "";
@@ -1092,7 +1102,7 @@ $("tileClue").onclick = () => {
       S.clueDay = kstDay(); S.coins += prize; S.total += prize; save();
       paintClue(); paintCraft(); render();
       $("clueModal").style.display = "none";
-      toast("🗝️ 단서 해결! 게임 코인 +" + prize + " · 내일 새 단서도 풀어봐");
+      toast("🗝️ 단서 해결! 게임 코인 +" + prize + " · 타일 다시 누르면 인증 공유");
     };
     box.appendChild(b);
   });
