@@ -152,6 +152,11 @@
       <div class="name">아침 보너스</div>
       <div class="desc" id="morningDesc">아침 6~9시 게임 코인 +300</div>
     </div>
+    <div class="tile" id="tileWeek">
+      <div class="icon">🗓️</div>
+      <div class="name">요일 광석 수집</div>
+      <div class="desc" id="weekDesc">요일마다 다른 광석 모으기</div>
+    </div>
     <div class="tile" id="tileTerms">
       <div class="icon">📜</div>
       <div class="name">보상 안내·약관</div>
@@ -953,6 +958,42 @@ $("tileMorning").onclick = () => {
   toast("🌅 아침 보너스! 게임 코인 +300 · 저녁 7~9시 골든아워에 또 와줘");
 };
 paintMorning();
+/* weekly ore collection: one distinct ore per weekday (KST), collect all 7
+   different weekdays for a game-coin bonus, then the board resets.
+   Game coins only, no cash value. */
+const WEEK_ORES = [
+  {day:"일", icon:"🤍", name:"일요일 진주석"},
+  {day:"월", icon:"❤️", name:"월요일 루비석"},
+  {day:"화", icon:"🧡", name:"화요일 호박석"},
+  {day:"수", icon:"💛", name:"수요일 황금석"},
+  {day:"목", icon:"💚", name:"목요일 에메랄드석"},
+  {day:"금", icon:"💙", name:"금요일 사파이어석"},
+  {day:"토", icon:"💜", name:"토요일 자수정석"}
+];
+S.weekStamps = Array.isArray(S.weekStamps) ? S.weekStamps : [];
+S.weekDay = S.weekDay || ""; S.weekWins = S.weekWins || 0;
+function paintWeek(){
+  const got = WEEK_ORES.map((o,i) => S.weekStamps.includes(i) ? o.icon : "▫️").join("");
+  $("weekDesc").textContent = got + " " + S.weekStamps.length + "/7 · 7종 모으면 게임 코인 +2,000";
+}
+$("tileWeek").onclick = () => {
+  const today = kstDay(), wd = kstNow().getDay(), ore = WEEK_ORES[wd];
+  if (S.weekDay === today){
+    toast("🗓️ 오늘 " + ore.name + " 수집 완료 (" + S.weekStamps.length + "/7). 내일 다른 요일 광석이 나와");
+    return;
+  }
+  S.weekDay = today;
+  if (!S.weekStamps.includes(wd)) S.weekStamps.push(wd);
+  if (S.weekStamps.length >= 7){
+    S.weekStamps = []; S.weekWins++;
+    S.coins += 2000; S.total += 2000; save(); paintWeek(); render();
+    toast("🎉 요일 광석 7종 완성! 게임 코인 +2,000 · 새 수집판 시작");
+    return;
+  }
+  save(); paintWeek();
+  toast(ore.icon + " " + ore.name + " 수집! " + S.weekStamps.length + "/7 · 남은 요일 광석도 모아봐");
+};
+paintWeek();
 $("tileTerms").onclick = () => $("termsModal").style.display = "block";
 $("termsClose").onclick = () => $("termsModal").style.display = "none";
 /* welcome kit + founding badge + daily tap mission */
