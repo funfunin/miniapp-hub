@@ -1,0 +1,3243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>벚꽃이 닿으면, 내일이 보인다 — 성인 미연시</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff7d9c; --pink2:#ffb3c6; --pink3:#ffd7e4; --ink:#fff7fa; --dim:#d9cfe0;
+  --gold:#ffd98a; --plum:rgba(26,16,44,.86); --plum2:rgba(20,12,38,.95);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Noto Sans KR",system-ui,sans-serif;background:#140e28;color:var(--ink);overflow:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
+img{user-select:none;-webkit-user-drag:none}
+
+#stage{position:relative;width:100%;height:100dvh;overflow:hidden;background:#1c1436}
+.bg-layer{position:absolute;inset:-12px;opacity:0;transition:opacity 1.2s ease;
+  transform:translateX(calc(var(--px,0)*8px))}
+.bg-layer.on{opacity:1}
+.bg-layer img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;
+  animation:kenburns 46s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.015)}to{transform:scale(1.045)}}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse at 50% 40%,transparent 52%,rgba(8,4,22,.5) 100%)}
+#warmth{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s;
+  background:radial-gradient(ellipse at 50% 62%,rgba(255,150,120,.22),rgba(60,10,50,.34) 82%)}
+#warmth.on{opacity:1}
+#eventCg{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:#120a20}
+#eventCg.on{opacity:1}
+#eventCg img,#eventCg video{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block}
+#eventCg video{display:none}
+#eventCg.video-on{pointer-events:auto;cursor:pointer}
+#eventCg.video-on video{display:block}
+#eventCg.video-on img{display:none}
+#eventCg .skip-hint{position:absolute;right:16px;bottom:calc(190px + env(safe-area-inset-bottom,0px));
+  color:#ffe3ee;background:rgba(20,12,40,.55);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;display:none}
+#eventCg.video-on .skip-hint{display:block}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:44;transition:opacity .9s ease}
+#fade.white{background:#fff8f2}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:43;transition:opacity .55s}
+.cine-bar{position:absolute;left:0;right:0;height:0;background:#000;z-index:28;transition:height .9s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#cineTop{top:0}#cineBot{bottom:0}
+body.cine .cine-bar{height:6.5dvh}
+.heart-pop{position:absolute;pointer-events:none;z-index:42;color:var(--pink);
+  text-shadow:0 2px 14px rgba(255,80,130,.85);animation:heartUp 1.9s ease-out forwards}
+@keyframes heartUp{0%{opacity:0;transform:translateY(14px) scale(.55) rotate(-8deg)}
+  22%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.3) rotate(12deg)}}
+.spark-pop{position:absolute;pointer-events:none;z-index:42;color:#ffe9a8;
+  text-shadow:0 0 16px rgba(255,210,110,.95);animation:sparkUp 1.5s ease-out forwards}
+@keyframes sparkUp{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(-64px) scale(1.25) rotate(40deg)}}
+
+/* ---------- characters ---------- */
+#chars{position:absolute;inset:0;pointer-events:none;z-index:5}
+#chars{transform:translateX(calc(var(--px,0)*-6px))}
+.char{
+  position:absolute;bottom:74px;height:min(74dvh,845px);
+  transform:translateX(-50%);
+  transition:left 1s cubic-bezier(.22,1,.36,1),opacity .55s ease,filter .55s ease,transform .7s cubic-bezier(.22,1,.36,1);
+  filter:brightness(.78) saturate(.88);
+}
+.char.speaking{filter:brightness(1.03) saturate(1.05);z-index:6}
+.char.pos-left{left:24%}.char.pos-center{left:50%}.char.pos-right{left:76%}
+.char.pos-far-left{left:12%}.char.pos-mid-left{left:37%}
+.char.pos-mid-right{left:63%}.char.pos-far-right{left:88%}
+#chars[data-count="4"] .char{height:min(68dvh,790px)}
+#chars[data-count="5"] .char{height:min(62dvh,720px)}
+.char[data-id="mira"]{height:min(62dvh,700px)}
+.char[data-id="taesik"]{height:min(69dvh,800px)}
+/* 블리치 만화풍에서 영감받은 시원한 스탠스: 캐릭터마다 기울기와 무게중심을 달리한다 */
+.char[data-id="haru"] canvas{transform:rotate(-1.15deg)}
+.char[data-id="seoyeon"] canvas{transform:rotate(1.05deg) scaleX(.985)}
+.char[data-id="rua"] canvas{transform:rotate(-1.8deg)}
+.char[data-id="mira"] canvas{transform:rotate(1.25deg)}
+.char[data-id="taesik"] canvas{transform:rotate(-.65deg)}
+.char::after{content:"";position:absolute;left:12%;right:12%;bottom:-14px;height:30px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.5),transparent 70%);filter:blur(6px);z-index:-1}
+.char .inner{position:relative;height:100%;display:inline-block;
+  animation:idleSway 6.4s ease-in-out infinite;transform-origin:50% 100%;will-change:transform}
+.char[data-id="haru"] .inner{animation-duration:7.2s}
+.char[data-id="seoyeon"] .inner{animation-name:idleStill;animation-duration:8.4s;animation-delay:-2.4s}
+.char[data-id="rua"] .inner{animation-name:idleBouncy;animation-duration:4.6s;animation-delay:-1.2s}
+.char[data-id="mira"] .inner{animation-duration:7.8s;animation-delay:-3.1s}
+.char[data-id="taesik"] .inner{animation-name:idleStill;animation-duration:9s;animation-delay:-1.6s}
+@keyframes idleStill{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes idleBouncy{0%,100%{transform:translateY(0) rotate(0)}
+  30%{transform:translateY(-5px) rotate(-.5deg)}55%{transform:translateY(-1px)}
+  78%{transform:translateY(-4px) rotate(.5deg)}}
+/* 회전·확대는 컷아웃 가장자리를 서브픽셀로 흔들어 배경과의 경계가
+   번쩍여 보이므로, 상시 움직임은 수직 호흡만 쓴다 */
+@keyframes idleSway{
+  0%,100%{transform:translateY(0)}
+  45%{transform:translateY(-4px)}
+  70%{transform:translateY(-2.5px)}}
+.char canvas{height:100%;width:auto;display:block}
+.char canvas.layer-b{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .38s ease}
+/* 눈 깜빡임·입 움직임은 오버레이 패치 없이 메쉬 변형으로만 한다
+   (타원 패치가 얼굴 위에서 번쩍이는 문제 제거) */
+/* 배경과 한 장면으로 붙어 보이게: 부드러운 접지 그림자 + 아래쪽
+   스프라이트 절단면은 대사창 뒤로 페이드아웃 */
+.char .inner{-webkit-mask-image:linear-gradient(180deg,#000 93%,transparent 99.6%);
+  mask-image:linear-gradient(180deg,#000 93%,transparent 99.6%)}
+.char canvas{filter:drop-shadow(0 14px 18px rgba(10,4,26,.42))}
+.title-heroine img{filter:drop-shadow(0 16px 24px rgba(10,4,26,.5))}
+.char.exit{opacity:0;transform:translateX(-50%) translateY(14px) scale(.97);pointer-events:none}
+.char.enter{animation:enterIn .8s cubic-bezier(.22,1,.36,1)}
+.char.enter-left{animation:enterL .8s cubic-bezier(.22,1,.36,1)}
+@keyframes enterIn{from{opacity:0;margin-left:52px}to{opacity:1;margin-left:0}}
+@keyframes enterL{from{opacity:0;margin-left:-52px}to{opacity:1;margin-left:0}}
+.char.motion-bounce .inner{animation:bounce .52s cubic-bezier(.34,1.56,.64,1) 2}
+@keyframes bounce{0%,100%{transform:translateY(0)}38%{transform:translateY(-13px)}68%{transform:translateY(2px)}}
+.char.motion-shake .inner{animation:shake .46s ease-in-out 2;transform-origin:50% 22%}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.7deg)}75%{transform:rotate(1.7deg)}}
+.char.motion-nod .inner{animation:nod .62s ease-in-out 2;transform-origin:50% 24%}
+@keyframes nod{0%,100%{transform:rotate(0) translateY(0)}42%{transform:rotate(1.5deg) translateY(6px)}}
+.char.motion-lean .inner{animation:lean 1.9s cubic-bezier(.22,1,.36,1)}
+@keyframes lean{0%,100%{transform:translateY(0) rotate(0)}
+  38%,62%{transform:translateY(9px) rotate(-1.1deg)}}
+.char.motion-sway .inner{animation:sway 2.4s ease-in-out 2}
+@keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.15deg) translateY(-2px)}70%{transform:rotate(1.15deg) translateY(-2px)}}
+.char.talking .inner{animation:talkBob .9s ease-in-out infinite}
+@keyframes talkBob{0%,100%{transform:translateY(0)}45%{transform:translateY(-2.2px)}75%{transform:translateY(-.8px)}}
+@media (prefers-reduced-motion:reduce){
+  .char .inner,.bg-layer img,.title-heroine{animation:none!important}
+}
+
+/* ---------- top quick menu ---------- */
+#topbar{
+  position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:30;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;
+  transition:opacity .5s,transform .5s;
+}
+#topbar>*{pointer-events:auto}
+body.cine #topbar{opacity:0;pointer-events:none;transform:translateY(-12px)}
+.ctl{
+  border:1px solid rgba(255,255,255,.3);background:rgba(22,14,42,.6);color:var(--ink);
+  border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;backdrop-filter:blur(9px);
+  transition:background .2s,transform .15s,border-color .2s;
+}
+.ctl:hover{background:rgba(90,45,105,.75);border-color:var(--pink2)}
+.ctl:active{transform:scale(.96)}
+.ctl.on{background:linear-gradient(120deg,#ff8fab,#ff5f8f);border-color:#ffd7e4;color:#2a0e1c}
+#affection{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.aff-chip{
+  display:flex;align-items:center;gap:5px;background:rgba(22,14,42,.62);
+  border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:6px 11px;
+  font-size:12.5px;font-weight:700;backdrop-filter:blur(9px)
+}
+.aff-chip .hearts{color:var(--pink);letter-spacing:1.5px;font-size:11px}
+.aff-chip .hearts .off{color:rgba(255,255,255,.26)}
+
+/* ---------- dialogue ---------- */
+#dialogue{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:25;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(1060px,calc(100% - 20px));
+  background:linear-gradient(180deg,rgba(38,24,66,.88),rgba(20,12,40,.92));
+  border:1px solid rgba(255,179,198,.5);border-radius:18px;
+  box-shadow:0 20px 55px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,215,228,.35);
+  padding:28px 30px 20px;min-height:142px;backdrop-filter:blur(14px);
+  cursor:pointer;user-select:none;transition:opacity .45s,transform .45s;
+}
+#dialogue.hidden-ui{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(16px)}
+#dialogue::before{content:"";position:absolute;inset:5px;border:1px solid rgba(255,179,198,.18);
+  border-radius:13px;pointer-events:none}
+#nameTag{
+  position:absolute;top:-17px;left:24px;padding:6px 20px;border-radius:999px;z-index:2;
+  font-weight:900;font-size:15.5px;color:#fff;letter-spacing:.6px;white-space:nowrap;
+  background:linear-gradient(120deg,#ff8fab,#ff5f8f);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:opacity .25s,background .4s;
+}
+#nameTag.narrator{opacity:0}
+#dlgText{font-size:clamp(16.5px,2.35vw,20.5px);line-height:1.78;font-weight:500;
+  min-height:68px;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#dlgText.narration{font-family:"Noto Serif KR",serif;color:#f0e4ff}
+#nextMark{position:absolute;right:22px;bottom:12px;color:var(--pink2);font-size:14px;
+  animation:bob 1s ease-in-out infinite;opacity:0;transition:opacity .3s}
+#nextMark.show{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+#voiceBtn{
+  position:absolute;right:16px;top:12px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);color:var(--pink3);border-radius:999px;
+  padding:4px 12px;font-size:12px;font-weight:700;min-height:30px;opacity:0;pointer-events:none;
+  transition:opacity .3s,background .2s;
+}
+#voiceBtn.show{opacity:1;pointer-events:auto}
+#voiceBtn:hover{background:rgba(255,125,156,.35)}
+#voiceBtn .eq{display:inline-flex;gap:2px;vertical-align:-2px;margin-right:5px}
+#voiceBtn .eq i{width:3px;height:10px;background:var(--pink2);border-radius:2px;display:block}
+#voiceBtn.playing .eq i{animation:eq .5s ease-in-out infinite alternate}
+#voiceBtn.playing .eq i:nth-child(2){animation-delay:.14s}
+#voiceBtn.playing .eq i:nth-child(3){animation-delay:.28s}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+
+/* ---------- choices ---------- */
+#choices{
+  position:absolute;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;padding:22px;
+  background:radial-gradient(ellipse at 50% 46%,rgba(16,9,36,.28),rgba(10,6,26,.62));
+  backdrop-filter:blur(3px);
+}
+#choices.show{display:flex}
+.choice-q{font-family:"Noto Serif KR",serif;font-size:clamp(17px,3vw,22px);font-weight:800;
+  color:#ffe9f1;text-shadow:0 2px 16px rgba(0,0,0,.8);margin-bottom:6px;text-align:center;word-break:keep-all;
+  animation:choiceIn .5s cubic-bezier(.22,1,.36,1) both}
+.choice-btn{
+  position:relative;width:min(640px,93vw);padding:17px 30px 17px 44px;border-radius:14px;text-align:left;
+  background:linear-gradient(120deg,rgba(34,22,62,.94),rgba(24,15,48,.94));
+  border:1.5px solid rgba(255,179,198,.55);color:var(--ink);
+  font-size:clamp(15.5px,2.4vw,18.5px);font-weight:700;line-height:1.55;word-break:keep-all;
+  box-shadow:0 14px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .18s,background .18s,border-color .18s;
+  animation:choiceIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+.choice-btn::before{content:"◆";position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  color:var(--pink);font-size:12px;transition:color .18s}
+.choice-btn:nth-child(3){animation-delay:.1s}.choice-btn:nth-child(4){animation-delay:.2s}
+.choice-btn:nth-child(5){animation-delay:.3s}
+@keyframes choiceIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.choice-btn:hover{background:linear-gradient(120deg,rgba(255,143,171,.96),rgba(255,95,143,.96));
+  color:#2a0e1c;border-color:#fff;transform:translateY(-2px) scale(1.012)}
+.choice-btn:hover::before{color:#2a0e1c}
+
+/* ---------- title ---------- */
+#titleScreen{position:absolute;inset:0;z-index:50;overflow:hidden;transition:opacity .8s ease}
+#titleScreen.hide{opacity:0;pointer-events:none}
+#titleBg{position:absolute;inset:0}
+#titleBg img{width:100%;height:100%;object-fit:cover;object-position:center 34%;
+  animation:kenburns 30s ease-in-out infinite alternate}
+#titleShade{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(16,8,38,.34) 0%,transparent 34%,transparent 52%,rgba(14,7,34,.82) 100%)}
+.title-heroine{position:absolute;bottom:0;pointer-events:none;
+  animation:titleFloat 5.2s ease-in-out infinite;will-change:transform}
+.title-heroine img{height:100%;width:auto;display:block}
+@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#thSeoyeon{left:50%;transform:translateX(-50%);height:min(58dvh,660px);z-index:1;animation-delay:.7s}
+#thHaru{left:20%;transform:translateX(-50%);height:min(61dvh,710px);z-index:2}
+#thRua{left:80%;transform:translateX(-50%);height:min(61dvh,710px);z-index:2;animation-delay:1.3s}
+@keyframes titleFloatC{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+#thSeoyeon,#thHaru,#thRua{animation-name:titleFloatC}
+#titleUi{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;
+  align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) 20px
+  calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.title-sub{font-size:clamp(11.5px,2.2vw,14.5px);letter-spacing:7px;color:#ffe3ee;font-weight:700;
+  text-shadow:0 2px 14px rgba(0,0,0,.75);text-align:center}
+h1.game-title{
+  font-family:"Noto Serif KR",serif;font-weight:900;margin:10px 0 4px;text-align:center;
+  font-size:clamp(37px,8.6vw,78px);line-height:1.2;word-break:keep-all;color:#fff;
+  text-shadow:0 5px 34px rgba(40,5,50,.85),0 2px 0 rgba(255,125,156,.55);
+}
+h1.game-title .accent{background:linear-gradient(120deg,#ffd7e4,#ff8fab 60%,#ffb3c6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 14px rgba(255,95,143,.45))}
+.title-desc{color:#fbeef5;font-size:clamp(13.5px,2.5vw,16.5px);line-height:1.7;text-align:center;
+  text-shadow:0 2px 12px rgba(0,0,0,.85);margin:6px 0 0;word-break:keep-all;font-weight:500}
+#titleSpacer{flex:1}
+.name-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;
+  background:rgba(22,14,42,.72);border:1px solid rgba(255,255,255,.32);border-radius:999px;
+  padding:6px 8px 6px 18px;backdrop-filter:blur(9px)}
+.name-row label{font-size:13.5px;font-weight:700;color:var(--pink2);white-space:nowrap}
+.name-row input{border:none;background:rgba(255,255,255,.13);color:#fff;border-radius:999px;
+  padding:9px 14px;font-size:15px;font-weight:700;width:128px;font-family:inherit;min-height:36px}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(350px,88vw)}
+.menu-btn{
+  padding:15px 20px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:1.5px;
+  border:1.5px solid rgba(255,255,255,.45);background:rgba(26,18,50,.8);color:var(--ink);
+  backdrop-filter:blur(9px);transition:transform .16s,background .16s,border-color .16s;
+  box-shadow:0 10px 28px rgba(0,0,0,.4);
+}
+.menu-btn:hover{transform:translateY(-2px);background:rgba(90,45,105,.88);border-color:var(--pink2)}
+.menu-btn.primary{background:linear-gradient(120deg,#ff8fab,#ff5f8f);color:#2a0e1c;
+  border-color:#ffd7e4;box-shadow:0 14px 38px rgba(255,95,143,.5)}
+.menu-btn.primary:hover{background:linear-gradient(120deg,#ffa4bc,#ff7099)}
+.menu-btn:disabled{opacity:.38;cursor:default;transform:none}
+.title-note{margin-top:15px;font-size:12.5px;color:rgba(255,240,246,.92);text-align:center;
+  text-shadow:0 1px 9px rgba(0,0,0,.9);line-height:1.65}
+
+/* ---------- chapter / ending ---------- */
+#chapterCard,#endingCard{
+  position:absolute;inset:0;z-index:46;display:none;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:26px;background:rgba(9,6,22,.9);
+  opacity:0;transition:opacity .8s ease;
+}
+#chapterCard.show,#endingCard.show{display:flex;opacity:1}
+#chapterCard .ch-no{letter-spacing:8px;color:var(--pink2);font-weight:700;font-size:14px}
+#chapterCard .ch-line{width:74px;height:1px;margin:18px 0 4px;
+  background:linear-gradient(90deg,transparent,var(--pink2),transparent)}
+#chapterCard .ch-name{font-family:"Noto Serif KR",serif;font-size:clamp(29px,6.2vw,48px);
+  font-weight:900;margin-top:10px;word-break:keep-all;line-height:1.35}
+#endingCard{background:radial-gradient(ellipse at 50% 34%,rgba(70,30,80,.9),rgba(9,6,22,.96) 78%)}
+#endPortrait{height:min(44dvh,460px);margin-bottom:6px;
+  filter:drop-shadow(0 16px 34px rgba(0,0,0,.65));animation:titleFloat 5s ease-in-out infinite}
+#endingCard .end-label{letter-spacing:7px;color:var(--gold);font-weight:900;font-size:13.5px}
+#endingCard h2{font-family:"Noto Serif KR",serif;font-size:clamp(27px,6vw,46px);
+  margin:12px 0 10px;word-break:keep-all;line-height:1.35}
+#endingCard p{max-width:640px;line-height:1.88;color:#f3e9ff;
+  font-size:clamp(14.5px,2.6vw,17px);word-break:keep-all;margin:0}
+.end-aff{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 24px}
+.end-aff .aff-chip{font-size:14px;padding:9px 16px}
+
+/* ---------- modals ---------- */
+.modal{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(8,5,20,.68);padding:16px;backdrop-filter:blur(4px)}
+.modal.show{display:flex}
+.modal-box{
+  width:min(650px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;border-radius:20px;
+  background:linear-gradient(180deg,rgba(40,26,70,.97),rgba(22,14,44,.98));
+  border:1px solid rgba(255,179,198,.45);padding:24px;
+  box-shadow:0 26px 64px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:choiceIn .4s cubic-bezier(.22,1,.36,1) both;
+}
+.modal-box h3{margin:0 0 16px;font-family:"Noto Serif KR",serif;font-size:22px}
+.modal-close{float:right}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.1);font-weight:700;font-size:15px}
+.set-row small{display:block;color:var(--dim);font-weight:400;font-size:12.5px;margin-top:3px;line-height:1.55}
+.set-row input[type=range]{width:152px;accent-color:var(--pink);min-height:36px}
+.toggle{border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--dim);
+  border-radius:999px;padding:8px 18px;font-weight:900;font-size:14px;min-width:78px}
+.toggle.on{background:linear-gradient(120deg,#ff8fab,#ff5f8f);border-color:#ffd7e4;color:#2a0e1c}
+.slot{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;
+  padding:13px 16px;color:var(--ink);transition:border-color .2s,background .2s}
+.slot:hover{border-color:var(--pink2);background:rgba(255,125,156,.1)}
+.slot .slot-no{font-weight:900;color:var(--pink2);white-space:nowrap}
+.slot .slot-info{font-size:13.5px;line-height:1.55;color:var(--dim);word-break:keep-all}
+.slot .slot-info b{color:var(--ink);font-size:14.5px}
+#backlogList{line-height:1.78;font-size:15px}
+#backlogList .bl{margin-bottom:15px;word-break:keep-all}
+#backlogList .bl b{display:block;font-size:13px;letter-spacing:.5px}
+#backlogList .bl.narr{color:#cfc2e4;font-family:"Noto Serif KR",serif}
+.char-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.char-card{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 12px;text-align:center}
+.char-card img{height:250px;width:auto;max-width:100%;object-fit:contain;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+.char-card h4{margin:8px 0 2px;font-size:17.5px}
+.char-card .cv{font-size:12px;color:var(--pink2);font-weight:700}
+.char-card p{font-size:12.5px;color:var(--dim);line-height:1.65;margin:8px 0 2px;word-break:keep-all;text-align:left}
+.code-area{width:100%;min-height:74px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.35);color:#ffe3ee;padding:11px;font-size:12px;font-family:monospace;resize:vertical}
+.toast{
+  position:absolute;left:50%;top:15%;transform:translate(-50%,-8px);z-index:70;opacity:0;pointer-events:none;
+  background:rgba(34,20,60,.95);border:1.5px solid var(--pink2);color:#fff;border-radius:999px;
+  padding:11px 24px;font-weight:900;font-size:15px;transition:opacity .35s,transform .35s;
+  box-shadow:0 14px 42px rgba(0,0,0,.55);white-space:nowrap;max-width:94vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#loading{position:absolute;inset:0;z-index:80;background:#140e28;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;transition:opacity .7s}
+#loading.hide{opacity:0;pointer-events:none}
+#loading .petal-spin{font-size:40px;color:var(--pink);animation:spinPetal 1.6s ease-in-out infinite}
+@keyframes spinPetal{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.25)}100%{transform:rotate(360deg) scale(1)}}
+#loading p{color:var(--dim);font-size:14px;letter-spacing:2px;margin:0}
+
+@media (min-width:900px){
+  #titleUi{align-items:flex-start;padding-left:5.5vw}
+  .menu{gap:8px}.menu-btn{padding:12px 20px;font-size:16px}
+  .title-note{font-size:11.5px;margin-top:10px;line-height:1.5}
+  .title-sub,h1.game-title,.title-desc{text-align:left}
+  .title-note{text-align:left;max-width:360px}
+  #thHaru{left:48%;height:min(62dvh,720px)}
+  #thSeoyeon{left:66%;height:min(60dvh,700px)}
+  #thRua{left:84%;height:min(62dvh,720px)}
+}
+@media (max-width:680px){
+  .char{bottom:118px;height:min(54dvh,620px,88vw)}
+  .char.pos-left{left:25%}.char.pos-right{left:75%}
+  #dialogue{padding:25px 19px 17px;min-height:156px}
+  #affection{display:none}
+  .char-cards{grid-template-columns:1fr}
+  .char-card img{height:185px}
+  .ctl{padding:7px 10px;font-size:12.5px}
+  #thHaru{left:18%;height:24dvh;bottom:auto;top:15dvh}
+  #thRua{left:82%;height:24dvh;bottom:auto;top:15dvh}
+  #thSeoyeon{left:50%;height:23dvh;bottom:auto;top:15.6dvh}
+  #chars[data-count="4"] .char,#chars[data-count="5"] .char{height:min(47dvh,560px,72vw)}
+  .char[data-id="mira"]{height:min(46dvh,540px,72vw)}
+  h1.game-title{font-size:clamp(26px,8vw,33px);margin:6px 0 2px}
+  .title-sub{letter-spacing:3.5px;font-size:10.5px}
+  .menu{display:grid;grid-template-columns:1fr 1fr;width:min(360px,92vw)}
+  .menu-btn{padding:12px 8px;font-size:14.5px;letter-spacing:.5px}
+  .menu-btn.primary,#btnContinue{grid-column:1/-1}
+  .name-row{margin-bottom:10px;padding:4px 6px 4px 14px}
+  .title-note{font-size:11.5px;margin-top:10px}
+  .title-desc{display:none}
+}
+
+/* ---------- gallery / recollection / compare ---------- */
+.cg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cg-thumb{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);
+  padding:0;background:#241a44;aspect-ratio:1}
+.cg-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.cg-thumb:hover img{transform:scale(1.06)}
+.cg-thumb .cg-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 7px;font-size:12px;
+  font-weight:700;text-align:left;color:#fff;background:linear-gradient(transparent,rgba(10,5,26,.85))}
+.cg-thumb.locked img{filter:brightness(.22) saturate(.3) blur(2px)}
+.cg-thumb.locked .cg-cap{color:var(--dim)}
+#lightbox{position:absolute;inset:0;z-index:75;display:none;align-items:center;justify-content:center;
+  background:rgba(5,3,16,.92);padding:20px;flex-direction:column;gap:12px}
+#lightbox.show{display:flex}
+#lightbox img{max-width:min(920px,96vw);max-height:80dvh;border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);border:1px solid rgba(255,179,198,.4)}
+#lightbox .lb-cap{font-family:"Noto Serif KR",serif;font-size:18px;font-weight:800}
+#lightbox.preview img{max-height:42dvh}
+#lbText{display:none;max-width:min(760px,94vw);max-height:32dvh;overflow-y:auto;text-align:left;
+  background:rgba(24,15,48,.88);border:1px solid rgba(255,179,198,.4);border-radius:14px;
+  padding:14px 18px;font-size:14.5px;line-height:1.8;color:#ffe9f1;word-break:keep-all}
+#lbText.show{display:block}
+#lbText .lb-when{color:var(--pink2);font-weight:900;font-size:13px;margin-bottom:6px}
+#lbText p{margin:0 0 8px}
+#lbPlay{display:none}
+#lbPlay.show{display:inline-block}
+.adult-preview{margin-top:18px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.adult-preview h4{margin:0 0 4px;font-family:"Noto Serif KR",serif;font-size:16px}
+.adult-preview p{color:var(--dim);font-size:13px;line-height:1.65;margin:0 0 10px;word-break:keep-all}
+.adult-btns{display:flex;gap:8px;flex-wrap:wrap}
+.adult-btn{flex:1;min-width:150px;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;
+  background:linear-gradient(120deg,rgba(255,95,143,.22),rgba(90,45,105,.35));
+  border:1px solid rgba(255,179,198,.55);color:var(--ink);font-weight:800;font-size:14.5px}
+.adult-btn span{display:block;font-weight:500;font-size:12.5px;color:var(--pink3);margin-top:3px;line-height:1.5}
+.adult-btn:hover{border-color:#fff}
+.ep-btn{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;margin-bottom:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;
+  padding:14px 17px;color:var(--ink);transition:border-color .2s,background .2s}
+.ep-btn:hover{border-color:var(--pink2);background:rgba(255,125,156,.1)}
+.ep-btn b{font-size:16px}
+.ep-btn span{font-size:13px;color:var(--dim);line-height:1.55}
+.ep-btn .ep-tag{font-size:11.5px;color:var(--pink2);font-weight:900;letter-spacing:1.5px}
+.compare-table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.6}
+.compare-table th,.compare-table td{border-bottom:1px solid rgba(255,255,255,.12);
+  padding:10px 8px;text-align:left;vertical-align:top;word-break:keep-all}
+.compare-table th{color:var(--pink2);font-size:12.5px;letter-spacing:.5px}
+.compare-table td:first-child{font-weight:900;white-space:nowrap;color:#ffe3ee}
+.menu-link{background:none;border:none;color:var(--pink3);font-size:13px;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;padding:6px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+/* ---------- minigames ---------- */
+#minigame{position:absolute;inset:0;z-index:48;display:none;align-items:center;justify-content:center;
+  background:rgba(10,6,26,.55);backdrop-filter:blur(3px);padding:16px}
+#minigame.show{display:flex}
+.mg-panel{width:min(640px,96vw);border-radius:20px;padding:24px;text-align:center;
+  background:linear-gradient(180deg,rgba(42,28,74,.97),rgba(24,15,50,.98));
+  border:1.5px solid rgba(255,179,198,.55);box-shadow:0 26px 64px rgba(0,0,0,.65);
+  animation:choiceIn .45s cubic-bezier(.22,1,.36,1) both}
+.mg-panel h3{margin:0 0 6px;font-family:"Noto Serif KR",serif;font-size:23px}
+.mg-panel .mg-desc{color:var(--dim);font-size:14px;line-height:1.65;margin:0 0 16px;word-break:keep-all}
+.mg-score{font-size:15px;font-weight:900;color:var(--gold);margin-bottom:12px;min-height:22px}
+.mg-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.mg-btn{padding:13px 26px;border-radius:13px;font-size:16px;font-weight:900;letter-spacing:.5px;
+  border:1.5px solid #ffd7e4;background:linear-gradient(120deg,#ff8fab,#ff5f8f);color:#2a0e1c;
+  box-shadow:0 10px 28px rgba(255,95,143,.4);transition:transform .15s}
+.mg-btn:active{transform:scale(.96)}
+.mg-btn.ghost{background:rgba(255,255,255,.08);color:var(--dim);border-color:rgba(255,255,255,.3);box-shadow:none}
+#photoTrack{position:relative;height:44px;border-radius:999px;margin:22px 4px 8px;
+  background:linear-gradient(90deg,#3a2a66,#5a3a7d,#3a2a66);border:1px solid rgba(255,255,255,.3);overflow:hidden}
+#photoZone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(255,143,171,.95),rgba(255,95,143,.95));
+  box-shadow:0 0 22px rgba(255,95,143,.8)}
+#photoMarker{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#d6336c;
+  border-radius:3px;box-shadow:0 0 0 2px #fff,0 0 14px rgba(214,51,108,.8);z-index:2}
+.piano-keys{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.piano-key{flex:1;max-width:96px;height:132px;border-radius:0 0 12px 12px;border:1px solid #cbb8d8;
+  background:linear-gradient(180deg,#fff8fc,#f0e2f2);color:#5a3a6d;font-weight:900;font-size:15px;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;transition:background .12s,transform .12s}
+.piano-key.lit{background:linear-gradient(180deg,#ffb3c6,#ff7d9c);color:#2a0e1c;transform:translateY(3px)}
+.piano-key.good{background:linear-gradient(180deg,#b8f0c8,#6fd68f)}
+.piano-key.bad{background:linear-gradient(180deg,#ffc4c4,#ff8a8a)}
+#petalArea{position:relative;height:300px;border-radius:16px;overflow:hidden;margin-top:6px;
+  background:linear-gradient(180deg,rgba(42,35,88,.9),rgba(90,45,95,.9));border:1px solid rgba(255,255,255,.25)}
+.mg-petal{position:absolute;width:40px;height:40px;border:none;background:none;color:#ffb3c6;
+  font-size:34px;line-height:1;cursor:pointer;text-shadow:0 3px 12px rgba(255,95,143,.8);
+  animation:mgFall linear forwards;padding:0;min-height:40px}
+@keyframes mgFall{from{transform:translateY(-46px) rotate(0)}to{transform:translateY(330px) rotate(300deg)}}
+@media (max-width:680px){
+  .menu-btn{padding:12px 16px;font-size:15.5px}
+  .menu{gap:8px}
+  .cg-grid{grid-template-columns:repeat(2,1fr)}
+  .piano-key{height:112px}
+}
+
+/* ---------- 라이트 모드 (기본) ---------- */
+body.light{
+  --ink:#38233d; --dim:#7d6589; --pink2:#e7548a; --pink3:#c94f7d;
+  background:#fdf3f6;color:var(--ink);color-scheme:light;
+}
+body.light #stage{background:#fbeef3}
+body.light #vignette{background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(120,60,90,.22) 100%)}
+body.light .char{filter:brightness(.88) saturate(.94)}
+body.light .char.speaking{filter:brightness(1.02) saturate(1.04)}
+body.light .char canvas{filter:drop-shadow(0 14px 18px rgba(90,40,70,.30))}
+body.light .title-heroine img{filter:drop-shadow(0 16px 24px rgba(90,40,70,.35))}
+body.light .ctl{background:rgba(255,255,255,.82);border-color:rgba(201,79,125,.4);color:var(--ink)}
+body.light .ctl:hover{background:#ffe3ee;border-color:var(--pink2)}
+body.light .ctl.on{background:linear-gradient(120deg,#ff8fab,#ff5f8f);color:#2a0e1c}
+body.light .aff-chip{background:rgba(255,255,255,.85);border-color:rgba(201,79,125,.35);color:var(--ink)}
+body.light .aff-chip .hearts .off{color:rgba(56,35,61,.22)}
+body.light #dialogue{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,240,246,.96));
+  border-color:rgba(231,84,138,.55);
+  box-shadow:0 20px 55px rgba(120,50,90,.35),inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 #fff;
+}
+body.light #dialogue::before{border-color:rgba(231,84,138,.22)}
+body.light #dlgText{text-shadow:none}
+body.light #dlgText.narration{color:#6b4a7a}
+body.light #voiceBtn{background:rgba(255,95,143,.12);border-color:rgba(201,79,125,.4);color:var(--pink3)}
+body.light #voiceBtn:hover{background:rgba(255,125,156,.3)}
+body.light #choices{background:radial-gradient(ellipse at 50% 46%,rgba(255,244,248,.35),rgba(255,228,238,.68))}
+body.light .choice-q{color:#4a2545;text-shadow:0 2px 16px rgba(255,255,255,.9)}
+body.light .choice-btn{
+  background:linear-gradient(120deg,rgba(255,255,255,.97),rgba(255,240,246,.97));
+  border-color:rgba(231,84,138,.6);color:var(--ink);
+  box-shadow:0 14px 38px rgba(120,50,90,.3),inset 0 1px 0 #fff;
+}
+body.light .choice-btn:hover{background:linear-gradient(120deg,#ff8fab,#ff5f8f);color:#2a0e1c}
+body.light #titleShade{background:linear-gradient(180deg,rgba(255,248,250,.72) 0%,transparent 34%,transparent 50%,rgba(255,240,246,.88) 100%)}
+body.light .title-sub{color:#b83a6e;text-shadow:0 1px 10px rgba(255,255,255,.95)}
+body.light h1.game-title{color:#3a1f3d;text-shadow:0 3px 26px rgba(255,255,255,.9),0 2px 0 rgba(255,125,156,.4)}
+body.light h1.game-title .accent{background:linear-gradient(120deg,#e7548a,#ff5f8f 60%,#c94f7d);
+  -webkit-background-clip:text;background-clip:text}
+body.light .title-desc{color:#4a2c50;text-shadow:0 1px 12px rgba(255,255,255,.95)}
+body.light .name-row{background:rgba(255,255,255,.88);border-color:rgba(201,79,125,.4)}
+body.light .name-row input{background:rgba(255,95,143,.12);color:var(--ink)}
+body.light .menu-btn{background:rgba(255,255,255,.9);border-color:rgba(201,79,125,.45);color:var(--ink);
+  box-shadow:0 10px 28px rgba(120,50,90,.25)}
+body.light .menu-btn:hover{background:#ffe3ee}
+body.light .menu-btn.primary{background:linear-gradient(120deg,#ff8fab,#ff5f8f);color:#2a0e1c}
+body.light .menu-btn.primary:hover{background:linear-gradient(120deg,#ffa4bc,#ff7099)}
+body.light .title-note{color:#5a3a5e;text-shadow:0 1px 9px rgba(255,255,255,.95)}
+body.light .menu-link{color:#b83a6e;text-shadow:0 1px 8px rgba(255,255,255,.9)}
+body.light #chapterCard{background:rgba(255,247,250,.94)}
+body.light #endingCard{background:radial-gradient(ellipse at 50% 34%,rgba(255,227,238,.95),rgba(255,245,248,.97) 78%)}
+body.light #endingCard p{color:#4a2c50}
+body.light .modal{background:rgba(110,70,100,.38)}
+body.light .modal-box{
+  background:linear-gradient(180deg,#ffffff,#fff2f7);
+  border-color:rgba(231,84,138,.45);
+  box-shadow:0 26px 64px rgba(120,50,90,.4),inset 0 1px 0 #fff;color:var(--ink);
+}
+body.light .set-row{border-bottom-color:rgba(56,35,61,.12)}
+body.light .toggle{border-color:rgba(201,79,125,.45);color:var(--dim)}
+body.light .toggle.on{color:#2a0e1c}
+body.light .slot,body.light .ep-btn{background:rgba(255,95,143,.06);border-color:rgba(201,79,125,.28);color:var(--ink)}
+body.light .slot:hover,body.light .ep-btn:hover{background:rgba(255,125,156,.14)}
+body.light #backlogList .bl.narr{color:#6b4a7a}
+body.light .char-card{background:linear-gradient(180deg,rgba(255,95,143,.08),rgba(255,95,143,.03));
+  border-color:rgba(201,79,125,.25)}
+body.light .char-card img{filter:drop-shadow(0 10px 20px rgba(90,40,70,.3))}
+body.light .code-area{background:#fff7fa;border-color:rgba(201,79,125,.35);color:#5a2c4a}
+body.light .toast{background:rgba(255,255,255,.97);color:var(--ink);box-shadow:0 14px 42px rgba(120,50,90,.35)}
+body.light #loading{background:#fff5f8}
+body.light .cg-thumb{background:#f6e3ee;border-color:rgba(201,79,125,.3)}
+body.light #lightbox{background:rgba(255,244,248,.96)}
+body.light #lbText{background:rgba(255,255,255,.95);border-color:rgba(231,84,138,.4);color:var(--ink)}
+body.light .adult-preview{border-top-color:rgba(56,35,61,.14)}
+body.light .adult-btn{background:linear-gradient(120deg,rgba(255,95,143,.16),rgba(255,179,198,.25));
+  border-color:rgba(231,84,138,.55);color:var(--ink)}
+body.light .adult-btn:hover{border-color:var(--pink2)}
+body.light .compare-table th,body.light .compare-table td{border-bottom-color:rgba(56,35,61,.12)}
+body.light .compare-table td:first-child{color:#8a2c58}
+body.light #minigame{background:rgba(255,240,246,.5)}
+body.light .mg-panel{background:linear-gradient(180deg,#ffffff,#fff2f7);
+  border-color:rgba(231,84,138,.55);box-shadow:0 26px 64px rgba(120,50,90,.4);color:var(--ink)}
+body.light .mg-btn.ghost{background:rgba(255,95,143,.08);color:var(--dim);border-color:rgba(201,79,125,.4)}
+body.light #photoTrack{background:linear-gradient(90deg,#f3d7e6,#f9c9dc,#f3d7e6);border-color:rgba(201,79,125,.4)}
+body.light #petalArea{background:linear-gradient(180deg,rgba(255,227,238,.95),rgba(255,205,224,.95));
+  border-color:rgba(201,79,125,.35)}
+body.light .mg-petal{color:#e7548a;text-shadow:0 3px 12px rgba(255,95,143,.5)}
+body.light .eventCg .skip-hint,body.light #eventCg .skip-hint{background:rgba(255,255,255,.8);color:#8a2c58;
+  border-color:rgba(201,79,125,.45)}
+#btnThemeTitle{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:4}
+body.light .title-desc{background:rgba(255,248,250,.82);border:1px solid rgba(231,84,138,.3);
+  border-radius:14px;padding:10px 16px;backdrop-filter:blur(8px)}
+body.light .menu-btn:disabled{background:rgba(255,255,255,.55);color:#9a8296}
+body.light .title-note{background:rgba(255,248,250,.55);border-radius:12px;padding:6px 12px;backdrop-filter:blur(6px)}
+@media (max-width:680px){
+  #btnThemeTitle{top:calc(52px + env(safe-area-inset-top,0px))}
+}
+</style>
+</head>
+<body class="light">
+<div id="stage">
+  <div class="bg-layer" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+  <div id="vignette"></div>
+  <div id="warmth"></div>
+  <div id="eventCg"><img alt=""><video muted playsinline preload="auto"></video><span class="skip-hint">탭하면 건너뛰기</span></div>
+  <div id="chars"></div>
+  <div class="cine-bar" id="cineTop"></div>
+  <div class="cine-bar" id="cineBot"></div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+
+  <div id="topbar" style="display:none">
+    <button class="ctl" id="btnAuto" type="button">자동재생</button>
+    <button class="ctl" id="btnSkip" type="button">스킵</button>
+    <button class="ctl" id="btnLog" type="button">기록</button>
+    <button class="ctl" id="btnSave" type="button">저장</button>
+    <button class="ctl" id="btnLoad" type="button">불러오기</button>
+    <button class="ctl" id="btnSettings" type="button">설정</button>
+    <button class="ctl" id="btnTitle" type="button">타이틀</button>
+    <button class="ctl theme-toggle" id="btnTheme" type="button" aria-pressed="true">🌙 다크</button>
+    <div id="affection"></div>
+  </div>
+
+  <div id="dialogue" style="display:none" role="button" aria-label="다음 대사">
+    <div id="nameTag">하루 (38)</div>
+    <button id="voiceBtn" type="button" aria-label="목소리 다시 듣기">
+      <span class="eq"><i></i><i></i><i></i></span>목소리
+    </button>
+    <div id="dlgText"></div>
+    <div id="nextMark">▼</div>
+  </div>
+
+  <div id="choices"></div>
+  <div id="chapterCard"><div class="ch-no"></div><div class="ch-line"></div><div class="ch-name"></div></div>
+
+  <div id="endingCard">
+    <img id="endPortrait" alt="">
+    <div class="end-label">ENDING</div>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="end-aff" id="endAff"></div>
+    <div class="menu">
+      <button class="menu-btn primary" id="btnAgain" type="button">처음부터 다시 하기</button>
+      <button class="menu-btn" id="btnEndTitle" type="button">타이틀로</button>
+    </div>
+  </div>
+
+  <div id="titleScreen">
+    <div id="titleBg"><img data-img=IMG_DATA["assets/bg-festival.webp"] alt=""></div>
+    <div id="titleShade"></div>
+    <button class="ctl theme-toggle" id="btnThemeTitle" type="button" aria-pressed="true">🌙 다크</button>
+    <div class="title-heroine" id="thSeoyeon"><img data-img=IMG_DATA["assets/seoyeon-normal.webp"] alt="서연"></div>
+    <div class="title-heroine" id="thHaru"><img data-img=IMG_DATA["assets/haru-normal.webp"] alt="하루"></div>
+    <div class="title-heroine" id="thRua"><img data-img=IMG_DATA["assets/rua-normal.webp"] alt="루아"></div>
+    <div id="titleUi">
+      <div class="title-sub">ADULT VISUAL NOVEL · 19세 이상</div>
+      <h1 class="game-title">벚꽃이 닿으면,<br><span class="accent">내일이 보인다</span></h1>
+      <p class="title-desc">벚꽃잎이 어깨에 닿은 날, 내일이 살짝 보인다.<br>
+      교사 하루, 간호사 루아, 꽃집 주인 서연.<br>
+      마지막 축제가 될지도 모르는 벚나무 아래, 어른들의 내일에게 쓰는 편지.</p>
+      <div id="titleSpacer"></div>
+      <div class="name-row">
+        <label for="playerName">주인공 이름</label>
+        <input id="playerName" type="text" value="지훈" maxlength="8" autocomplete="off">
+      </div>
+      <div class="menu">
+        <button class="menu-btn primary" id="btnStart" type="button">처음부터 시작</button>
+        <button class="menu-btn" id="btnContinue" type="button" disabled>이어하기</button>
+        <button class="menu-btn" id="btnGallery" type="button">갤러리 · 성인씬 미리보기</button>
+        <button class="menu-btn" id="btnRecollect" type="button">회상 · 에피소드</button>
+        <button class="menu-btn" id="btnCast" type="button">등장인물 소개</button>
+        <button class="menu-btn" id="btnTitleSettings" type="button">설정</button>
+      </div>
+      <div class="title-note">🔊 소리를 켜고 플레이해줘 — 캐릭터 목소리 · 장면별 배경음악 · 효과음이 나와.<br>
+      화면 터치 / 스페이스바로 대사 진행 · 본편 5장 + 사이드 에피소드 4편 (수영복 바다 에피소드 포함) · 미니게임 3종 · 엔딩 4종<br>
+      <button class="menu-link" id="btnCompare" type="button">시장 비교분석 — 팔리는 미연시와 뭐가 달랐나</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>설정</h3>
+      <div class="set-row"><div>캐릭터 목소리<small>하루·서연·루아의 기존 대사는 캐릭터마다 다른 목소리로 녹음했어. 조연 미라와 태식의 대사는 자막으로 진행돼.</small></div>
+        <button class="toggle on" id="setVoice" type="button">켜짐</button></div>
+      <div class="set-row"><div>화면 테마<small>기본은 라이트 모드야. 다크로 바꾸면 예전 어두운 화면으로 돌아가.</small></div>
+        <button class="toggle on theme-toggle" id="setTheme" type="button" aria-pressed="true">라이트</button></div>
+      <div class="set-row"><div>배경음악</div><input type="range" id="setBgm" min="0" max="100" value="55" aria-label="배경음악 볼륨"></div>
+      <div class="set-row"><div>효과음</div><input type="range" id="setSfx" min="0" max="100" value="80" aria-label="효과음 볼륨"></div>
+      <div class="set-row"><div>글자 속도</div><input type="range" id="setSpeed" min="0" max="100" value="55" aria-label="글자 속도"></div>
+      <div class="set-row"><div>자동재생 간격</div><input type="range" id="setAuto" min="0" max="100" value="45" aria-label="자동재생 간격"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="saveModal">
+    <div class="modal-box">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3 id="saveTitle">저장</h3>
+      <div id="slotList"></div>
+      <p style="color:var(--dim);font-size:13px;line-height:1.65;margin:14px 0 8px">
+        저장 코드는 복사해두면 다른 기기에서도 이어할 수 있어.</p>
+      <textarea class="code-area" id="saveCode" placeholder="저장 코드를 여기에 붙여넣고 아래 버튼을 눌러줘"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="ctl" id="btnCopyCode" type="button">현재 위치 코드 복사</button>
+        <button class="ctl" id="btnImportCode" type="button">코드로 불러오기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="logModal">
+    <div class="modal-box">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>대사 기록</h3>
+      <div id="backlogList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="castModal">
+    <div class="modal-box" style="width:min(920px,100%)">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>등장인물 (전원 성인)</h3>
+      <div class="char-cards" id="castCards"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="galleryModal">
+    <div class="modal-box" style="width:min(780px,100%)">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>갤러리 <span id="galleryCount" style="font-size:14px;color:var(--pink2)"></span></h3>
+      <div class="cg-grid" id="cgGrid"></div>
+      <div class="adult-preview">
+        <h4>성인 장면 미리보기 (19+)</h4>
+        <p>성인 장면은 최종장 「축제의 밤, 어른의 약속」에서 벚나무 아래 히로인을 선택하면
+          그날 밤 바로 이어져. 호감도 조건은 없어 — 선택만 하면 돼.
+          어떤 장면인지 궁금하면 아래에서 노출 CG와 장면 일부를 바로 보고, 그 장면부터 플레이할 수도 있어.</p>
+        <div class="adult-btns" id="adultBtns"></div>
+      </div>
+      <p style="color:var(--dim);font-size:13px;line-height:1.65;margin:14px 0 0">
+        잠긴 CG는 해당 장면을 플레이하면 열려. 다른 히로인 루트에서만 열리는 CG도 있어.
+        「어른의 밤」 CG는 미리보기로 바로 볼 수 있어.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="recollectModal">
+    <div class="modal-box">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>회상 · 에피소드</h3>
+      <div id="episodeList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="compareModal">
+    <div class="modal-box" style="width:min(760px,100%)">
+      <button class="ctl modal-close" data-close type="button">닫기 ✕</button>
+      <h3>시장 비교분석</h3>
+      <p style="color:var(--dim);font-size:13.5px;line-height:1.7;margin:0 0 12px">
+        스팀 비주얼노벨·데이팅심 중앙 가격 $9.99, 러브 딜리버리·러브인 로그인·썸썸편의점·52헤르츠 같은
+        인기작 기준으로 처음 버전을 점검하고, 부족했던 부분을 메운 기록이야.</p>
+      <table class="compare-table">
+        <tr><th>항목</th><th>팔리는 작품 기준</th><th>처음 버전 → 지금</th></tr>
+        <tr><td>그림</td><td>스탠딩 CG + 이벤트 CG 다량</td>
+            <td>도형 캐릭터·배경 → 부드러운 선과 파스텔 채색의 미형 스탠딩(히로인 3명+조연 2명, 표정 17종) + 배경 CG 7종 + 이벤트 CG 다수</td></tr>
+        <tr><td>목소리</td><td>풀보이스 더빙</td>
+            <td>기기 음성 → 히로인 대사 대부분을 캐릭터별 목소리로 녹음</td></tr>
+        <tr><td>음악</td><td>장면별 BGM 곡</td>
+            <td>단순 전자음 → 패드·피아노·베이스·리버브로 작곡한 장면별 7곡 + 환경음</td></tr>
+        <tr><td>분량</td><td>플레이타임 3~4시간, 에피소드 20~30개</td>
+            <td>단편 3장 → 본편 5장 + 사이드 에피소드 4편, 마지막 축제·편지·묘목으로 이어지는 감동 축과 히로인 3명 루트 (아직 상용 장편보다는 짧아)</td></tr>
+        <tr><td>미니게임</td><td>10종 이상인 작품도 있음</td>
+            <td>없음 → 사진 타이밍·꽃말 순서 기억·벚꽃잎 잡기 3종, 호감도 보너스 연동</td></tr>
+        <tr><td>부가 모드</td><td>갤러리·회상 모드</td>
+            <td>없음 → CG 갤러리(해금식) + 챕터 회상·사이드 에피소드 선택</td></tr>
+        <tr><td>연출</td><td>타이틀·대사창·전환 연출</td>
+            <td>기본 UI → 키비주얼 타이틀, 시네마틱 레터박스, 페이드 전환, 벚꽃 파티클</td></tr>
+        <tr><td>캐릭터 모션</td><td>Live2D식 숨쉬기·깜빡임·입 움직임·머리카락 2차 모션, 화자 포커스</td>
+            <td>단순 상하 움직임 → 메쉬 변형 호흡·고개 기울임·머리카락 흔들림·랜덤 깜빡임·말할 때 입 움직임, 말하는 사람만 밝게</td></tr>
+        <tr><td>구도</td><td>허리~허벅지까지 보이는 스탠딩, 배경이 살아 있는 화면</td>
+            <td>얼굴 클로즈업 줌인 → 줌아웃해서 전신 상반신과 배경이 함께 보이게, 마우스 패럴랙스 추가</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="minigame"><div class="mg-panel" id="mgPanel"></div></div>
+  <div id="lightbox"><img id="lbImg" alt=""><div class="lb-cap" id="lbCap"></div>
+    <div id="lbText"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <button class="ctl" id="lbPlay" type="button">이 장면 바로 플레이 ▶</button>
+      <button class="ctl" id="lbClose" type="button">닫기 ✕</button>
+    </div></div>
+
+  <div class="toast" id="toast"></div>
+  <div id="loading"><div class="petal-spin">♥</div><p>불러오는 중…</p></div>
+</div>
+<script>var IMG_DATA={};</script>
+<script src="imgdata-0.js"></script>
+<script src="imgdata-1.js"></script>
+<script src="imgdata-2.js"></script>
+<script src="imgdata-3.js"></script>
+<script src="imgdata-4.js"></script>
+<script>
+"use strict";
+/* ================= 캐릭터 ================= */
+var CHARS = {
+  haru:{name:"하루 (38)", short:"하루", age:38,
+    color:"linear-gradient(120deg,#ff8fab,#ff5f8f)", pitch:0.98, rate:0.97,
+    exprs:["normal","happy","shy","surprised"],
+    desc:"38살, 고등학교 국어 교사. 아홉 살 연상 대학 선배. 긴 웨이브 머리와 둥근 안경이 트레이드마크. 한때 소설가를 꿈꿨지만 생활에 밀려 원고를 서랍에 넣어둔 채, 학생들의 내일은 응원하면서 정작 자기 내일은 미뤄왔다. 봄 축제 안내문과 '내일에게 쓰는 편지' 행사를 맡았다. 벚꽃잎이 닿으면 내일이 보인다는 소문을, 어른이 된 지금도 진심으로 믿는 유일한 사람.",
+    cv:"CV. 성숙하고 다정한 목소리"},
+  seoyeon:{name:"서연 (42)", short:"서연", age:42,
+    color:"linear-gradient(120deg,#5b8def,#3a5fd9)", pitch:0.9, rate:0.92,
+    exprs:["normal","happy","shy","sad"],
+    desc:"42살, 벚꽃 거리 꽃집 '서연화원'의 주인. 허리까지 내려오는 긴 검은 웨이브 머리와 날카로운 눈매, 청록 니트에 압화 펜던트, 머리카락에 꽂은 작은 벚꽃 핀이 트레이드마크. 어머니에게 물려받은 가게에서 20년째 사람들의 고백·사과·작별에 꽃을 골라왔다. 말투는 조용하고 단정하지만, 꽃말을 빌려 핵심을 찌르는 데 능하다. 재개발 임대료 인상으로 가게를 접어야 할지 고민하면서도 단골들의 기념일은 하나도 잊지 않는다. 축제에서는 꽃 아치와 '내일에게 쓰는 편지'에 붙일 꽃 카드를 맡았다.",
+    cv:"CV. 우아하고 차분한 목소리"},
+  rua:{name:"루아 (35)", short:"루아", age:35,
+    color:"linear-gradient(120deg,#ffb35c,#ff7d5c)", pitch:1.05, rate:1.0,
+    exprs:["normal","wink","shy","pout"],
+    desc:"35살, 종합병원 간호사. 봄 축제 의료·건강 부스를 맡았다. 분홍 머리와 간호사 캡, 청진기가 트레이드마크. 야간 근무에서 너무 많은 작별을 지켜본 뒤로, 사라지기 전에 찍어두는 습관이 생겼다. 쉬는 날엔 카메라를 들고 다니며 축제 기록 촬영과 사진 전시까지 도맡았다. 남의 심장 소리는 누구보다 잘 듣지만, 정작 자기 심장이 뛰는 이유는 아직 모른다.",
+    cv:"CV. 매혹적이고 장난스러운 목소리"},
+  mira:{name:"미라 (45)", short:"미라", age:45, support:true,
+    color:"linear-gradient(120deg,#58a87c,#2f7d5b)", pitch:0.94, rate:0.94,
+    exprs:["normal","happy","shy","sad"],
+    desc:"45살, 수목치료사. 축제 벚나무의 건강 진단을 맡은 조연. 어깨까지 오는 적갈색 웨이브 보브와 호박색 눈, 눈 밑 작은 점, 씨앗 모양 나무 펜던트가 트레이드마크. 나무의 상처는 정확히 짚어내면서도 사람의 상처 앞에서는 한 박자 늦게 말을 고른다. 십 년 전, 살릴 수 있다고 믿었던 고향의 은행나무를 결국 베어낸 뒤로 '끝을 전하는 사람'이 되는 게 두려워졌다. 이번 벚나무만큼은, 베어내는 이야기가 아니라 이어지는 이야기로 만들고 싶어 한다.",
+    cv:"자막 대사"},
+  taesik:{name:"태식 (61)", short:"태식", age:61, support:true,
+    color:"linear-gradient(120deg,#8a6d4b,#5f4630)", pitch:0.82, rate:0.9,
+    exprs:["normal"],
+    desc:"61살, 등불 장인이자 축제 준비위원장. 은발과 둥근 안경, 작업 앞치마가 트레이드마크. 마흔 해 전, 먼저 떠난 아내와 함께 축제 벚나무를 심었다. 매년 그 나무 아래 등불을 거는 것이 두 사람의 약속이었고, 올해는 아내 없이 맞는 열 번째 봄이다. 주인공에게는 아버지 같은 어른이며, 모두의 편지를 등불 안에 넣어주는 사람.",
+    cv:"자막 대사"}
+};
+var HEROINE_IDS=["haru","seoyeon","rua"];
+var EXPR_FALLBACK = {
+  haru:{sad:"shy",serious:"normal",pout:"shy",wink:"happy"},
+  seoyeon:{surprised:"normal",serious:"sad",pout:"shy",wink:"happy"},
+  rua:{happy:"normal",surprised:"pout",sad:"shy",serious:"normal"},
+  mira:{surprised:"shy",serious:"sad",pout:"shy",wink:"happy"},
+  taesik:{happy:"normal",shy:"normal",sad:"normal",surprised:"normal",serious:"normal",pout:"normal",wink:"normal"}
+};
+/* 눈·입 중심 높이 (스프라이트 대비 비율) — 메쉬 깜빡임/입 움직임용.
+   서연은 새 의상 스프라이트 얼굴을 격자로 실측 (눈 15.3%, 입 21.3%) */
+var FACE = {
+  haru:{eye:.14, mouth:.185, chest:.43, hip:.80},
+  seoyeon:{eye:.145, mouth:.195, chest:.45, hip:.72},
+  rua:{eye:.185, mouth:.225, chest:.47, hip:.82},
+  mira:{eye:.155, mouth:.21, chest:.48, hip:.75},
+  taesik:{eye:.14, mouth:.195, chest:.48, hip:.78}
+};
+function spriteSrc(id, expr){
+  var c = CHARS[id];
+  if(c.exprs.indexOf(expr) < 0) expr = (EXPR_FALLBACK[id] && EXPR_FALLBACK[id][expr]) || "normal";
+  return IMG_DATA["assets/"+id+"-"+expr+".webp"]||IMG_DATA["assets/"+id+"-normal.webp"];
+}
+var BG_SRC = {
+  street:IMG_DATA["assets/bg-street.webp"], studio:IMG_DATA["assets/bg-studio.webp"], cafe:IMG_DATA["assets/bg-cafe.webp"],
+  festival:IMG_DATA["assets/bg-festival.webp"], park:IMG_DATA["assets/bg-park.webp"], room:IMG_DATA["assets/bg-room.webp"],
+  beach:IMG_DATA["assets/bg-beach.webp"]
+};
+var settings = {voice:true, narr:false, bgm:.55, sfx:.8, speed:.55, auto:.45};
+
+/* ================= 오디오 엔진 =================
+   장면별 곡: 코드 패드 + 피아노 멜로디 + 베이스 + 리버브를 실시간 작곡 */
+var AC=null, bgmGain=null, sfxGain=null, ambGain=null, reverb=null, noiseBuf=null, masterGain=null;
+var bgmMood=null, bgmTimer=null, bgmStep=0, nextNoteTime=0;
+var MOODS = {
+  /* chords: 바(마디)별 코드, bass: 루트, melody: 32스텝(8분음표) 멜로디, null=쉼표 */
+  title:{bpm:72, swing:0, pad:"strings", bell:true, shaker:0, vol:.9,
+    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]], bass:[48,45,41,43],
+    melody:[76,null,79,null,83,null,79,null, 81,null,79,76,null,74,null,null,
+            77,null,81,null,79,null,76,null, 74,null,71,null,72,null,null,null]},
+  spring:{bpm:92, swing:0, pad:"soft", bell:false, shaker:0, vol:1,
+    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]], bass:[48,45,41,43],
+    melody:[72,null,76,79,null,76,null,null, 81,null,79,76,null,72,null,null,
+            77,null,81,79,null,77,74,null, 76,null,74,71,null,72,null,null]},
+  sunset:{bpm:76, swing:0, pad:"strings", bell:false, shaker:0, vol:1,
+    chords:[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]], bass:[45,41,36,43],
+    melody:[76,null,null,72,null,69,null,null, 72,null,null,69,null,65,null,null,
+            71,null,null,67,null,64,null,null, 74,null,71,null,69,null,null,null]},
+  cafe:{bpm:104, swing:.16, pad:"soft", bell:false, shaker:1, vol:.92,
+    chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,61,64,67]], bass:[50,43,48,45],
+    melody:[74,null,77,null,81,null,77,null, 79,null,74,null,71,null,null,null,
+            76,null,79,null,83,null,79,null, 81,null,76,null,73,null,null,null]},
+  night:{bpm:64, swing:0, pad:"strings", bell:true, shaker:0, vol:.95,
+    chords:[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,55,59,62]], bass:[45,41,38,40],
+    melody:[76,null,null,null,72,null,null,null, 69,null,null,null,72,null,null,null,
+            74,null,null,null,69,null,null,null, 71,null,null,67,null,64,null,null]},
+  festival:{bpm:112, swing:0, pad:"soft", bell:true, shaker:1, vol:.95,
+    chords:[[60,64,67,72],[53,57,60,65],[55,59,62,67],[60,64,67,71]], bass:[48,41,43,48],
+    melody:[72,76,79,null,84,null,79,null, 81,null,77,81,null,77,null,null,
+            79,83,86,null,83,null,79,null, 84,null,79,76,null,72,null,null]},
+  romance:{bpm:60, swing:0, pad:"strings", bell:false, shaker:0, vol:1.05,
+    chords:[[53,57,60,64],[57,60,64,67],[58,62,65,69],[55,59,62,65]], bass:[41,45,46,43],
+    melody:[77,null,null,76,null,72,null,null, 76,null,null,81,null,79,null,null,
+            81,null,null,77,null,74,null,null, 79,null,null,74,null,71,null,null]}
+};
+function midiHz(m){ return 440*Math.pow(2,(m-69)/12); }
+function initAudio(){
+  if(AC){ if(AC.state==="suspended") AC.resume(); unlockVoice(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  AC = new Ctx();
+  var comp = AC.createDynamicsCompressor();
+  comp.threshold.value=-18; comp.ratio.value=4; comp.connect(AC.destination);
+  masterGain=comp;
+  bgmGain = AC.createGain(); bgmGain.gain.value = settings.bgm*.62; bgmGain.connect(comp);
+  sfxGain = AC.createGain(); sfxGain.gain.value = settings.sfx; sfxGain.connect(comp);
+  ambGain = AC.createGain(); ambGain.gain.value = 0; ambGain.connect(comp);
+  /* 리버브: 생성 임펄스 응답 */
+  reverb = AC.createConvolver();
+  var len = Math.floor(AC.sampleRate*2.9), ir = AC.createBuffer(2,len,AC.sampleRate);
+  for(var ch=0;ch<2;ch++){ var d=ir.getChannelData(ch);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+  reverb.buffer = ir;
+  var revGain = AC.createGain(); revGain.gain.value=.5;
+  reverb.connect(revGain); revGain.connect(bgmGain);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
+  var nd = noiseBuf.getChannelData(0);
+  for(var j=0;j<nd.length;j++) nd[j]=Math.random()*2-1;
+  unlockVoice();
+}
+function env(g,t,peak,attack,decay){
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(peak,t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+attack+decay);
+}
+function pianoNote(midi,t,vol){
+  if(!AC) return;
+  var f=midiHz(midi);
+  [[f,1,"triangle"],[f*2,.32,"sine"],[f*3,.1,"sine"]].forEach(function(p){
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=p[2]; o.frequency.value=p[0];
+    env(g,t,vol*p[1],.006,1.9);
+    o.connect(g); g.connect(bgmGain); g.connect(reverb);
+    o.start(t); o.stop(t+2.1);
+  });
+}
+function padChord(notes,t,dur,kind,vol){
+  if(!AC) return;
+  var filt=AC.createBiquadFilter(); filt.type="lowpass";
+  filt.frequency.value = kind==="strings"?950:1500; filt.Q.value=.4;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+dur*.32);
+  g.gain.setValueAtTime(vol,t+dur*.72);
+  g.gain.linearRampToValueAtTime(0,t+dur*1.06);
+  filt.connect(g); g.connect(bgmGain); g.connect(reverb);
+  notes.forEach(function(m){
+    [-5,5].forEach(function(det){
+      var o=AC.createOscillator();
+      o.type = kind==="strings"?"sawtooth":"triangle";
+      o.frequency.value=midiHz(m); o.detune.value=det;
+      o.connect(filt); o.start(t); o.stop(t+dur*1.1);
+    });
+  });
+}
+function bassNote(midi,t,dur,vol){
+  if(!AC) return;
+  var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type="sine"; o.frequency.value=midiHz(midi);
+  f.type="lowpass"; f.frequency.value=420;
+  env(g,t,vol,.02,dur);
+  o.connect(f); f.connect(g); g.connect(bgmGain);
+  o.start(t); o.stop(t+dur+.1);
+}
+function bellNote(midi,t,vol){
+  if(!AC) return;
+  [[midiHz(midi),1],[midiHz(midi)*2.76,.28]].forEach(function(p){
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine"; o.frequency.value=p[0];
+    env(g,t,vol*p[1],.004,2.4);
+    o.connect(g); g.connect(bgmGain); g.connect(reverb);
+    o.start(t); o.stop(t+2.6);
+  });
+}
+function shakerHit(t,vol){
+  if(!AC||!noiseBuf) return;
+  var src=AC.createBufferSource(); src.buffer=noiseBuf;
+  src.playbackRate.value=1.4;
+  var f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=6200;
+  var g=AC.createGain(); env(g,t,vol,.008,.07);
+  src.connect(f); f.connect(g); g.connect(bgmGain);
+  src.start(t,Math.random()); src.stop(t+.12);
+}
+function scheduleStep(step,t){
+  var cfg=MOODS[bgmMood]; if(!cfg) return;
+  var bar=Math.floor(step/8)%4, beat=step%8;
+  var stepDur=60/cfg.bpm/2;
+  if(beat===0) padChord(cfg.chords[bar],t,stepDur*8,cfg.pad,.052*cfg.vol);
+  if(beat===0||beat===4) bassNote(cfg.bass[bar],t,stepDur*3.4,.16*cfg.vol);
+  if(beat===6) bassNote(cfg.bass[bar]+7,t,stepDur*1.8,.08*cfg.vol);
+  var mel=cfg.melody[step%32];
+  if(mel) pianoNote(mel,t,.14*cfg.vol);
+  if(cfg.bell && beat===2 && bar%2===0) bellNote(cfg.chords[bar][3]+12,t,.045*cfg.vol);
+  if(cfg.bell && beat===7 && bar===3) bellNote(cfg.chords[bar][2]+19,t,.035*cfg.vol);
+  if(cfg.shaker && beat%2===1) shakerHit(t,.028*cfg.vol);
+  if(cfg.shaker && beat===0) shakerHit(t,.016*cfg.vol);
+}
+function bgmScheduler(){
+  if(!AC||!bgmMood) return;
+  var cfg=MOODS[bgmMood], stepDur=60/cfg.bpm/2;
+  while(nextNoteTime < AC.currentTime + .32){
+    var t=nextNoteTime + ((bgmStep%2===1)? stepDur*cfg.swing : 0);
+    scheduleStep(bgmStep,t);
+    nextNoteTime += stepDur; bgmStep=(bgmStep+1)%32;
+  }
+}
+function startBgm(mood){
+  if(!AC||!MOODS[mood]) return;
+  if(bgmMood===mood && bgmTimer) return;
+  var changing = !!bgmTimer;
+  bgmMood=mood;
+  if(changing){
+    /* 곡 전환: 살짝 디핑 후 새 곡 */
+    var g=bgmGain.gain, now=AC.currentTime, target=settings.bgm*.62;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value,now);
+    g.linearRampToValueAtTime(target*.25,now+.45);
+    g.linearRampToValueAtTime(target,now+1.5);
+    bgmStep=0; nextNoteTime=now+.5;
+  } else {
+    bgmStep=0; nextNoteTime=AC.currentTime+.08;
+    bgmTimer=setInterval(bgmScheduler,90);
+  }
+  bgmScheduler();
+}
+function stopBgm(){
+  bgmMood=null;
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer=null; }
+}
+/* 환경음: 비 / 바람 */
+var ambNodes=null, ambKind=null;
+function setAmbient(kind){
+  if(!AC) return;
+  if(ambKind===kind) return;
+  ambKind=kind;
+  var now=AC.currentTime;
+  ambGain.gain.cancelScheduledValues(now);
+  ambGain.gain.setValueAtTime(ambGain.gain.value,now);
+  if(ambNodes){
+    var old=ambNodes; ambNodes=null;
+    ambGain.gain.linearRampToValueAtTime(0,now+1.1);
+    setTimeout(function(){ old.forEach(function(n){ try{n.stop()}catch(e){} }); },1400);
+  }
+  if(!kind) return;
+  var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  var f=AC.createBiquadFilter();
+  if(kind==="rain"){ f.type="bandpass"; f.frequency.value=1500; f.Q.value=.35; }
+  else { f.type="lowpass"; f.frequency.value=480; }
+  src.connect(f); f.connect(ambGain);
+  src.start();
+  ambNodes=[src];
+  if(kind==="wind"){
+    var lfo=AC.createOscillator(), lg=AC.createGain();
+    lfo.frequency.value=.09; lg.gain.value=190;
+    lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+    ambNodes.push(lfo);
+  }
+  ambGain.gain.linearRampToValueAtTime(kind==="rain"?.11:.07,now+1.6);
+}
+/* 효과음 */
+function tone(freq,t,dur,type,vol,dest){
+  if(!AC) return;
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type; o.frequency.value=freq;
+  env(g,t,vol,.012,dur);
+  o.connect(g); g.connect(dest||sfxGain);
+  o.start(t); o.stop(t+dur+.1);
+}
+function noiseHit(t,dur,freq,vol,type){
+  if(!AC||!noiseBuf) return;
+  var src=AC.createBufferSource(); src.buffer=noiseBuf;
+  var f=AC.createBiquadFilter(); f.type=type||"bandpass"; f.frequency.value=freq; f.Q.value=.8;
+  var g=AC.createGain(); env(g,t,vol,.01,dur);
+  src.connect(f); f.connect(g); g.connect(sfxGain);
+  src.start(t,Math.random()*.8); src.stop(t+dur+.1);
+}
+function sfx(name){
+  if(!AC) return;
+  var t=AC.currentTime+.01;
+  if(name==="click") tone(880,t,.09,"sine",.1);
+  else if(name==="pop"){ tone(520,t,.12,"sine",.16); tone(784,t+.05,.14,"sine",.12); }
+  else if(name==="chime"){ [1318,1760,2637].forEach(function(f,i){ tone(f,t+i*.11,.9,"sine",.13-i*.03); }); }
+  else if(name==="sparkle"){ [1568,2093,2637,3136].forEach(function(f,i){ tone(f,t+i*.07,.6,"sine",.09); }); }
+  else if(name==="bell"){ [659,1318,1975].forEach(function(f,i){ tone(f,t,1.7,"triangle",.15/(i+1)); });
+                          [659,1318].forEach(function(f,i){ tone(f,t+.58,1.7,"triangle",.12/(i+1)); }); }
+  else if(name==="heartbeat"){ tone(57,t,.22,"sine",.5); tone(51,t+.27,.26,"sine",.42);
+                               tone(57,t+.86,.22,"sine",.5); tone(51,t+1.13,.26,"sine",.42); }
+  else if(name==="shutter"){ noiseHit(t,.05,3400,.24,"highpass"); noiseHit(t+.09,.07,1900,.18); }
+  else if(name==="page") noiseHit(t,.3,900,.09);
+  else if(name==="wind") noiseHit(t,1.5,520,.06,"lowpass");
+  else if(name==="thud"){ tone(88,t,.3,"sine",.38); noiseHit(t,.12,420,.16,"lowpass"); }
+  else if(name==="pour"){ noiseHit(t,.9,2400,.07); noiseHit(t+.25,.8,3200,.05); }
+  else if(name==="gliss"){ [60,64,67,72,76,79,84].forEach(function(m,i){ pianoNote(m,t+i*.07,.12); }); }
+  else if(name==="phone"){ for(var i=0;i<3;i++){ tone(1180,t+i*.32,.13,"sine",.09); tone(1568,t+i*.32+.13,.13,"sine",.09);} }
+  else if(name==="door"){ tone(196,t,.4,"triangle",.12); noiseHit(t+.05,.2,700,.08,"lowpass"); }
+}
+
+/* ================= 목소리 (풀보이스 녹음) =================
+   히로인 전 대사 152줄(성인 장면 포함)을 캐릭터별 목소리 + 감정 연기
+   지시(속삭임·수줍음·놀람·고백 등)로 녹음한 파일로 재생 */
+var VOICE_MAP = {"haru|앗…! 미안해, {name}! 회의 늦을까 봐 뛰다가 그만…!": "voice/haru-01.mp3.b64.txt", "haru|…! 이 나이에 이런 말에 심장이 뛰면 안 되는데. {name}, 너 오늘따라 왜 이렇게 솔직해?": "voice/haru-02.mp3.b64.txt", "haru|…고마워. 아침부터 기분 좋네. 오늘은 뭔가 좋은 일이 있을 것 같아.": "voice/haru-03.mp3.b64.txt", "haru|정말? 그럼 내 내일은 어때? …아, 근데 그 내일에 나랑 같이 있는 장면이면 좋겠다. 어른의 소원 치고는 소박하지?": "voice/haru-04.mp3.b64.txt", "haru|농담으로 한 말인데, 왜 얼굴이 뜨겁지. …됐어, 회의나 가자.": "voice/haru-05.mp3.b64.txt", "haru|응! 너랑 같이 뛰면 지각도 덜 무서워. 구두 굽 부러지면 책임져야 해?": "voice/haru-06.mp3.b64.txt", "haru|아, 그리고 오늘 립스틱 새로 산 거야. …알아봐 주면 좋았을 텐데.": "voice/haru-07.mp3.b64.txt", "seoyeon|후후… 위로가 되네요. {name} 씨는 사람을 편하게 하는 재주가 있어요. 어른들 사이에서는 드문 재주죠.": "voice/seoyeon-03.mp3.b64.txt", "seoyeon|아…! 그래서 계속 같은 자리였군요. 관찰력이 좋으시네요, {name} 씨.": "voice/seoyeon-04.mp3.b64.txt", "seoyeon|…다음에 또 길 잃으면, {name} 씨를 찾으면 되겠네요.": "voice/seoyeon-05.mp3.b64.txt", "haru|맡겨줘! 서연 씨, 옥상 테라스 벚나무가 제일 예쁜 자리도 알려줄게요!": "voice/haru-10.mp3.b64.txt", "rua|찰칵! {name} 씨, 지금 표정 최고였어요! 벚꽃이랑 같이 찍혔다구요!": "voice/rua-01.mp3.b64.txt", "rua|아, 서연 씨도 계시네요! 루아예요. 이번 전시 주제는 '어른의 내일'이래요. 그래서 말인데요…": "voice/rua-02.mp3.b64.txt", "rua|{name} 씨의 내일, 제가 찍어도 돼요? 일하는 모습 말고, 진짜 모습으로요.": "voice/rua-03.mp3.b64.txt", "rua|…! 약속한 거예요? 그럼 축제 날 밤, 제일 솔직한 순간을 놓치지 않을게요.": "voice/rua-04.mp3.b64.txt", "rua|에엣?! 저를 찍는 건 반칙이에요… 이 나이에도 심장이 셔터보다 빨리 뛰잖아요.": "voice/rua-05.mp3.b64.txt", "rua|…그 사진, 저한테만 보여줘요. 약속이에요.": "voice/rua-06.mp3.b64.txt", "rua|네! {name} 씨랑 같이 일하면 뭐든 재밌을 것 같아요!": "voice/rua-07.mp3.b64.txt", "seoyeon|오프닝 곡은 오늘 밤까지 녹음해야 해요. 그런데 마지막 소절이… 아직 손에 익지 않아서요.": "voice/seoyeon-06.mp3.b64.txt", "haru|나는 원고 마감이 오늘 밤이야. 혼자서는 도저히 못 끝낼 것 같아.": "voice/haru-12.mp3.b64.txt", "haru|정말? 나랑 남아주는 거야? 그럼 이 원고, 마지막 문장만 같이 봐줘.": "voice/haru-13.mp3.b64.txt", "haru|있잖아, {name}. 우리 벌써 몇 년째야? 선후배로 지낸 시간 말이야. …가끔은, 그 이상이면 어떨까 생각해.": "voice/haru-14.mp3.b64.txt", "haru|아니. 취해서 용기가 난 거야. 오늘 아침 네 어깨에 꽃잎이 닿은 거 봤어. 네가 본 내일에… 나도 있었어?": "voice/haru-15.mp3.b64.txt", "haru|…그럼 그 내일, 내가 꼭 이뤄줄게. 축제 날 밤에, 약속해.": "voice/haru-16.mp3.b64.txt", "haru|응, 그 대답도 좋아. 어른답게, 천천히 확인하는 거네.": "voice/haru-17.mp3.b64.txt", "seoyeon|어떻게 들렸어요? 솔직하게 말해주세요. 어른끼리니까, 돌려 말하지 말고요.": "voice/seoyeon-08.mp3.b64.txt", "seoyeon|축제 날, 제일 먼저 {name} 씨를 보고 연주할게요. 그날 밤은… 비워두세요.": "voice/seoyeon-09.mp3.b64.txt", "seoyeon|…네. {name} 씨를 위해서라면, 몇 번이라도 칠게요.": "voice/seoyeon-10.mp3.b64.txt", "rua|{name} 씨! 이 카페 사장님이 벽 한쪽을 빌려주신대요! 전시는 여기서 열어요. 밤에는 와인바도 겸한다니까, 밤 전시로 딱이죠?": "voice/rua-09.mp3.b64.txt", "rua|이 사진 봐요. 오늘 아침에 찍은 거예요. 벚꽃잎이 {name} 씨 어깨에 닿은 순간.": "voice/rua-10.mp3.b64.txt", "rua|제목은 '어른의 내일'로 정했어요. …그 내일에, 저도 있고 싶어서요. 일 말고, 여자로요.": "voice/rua-11.mp3.b64.txt", "rua|그럼 축제 날 밤 사진은, 둘이 같이 찍어요. 카메라 없이도요.": "voice/rua-12.mp3.b64.txt", "rua|좋아요. 그날 밤, 카메라 들고 기다릴게요. 대답도, 표정도 전부 찍을 거예요.": "voice/rua-13.mp3.b64.txt", "rua|비다! 우산 있는 사람? 택시도 안 잡힐 시간인데…": "voice/rua-14.mp3.b64.txt", "seoyeon|저는 차를 가져왔어요. 한 명은 태워다 드릴 수 있어요.": "voice/seoyeon-11.mp3.b64.txt", "haru|나는 우산 없어. {name}, 너는? 우리 집 방향 같은 거 알지?": "voice/haru-18.mp3.b64.txt", "haru|응! 비 맞는 것도 너랑이면 추억이 될 것 같아. 젖은 셔츠는… 내가 책임질게.": "voice/haru-19.mp3.b64.txt", "seoyeon|…네. 조수석에 앉으세요. 안전벨트, 제가 매드릴까요? 가까이 와요.": "voice/seoyeon-12.mp3.b64.txt", "rua|{name} 씨 냄새 난다… 아, 아니! 고맙다는 뜻이에요! …조금은, 그 뜻도 맞지만요.": "voice/rua-15.mp3.b64.txt", "haru|왔네! 서점에서 이 책 샀어. '어른의 연애는 속도가 아니라 방향이다'래. …뭐야 그 표정, 제목 보고 웃은 거지?": "voice/haru-20.mp3.b64.txt", "haru|…그 방향이, 요즘은 자꾸 네 쪽을 향해서 문제야.": "voice/haru-21.mp3.b64.txt", "haru|…! {name}, 너 진짜… 어른이 됐네. …응, 잡고 있어. 나도 놓기 싫어.": "voice/haru-23.mp3.b64.txt", "haru|축제 끝나면, 우리 얘기 제대로 하자. 일 얘기 말고, 우리 얘기.": "voice/haru-25.mp3.b64.txt", "seoyeon|오셨네요. 연습실까지 길, 안 잃으셨어요? …저는 세 번 헤맸는데.": "voice/seoyeon-13.mp3.b64.txt", "seoyeon|…그 말, 곡 제목으로 써도 돼요? '피아노 소리가 들리는 쪽으로'.": "voice/seoyeon-14.mp3.b64.txt", "seoyeon|이 곡은 축제용이 아니에요. …한 사람을 생각하면서 쓴 곡이에요. 누구인지는, 비밀이에요.": "voice/seoyeon-15.mp3.b64.txt", "seoyeon|…어른끼리니까, 솔직히 말할게요. 맞아요. 처음부터, {name} 씨였어요.": "voice/seoyeon-16.mp3.b64.txt", "seoyeon|네. 그날 밤, 연주가 끝나면 제일 먼저 {name} 씨를 찾아갈게요.": "voice/seoyeon-17.mp3.b64.txt", "rua|{name} 씨! 오늘은 제가 가이드예요. 벚꽃 거리에서 제일 예쁜 자리, 전부 알려줄게요!": "voice/rua-16.mp3.b64.txt", "rua|에, 그, 그건…! 이 나이가 돼서도 고백은 떨린단 말이에요!": "voice/rua-18.mp3.b64.txt", "rua|…그 말, 사진보다 선명하게 남을 것 같아요. 축제 날 밤에도, 그렇게 말해줘요.": "voice/rua-19.mp3.b64.txt", "rua|좋아요! 그날 밤 제 카메라는 {name} 씨 전용이에요!": "voice/rua-20.mp3.b64.txt", "haru|홍보 원고 반응이 폭발적이야! 내일 사람 엄청 몰리겠다!": "voice/haru-26.mp3.b64.txt", "seoyeon|오프닝 연주 리허설도 끝났어요. 내일, 실수 없이 칠 수 있을 것 같아요.": "voice/seoyeon-18.mp3.b64.txt", "rua|전시도 완성! '어른의 내일' 사진, 제일 좋은 자리에 걸었어요!": "voice/rua-21.mp3.b64.txt", "rua|비?! 내일 축제인데…!": "voice/rua-22.mp3.b64.txt", "seoyeon|일기예보에서는 내일 맑다고 했는데… 괜찮을까요.": "voice/seoyeon-19.mp3.b64.txt", "haru|괜찮아. 비 온 뒤 벚꽃이 제일 예쁘잖아. …그리고 소문도 그래. 비 그친 밤에 약속하면, 꼭 이뤄진대.": "voice/haru-27.mp3.b64.txt", "haru|…{name}? 이 시간에 전화라니. 혹시 내일 걱정돼서?": "voice/haru-28.mp3.b64.txt", "haru|…! 너 요즘 진짜 솔직하다. 심장이 먼저 반응하잖아.": "voice/haru-29.mp3.b64.txt", "haru|내일 축제 끝나면, 벚나무 아래에서 만나. 할 말이 있어. …아니, 듣고 싶은 말이 있어.": "voice/haru-30.mp3.b64.txt", "seoyeon|{name} 씨…? 비 오는 밤에 전화라니, 무슨 일 있어요?": "voice/seoyeon-20.mp3.b64.txt", "seoyeon|후후. 그럼 전화로 한 곡 쳐드릴게요. 비 오는 밤 전용으로.": "voice/seoyeon-21.mp3.b64.txt", "seoyeon|내일 연주가 끝나면, 벚나무 아래로 가요. 약속이에요, {name} 씨.": "voice/seoyeon-22.mp3.b64.txt", "rua|{name} 씨?! 이 시간에 전화는 반칙이에요… 심장이 셔터보다 빨리 뛰잖아요.": "voice/rua-23.mp3.b64.txt", "rua|그럼 내일 제일 먼저 제 전시 보러 와요. '어른의 내일' 앞에서 기다릴게요.": "voice/rua-24.mp3.b64.txt", "rua|그리고 축제 끝나면 벚나무 아래요. 대답, 들으러 갈 거예요.": "voice/rua-25.mp3.b64.txt", "haru|{name}! 홍보 원고, 대성공이었어! 다 네 덕분이야!": "voice/haru-31.mp3.b64.txt", "seoyeon|오프닝 연주도 무사히 끝났어요. 객석에서 {name} 씨를 찾았는데… 바로 보였어요.": "voice/seoyeon-23.mp3.b64.txt", "rua|전시도 대박이에요! '어른의 내일' 사진 앞에 사람이 제일 많이 몰렸어요!": "voice/rua-26.mp3.b64.txt", "haru|{name}…? 나를 찾아온 거야? 벚나무 아래로…?": "voice/haru-32.mp3.b64.txt", "haru|…! 그거, 무슨 뜻인지 알고 말하는 거지? 우리 이제 어른이야. 되돌리기 없어.": "voice/haru-33.mp3.b64.txt", "haru|나도… 나도 좋아해! 그럼 오늘 밤, 우리 집으로 가자. 와인 한 병 사둔 거 있어. …아니, 와인은 핑계고.": "voice/haru-34.mp3.b64.txt", "haru|정말 괜찮아? 내일 아침에 후회하면, 나 진짜 화낼 거야.": "voice/haru-35.mp3.b64.txt", "haru|…{name}. 내일 아침, 내가 커피 내릴게. 그러니까 도망가지 마.": "voice/haru-36.mp3.b64.txt", "seoyeon|{name} 씨… 저를 찾아오신 건가요? 벚나무 아래에서, 약속을…?": "voice/seoyeon-24.mp3.b64.txt", "seoyeon|…첫날, 안내도를 거꾸로 들었던 저를 찾아와 준 사람이 당신이었어요. 그날부터, 계속 신경 쓰였어요.": "voice/seoyeon-25.mp3.b64.txt", "seoyeon|그럼 저는 평생 길을 잃어도 괜찮겠네요. 저도 좋아해요. …오늘 밤, 제 작업실로 가요. 피아노도 있고, 와인도 있고, 침대도 있어요.": "voice/seoyeon-26.mp3.b64.txt", "seoyeon|정말 괜찮아요? 어른끼리니까, 확실하게 대답해줘요.": "voice/seoyeon-27.mp3.b64.txt", "seoyeon|…내일 아침, 제가 연주하는 소리에 깨는 거예요. 약속이에요.": "voice/seoyeon-28.mp3.b64.txt", "rua|{name} 씨…? 저, 지금 카메라 들고 있는데… 이 순간 찍어도 돼요?": "voice/rua-27.mp3.b64.txt", "rua|에…? 그 말은, 그러니까…! 저 어른이에요, 그 말의 뜻 다 알아요!": "voice/rua-28.mp3.b64.txt", "rua|네!! 백 장, 천 장 찍어요! …그런데 오늘 밤은 카메라 없이요. 제 집, 여기서 가까워요. 와인잔 두 개 꺼내둘게요.": "voice/rua-29.mp3.b64.txt", "rua|정말 괜찮아요? 저, 한번 잡으면 안 놓는 성격이에요.": "voice/rua-30.mp3.b64.txt", "rua|…내일 아침, 제일 먼저 당신 얼굴 찍을 거예요. 잠든 얼굴도, 깬 얼굴도 전부요.": "voice/rua-31.mp3.b64.txt", "haru|여기 딸기 케이크가 진짜 맛있어. {name}, 한 입 줄까? 아— 해봐.": "voice/haru-37.mp3.b64.txt", "seoyeon|하루 씨는 {name} 씨를 오래 봐온 티가 나네요. …부러워요, 그런 거리감이.": "voice/seoyeon-29.mp3.b64.txt", "rua|저는 사진으로 거리를 좁힐래요! {name} 씨, 테스트 촬영 한 번만요. 셔터 타이밍 맞춰보세요!": "voice/rua-32.mp3.b64.txt", "haru|…옆자리, 비워둔 거 어떻게 알았어? 케이크 반 나눠줄게.": "voice/haru-38.mp3.b64.txt", "seoyeon|제 옆이요? …그럼 커피, 제가 주문해드릴게요. 취향은… 알아갈게요.": "voice/seoyeon-30.mp3.b64.txt", "rua|앗싸! 그럼 촬영 각도 딱 좋아요. 웃어봐요, {name} 씨!": "voice/rua-33.mp3.b64.txt", "rua|자, 테스트 촬영이에요. 마커가 분홍 구간에 들어왔을 때 셔터를 눌러주세요. 세 번 중 두 번 성공하면 합격!": "voice/rua-34.mp3.b64.txt", "rua|와, 타이밍 감각 최고예요! 이 사진, 전시 후보에 넣을게요!": "voice/rua-35.mp3.b64.txt", "rua|아깝다… 그래도 흔들린 사진도 나름의 매력이 있어요. 다음엔 꼭 맞춰봐요!": "voice/rua-36.mp3.b64.txt", "seoyeon|{name} 씨, 리허설 기념으로 짧은 선율을 들려드릴게요. 제가 치는 순서를 기억해서, 그대로 따라 쳐보세요.": "voice/seoyeon-31.mp3.b64.txt", "seoyeon|정확해요…! {name} 씨, 음악적 감각이 있네요. 내일 연주, 더 잘 칠 수 있을 것 같아요.": "voice/seoyeon-32.mp3.b64.txt", "seoyeon|후후, 괜찮아요. 틀린 음도 선율의 일부예요. 내일은 제가 완벽하게 칠게요.": "voice/seoyeon-33.mp3.b64.txt", "haru|아, 축제 이벤트 시작한다! 떨어지는 벚꽃잎을 잡으면 소원이 이뤄진대. {name}, 도전해봐!": "voice/haru-39.mp3.b64.txt", "haru|잡았다! 소원 이뤄지겠다, {name}!": "voice/haru-40.mp3.b64.txt", "seoyeon|꽃잎이 손바닥에 앉았네요. …좋은 징조예요.": "voice/seoyeon-34.mp3.b64.txt", "rua|그 순간, 찍었어요! 오늘의 베스트 컷이에요!": "voice/rua-37.mp3.b64.txt", "haru|아깝다! 그래도 소원은, 잡으려고 손 뻗은 마음이 중요한 거야.": "voice/haru-41.mp3.b64.txt", "haru|…일어났어? 커피 내렸어. 그리고 이거, 어제 네 어깨에 붙어 있던 꽃잎. 책갈피로 만들어뒀어.": "voice/haru-42.mp3.b64.txt", "seoyeon|이 곡 제목, 정했어요. '벚꽃이 닿으면'. …다음 소절은, {name} 씨와 함께 써요.": "voice/seoyeon-35.mp3.b64.txt", "rua|이 사진 제목은 '내일, 첫 장'이에요. 사진첩은 이제부터 둘이 채우는 거예요.": "voice/rua-38.mp3.b64.txt", "haru|딸기우유까지 기억해? …너는 진짜, 사람 마음을 잘 알아.": "voice/haru-44.mp3.b64.txt", "haru|있잖아. 일 힘들 때 제일 먼저 생각나는 사람이, 너야. 옛날부터 그랬어.": "voice/haru-45.mp3.b64.txt", "haru|…따뜻하다. 재킷도, 너도.": "voice/haru-47.mp3.b64.txt", "seoyeon|오늘은 {name} 씨에게 피아노를 가르쳐드릴게요. 자, 옆에 앉으세요. 의자는 하나뿐이라… 좁을 거예요.": "voice/seoyeon-36.mp3.b64.txt", "seoyeon|손가락은 이렇게, 둥글게. …아, 손등에 힘이 너무 들어갔어요. 제가 잡아드릴게요.": "voice/seoyeon-37.mp3.b64.txt", "seoyeon|…심장 소리가, 피아노보다 크게 들리는 것 같아요. 제 것인지, {name} 씨 것인지 모르겠어요.": "voice/seoyeon-38.mp3.b64.txt", "seoyeon|…레슨은, 다음 시간에 이어서 해요. 오늘은 이대로 조금만 더 있어요.": "voice/seoyeon-39.mp3.b64.txt", "seoyeon|후후, 열심이네요. 다음 음은… 제일 좋아하는 음이에요. 잘 들어보세요.": "voice/seoyeon-40.mp3.b64.txt", "seoyeon|오늘 레슨은 여기까지. 다음 시간에는, 두 사람이 치는 곡을 준비해둘게요.": "voice/seoyeon-41.mp3.b64.txt", "rua|{name} 씨! 오늘 밤은 별이 잘 보여요. 야간 촬영 어시스턴트, 해주실 거죠?": "voice/rua-39.mp3.b64.txt", "rua|장노출이라 셔터 누르고 한참 기다려야 해요. …기다리는 동안, 얘기해요. 우리 얘기.": "voice/rua-40.mp3.b64.txt", "rua|저는요, 사진 찍을 때 제일 솔직해져요. 그래서 좋아하는 사람 앞에서는 카메라를 들어요. 숨으려고요.": "voice/rua-41.mp3.b64.txt", "rua|…아니요. 오늘은 카메라 없이 보고 싶어요. {name} 씨를, 바로 눈앞에서요.": "voice/rua-42.mp3.b64.txt", "rua|…이 순간은 사진으로 못 남기겠네요. 대신, 기억에 남길게요. 평생요.": "voice/rua-43.mp3.b64.txt", "rua|에엣, 또 반칙! …그래도 그 사진, 저한테만 보여줘요. 약속이에요.": "voice/rua-44.mp3.b64.txt", "rua|오늘 촬영, 대성공이에요. 별 사진보다 더 좋은 걸 얻었으니까요.": "voice/rua-45.mp3.b64.txt", "haru|…봐도 돼. 아니, 봐줘. 이 나이에도 떨리는 건 똑같네. {name}, 오늘 밤은 선배 말고… 여자로 안아줘.": "voice/haru-49.mp3.b64.txt", "haru|아… {name}, 거기… 응, 그렇게 천천히… 몇 년을 기다린 보람이 있네.": "voice/haru-50.mp3.b64.txt", "haru|앗…! {name}, 갑자기… 아, 응…! 좋아, 더 가까이… 놓지 마.": "voice/haru-51.mp3.b64.txt", "haru|응. 어른끼리 합의한 거야. …들어와, {name}. 오늘 밤은 네가 내 내일이야.": "voice/haru-52.mp3.b64.txt", "haru|아… 아, {name}…! 거기, 응…! 나, 벌써… 아아…!": "voice/haru-53.mp3.b64.txt", "haru|…선배로서 말하는데, 방금 건 만점이야. 아니, 여자로서 말하는 거야. 한 번 더…는 내일 아침에 하자.": "voice/haru-54.mp3.b64.txt", "seoyeon|…{name} 씨. 피아노 앞에서는 손이 떨린 적 없는데, 지금은 떨리네요. 그래도 멈추지 마세요. 이 떨림까지, 오늘 밤의 곡이에요.": "voice/seoyeon-42.mp3.b64.txt", "seoyeon|아… 그런 식으로 치면, 저… 악보를 다 잊어버려요. 응, 계속해요.": "voice/seoyeon-43.mp3.b64.txt", "seoyeon|앗…! {name} 씨, 아…! 응, 좋아요… 더, 더 세게 안아줘요.": "voice/seoyeon-44.mp3.b64.txt", "seoyeon|…네. 저도요. 어른끼리 합의한 밤이에요. 와요, {name} 씨. 제일 좋은 소절은 이제부터예요.": "voice/seoyeon-45.mp3.b64.txt", "seoyeon|아… 아아, {name} 씨…! 거기예요, 응…! 저, 이제… 아…!": "voice/seoyeon-46.mp3.b64.txt", "seoyeon|…이 곡, 제목은 '첫날밤'으로 할래요. 앙코르는 내일 아침에, 피아노 치기 전에요.": "voice/seoyeon-47.mp3.b64.txt", "rua|…{name} 씨. 오늘은 사진으로 안 남길 거예요. 대신 몸으로 기억해줘요. 저, 생각보다 욕심 많아요.": "voice/rua-46.mp3.b64.txt", "rua|아… 그런 눈으로 보면, 저… 셔터보다 심장이 먼저예요. 응, 계속 봐줘요.": "voice/rua-47.mp3.b64.txt", "rua|앗…! {name} 씨, 아…! 응, 좋아요… 저 안 놓는다고 했죠? 당신도 놓지 마요.": "voice/rua-48.mp3.b64.txt", "rua|네, 합의 완료예요. 들어와요, {name} 씨. 오늘 밤의 베스트 컷은, 우리 둘만 아는 거예요.": "voice/rua-49.mp3.b64.txt", "rua|아… 아아, {name} 씨…! 거기, 응…! 저, 벌써… 아…!": "voice/rua-50.mp3.b64.txt", "rua|…이 순간, 안 찍길 잘했어요. 대신 내일 아침 얼굴은 꼭 찍을 거예요. 각오해요.": "voice/rua-51.mp3.b64.txt"};
+var voiceAudio=null, voicePlaying=false, voiceToken=0;
+var voiceSource=null, voiceGain=null, voiceUnlocked=false;
+var voiceCache={}, voiceCacheOrder=[];
+var mouthTimer=null;
+/* 음성은 <audio> 스트리밍 대신 파일을 통째로 받아 WebAudio로 디코딩해 재생한다.
+   스트리밍은 구간 요청(range)이 막힌 환경에서 살짝 나오다 끊기고,
+   요소 재사용은 이전 로딩을 중단시켜 재생이 잘렸다. 디코딩 재생은 둘 다 없다. */
+function setVoiceState(st){ document.body.dataset.voice=st; }
+function unlockVoice(){
+  /* 시작 버튼 등 사용자 제스처 안에서 호출돼 오디오를 확실히 연다 */
+  if(AC && AC.state==="suspended") AC.resume();
+  if(AC && !voiceGain){
+    voiceGain=AC.createGain(); voiceGain.gain.value=1;
+    voiceGain.connect(masterGain||AC.destination);
+  }
+  if(!voiceAudio){
+    voiceAudio=new Audio();
+    voiceAudio.preload="auto"; voiceAudio.volume=1; voiceAudio.muted=false;
+    voiceAudio.setAttribute("playsinline","");
+  }
+  if(!voiceUnlocked){
+    voiceUnlocked=true;
+    try{
+      voiceAudio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+      var p=voiceAudio.play();
+      if(p&&p.then) p.then(function(){ voiceAudio.pause(); voiceAudio.removeAttribute("src"); }).catch(function(){});
+    }catch(e){}
+  }
+}
+function duckBgm(on){
+  if(!AC||!bgmGain) return;
+  var base=settings.bgm*.62, t=AC.currentTime;
+  bgmGain.gain.cancelScheduledValues(t);
+  bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);
+  bgmGain.gain.linearRampToValueAtTime(on?base*.3:base,t+.25);
+}
+function loadVoiceBuffer(src){
+  if(voiceCache[src]) return Promise.resolve(voiceCache[src]);
+  return fetch(src).then(function(r){
+    if(!r.ok) throw new Error("voice fetch "+r.status);
+    if(src.slice(-8)===".b64.txt") return r.text().then(function(t){
+      var bin=atob(t.replace(/\s/g,"")), buf=new ArrayBuffer(bin.length), u=new Uint8Array(buf);
+      for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+      return buf;
+    });
+    return r.arrayBuffer();
+  }).then(function(buf){
+    return new Promise(function(resolve,reject){
+      var p;
+      try{ p=AC.decodeAudioData(buf,resolve,reject); }catch(e){ reject(e); return; }
+      if(p&&p.then) p.then(resolve,reject);
+    });
+  }).then(function(decoded){
+    voiceCache[src]=decoded; voiceCacheOrder.push(src);
+    while(voiceCacheOrder.length>10) delete voiceCache[voiceCacheOrder.shift()];
+    return decoded;
+  });
+}
+/* 입 움직임은 talking 클래스를 보고 메쉬가 입 영역을 변형한다.
+   별도 오버레이를 켜고 끄지 않는다 */
+function startMouthFlap(who){
+  var el=document.querySelector('.char[data-id="'+who+'"]');
+  if(el) el.classList.add("talking");
+}
+function stopMouthFlap(){
+  if(mouthTimer){ clearTimeout(mouthTimer); mouthTimer=null; }
+}
+function speak(who,rawText,onDone){
+  stopVoice();
+  if(!settings.voice || !who || !CHARS[who]){ if(onDone) onDone(); return; }
+  var src=VOICE_MAP[who+"|"+rawText];
+  if(!src){ if(onDone) onDone(); return; }
+  initAudio(); unlockVoice();
+  var myToken=++voiceToken, finished=false, safety=null;
+  voicePlaying=true; updateVoiceBtn(); setVoiceState("loading");
+  var charEl=document.querySelector('.char[data-id="'+who+'"]');
+  if(charEl) charEl.classList.add("talking");
+  function finish(){
+    if(finished||myToken!==voiceToken) return;
+    finished=true; voicePlaying=false; voiceSource=null;
+    if(safety) clearTimeout(safety);
+    duckBgm(false); updateVoiceBtn(); setVoiceState("ended");
+    stopMouthFlap();
+    if(charEl) charEl.classList.remove("talking");
+    if(typing&&typing.done) $("nextMark").classList.add("show");
+    if(onDone) onDone();
+  }
+  function fallback(){
+    if(myToken!==voiceToken) return;
+    if(!voiceAudio) unlockVoice();
+    voiceAudio.volume=1; voiceAudio.muted=false;
+    voiceAudio.onended=finish; voiceAudio.onerror=finish;
+    voiceAudio.src=src;
+    setVoiceState("playing"); startMouthFlap(who); duckBgm(true);
+    safety=setTimeout(finish,30000);
+    var pr=voiceAudio.play();
+    if(pr&&pr.catch) pr.catch(function(){ finish(); });
+  }
+  safety=setTimeout(finish,15000); /* 로딩이 멈추면 게임이 막히지 않게 */
+  if(!AC){ fallback(); return; }
+  loadVoiceBuffer(src).then(function(buffer){
+    if(myToken!==voiceToken||finished) return;
+    if(AC.state==="suspended") AC.resume();
+    var source=AC.createBufferSource();
+    source.buffer=buffer; source.connect(voiceGain);
+    voiceSource=source;
+    source.onended=finish;
+    clearTimeout(safety);
+    safety=setTimeout(finish,(buffer.duration+2)*1000);
+    setVoiceState("playing"); startMouthFlap(who); duckBgm(true);
+    source.start();
+  }).catch(function(){ if(myToken===voiceToken&&!finished){ clearTimeout(safety); fallback(); } });
+}
+function stopVoice(){
+  voiceToken++;
+  voicePlaying=false;
+  stopMouthFlap();
+  if(voiceSource){
+    try{ voiceSource.onended=null; voiceSource.stop(); }catch(e){}
+    try{ voiceSource.disconnect(); }catch(e){}
+    voiceSource=null;
+  }
+  if(voiceAudio){ try{ voiceAudio.pause(); }catch(e){} }
+  duckBgm(false);
+  document.querySelectorAll(".char.talking").forEach(function(el){ el.classList.remove("talking"); });
+  updateVoiceBtn(); setVoiceState("idle");
+}
+function updateVoiceBtn(){
+  var b=document.getElementById("voiceBtn");
+  if(b) b.classList.toggle("playing",voicePlaying);
+}
+
+/* ================= 스토리 =================
+   {chapter:[번호,제목]} {bg,bgm,amb,warm} {chars:[[id,위치,표정,모션]]}
+   {who,expr,motion,sfx,effect,text} {choiceQ,choice:[{text,aff,flag,lines}]}
+   {fade:"black"|"white"|"clear"} {cine:true|false} {ending:true} */
+var STORY = [
+{chapter:["제1장","벚꽃 거리에서"]},
+{bg:"street",bgm:"spring",amb:"wind",warm:false},
+{chars:[]},
+{who:null,text:"서른을 앞둔 봄. 콘텐츠 스튜디오 기획자 5년 차인 내게, 벚꽃은 이제 설렘보다 마감 일정에 가까웠다."},
+{who:null,text:"주머니 속에는 아직 내지 못한 사직서가 접혀 있었다. 축제가 끝나면 이 동네를 떠나겠다고, 아무에게도 말하지 못한 채로."},
+{who:null,text:"그런데 올해 축제는 어쩌면 마지막이다. 마흔 해 된 벚나무가 병들었고, 재개발 바람에 꽃집도, 등불 공방도, 오래된 가게들이 하나씩 문을 닫고 있었다."},
+{who:null,text:"그런데 이 동네에는 오래된 소문이 있다. 벚꽃잎이 어깨에 닿은 날, 그 사람의 '내일'이 살짝 보인다는 소문. 다 큰 어른들이 모여도 한 번쯤은 믿어보고 싶은, 그런 소문이다."},
+{who:"me",text:"(29살 먹고 무슨 소문이냐고 웃었는데…)"},
+{effect:"flash",sfx:"sparkle"},
+{who:null,text:"그때, 꽃잎 한 장이 정확히 내 어깨에 내려앉았다. 그리고——"},
+{sfx:"thud"},
+{chars:[["haru","center","surprised","enter"]]},
+{who:"haru",expr:"surprised",motion:"shake",text:"앗…! 미안해, {name}! 회의 늦을까 봐 뛰다가 그만…!"},
+{who:null,text:"동네 고등학교 국어 교사이자 내 대학 선배인 하루, 38살. 부딪힌 충격에 축제 안내문 원고 파일이 바닥에 흩어졌고, 안경 너머 눈이 당황으로 흔들렸다. 가까이서 보니 오늘따라 립스틱 색이 짙었다."},
+{choiceQ:"흩어진 원고를 주우며, 뭐라고 말할까?",
+ choice:[
+  {text:"파일을 건네며, 오늘 예쁘다고 말한다",aff:{haru:2},lines:[
+    {who:"me",text:"괜찮아? 자, 파일. …그리고 하루, 오늘 립스틱 색, 잘 어울려."},
+    {who:"haru",expr:"shy",motion:"nod",text:"…! 이 나이에 이런 말에 심장이 뛰면 안 되는데. {name}, 너 오늘따라 왜 이렇게 솔직해?"},
+    {effect:"hearts",sfx:"chime"},
+    {who:"haru",expr:"shy",text:"…고마워. 아침부터 기분 좋네. 오늘은 뭔가 좋은 일이 있을 것 같아."}
+  ]},
+  {text:"「벚꽃잎이 닿았어. 내일이 보여」라고 말한다",aff:{haru:2},lines:[
+    {who:"me",text:"하루, 방금 벚꽃잎이 내 어깨에 닿았어. 소문대로면… 내일이 보여."},
+    {who:"haru",expr:"happy",motion:"bounce",text:"정말? 그럼 내 내일은 어때? …아, 근데 그 내일에 나랑 같이 있는 장면이면 좋겠다. 어른의 소원 치고는 소박하지?"},
+    {effect:"hearts",sfx:"chime"},
+    {who:"haru",expr:"shy",text:"농담으로 한 말인데, 왜 얼굴이 뜨겁지. …됐어, 회의나 가자."}
+  ]},
+  {text:"회의실까지 같이 뛰자고 한다",aff:{haru:1},lines:[
+    {who:"me",text:"회의 늦겠다. 파일 챙기고, 같이 뛰자."},
+    {who:"haru",expr:"happy",motion:"bounce",text:"응! 너랑 같이 뛰면 지각도 덜 무서워. 구두 굽 부러지면 책임져야 해?"},
+    {who:"haru",expr:"normal",text:"아, 그리고 오늘 립스틱 새로 산 거야. …알아봐 주면 좋았을 텐데."}
+  ]}
+]},
+{who:"haru",expr:"normal",text:"아, 맞다. 오늘부터 꽃집 주인 서연 씨가 합류한대. 축제 꽃 아치랑 편지 꽃 카드를 맡아줬어. 로비에서 안내 좀 부탁해도 돼?"},
+{bg:"studio",bgm:"spring",amb:null},
+{chars:[["haru","left","normal"],["seoyeon","right","serious","enter"]]},
+{who:null,text:"축제 준비실 로비. 허리까지 내려오는 긴 검은 머리에 청록 니트, 압화 펜던트를 건 여자가 꽃 상자를 안은 채 안내도를 거꾸로 들고 같은 자리를 맴돌고 있었다. 상자에서는 프리지아 향이 났다."},
+{who:"seoyeon",expr:"serious",text:"…실례합니다. 꽃 아치를 세울 광장이 어느 쪽인지 아세요? 안내도를 봐도 자꾸 같은 자리로 돌아와서요. 꽃이 상하면 안 되는데."},
+{who:"haru",expr:"happy",motion:"bounce",text:"서연 씨죠? 저는 교사 하루예요. 이쪽은 축제 기획자 {name}. 우리가 안내할게요!"},
+{who:"seoyeon",expr:"shy",text:"꽃집 서연입니다. 첫날부터 민폐네요. 가게에서는 손님 얼굴만 봐도 꽃을 고르는데, 길은 영 못 찾겠어요."},
+{who:"seoyeon",expr:"normal",text:"아, 이 프리지아는 두 분께 드릴게요. 꽃말은 '새로운 시작'이에요. 축제가 끝나도, 우리 인연은 시들지 않았으면 해서요."},
+{choiceQ:"길 잃은 꽃집 주인에게, 어떻게 말할까?",
+ choice:[
+  {text:"「민폐 아니에요. 저도 첫날 길 잃었어요」",aff:{seoyeon:2},lines:[
+    {who:"me",text:"민폐 아니에요. 저도 처음 왔을 때 광장을 못 찾아서 복도를 세 바퀴 돌았어요. 꽃 상자는 제가 들게요."},
+    {who:"seoyeon",expr:"happy",text:"후후… 위로가 되네요. {name} 씨는 사람을 편하게 하는 재주가 있어요. 어른들 사이에서는 드문 재주죠."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"안내도를 바로 돌려준다",aff:{seoyeon:2},lines:[
+    {who:"me",text:"안내도가 거꾸로예요. 이렇게 보면 광장은 저쪽 끝이에요. 꽃이 상하지 않게 천천히 가요."},
+    {who:"seoyeon",expr:"surprised",motion:"nod",text:"아…! 그래서 계속 같은 자리였군요. 관찰력이 좋으시네요, {name} 씨."},
+    {effect:"hearts",sfx:"chime"},
+    {who:"seoyeon",expr:"shy",text:"…다음에 또 길 잃으면, {name} 씨를 찾으면 되겠네요."}
+  ]},
+  {text:"하루에게 안내를 맡긴다",aff:{haru:1},lines:[
+    {who:"me",text:"하루가 이 건물 지리 박사예요. 하루만 따라가면 돼요."},
+    {who:"haru",expr:"happy",motion:"bounce",text:"맡겨줘! 서연 씨, 옥상 테라스 벚나무가 제일 예쁜 자리도 알려줄게요!"}
+  ]}
+]},
+{sfx:"shutter"},
+{chars:[["haru","left","surprised"],["rua","center","happy","enter"],["seoyeon","right","surprised"]]},
+{who:"rua",expr:"wink",motion:"bounce",text:"찰칵! {name} 씨, 지금 표정 최고였어요! 벚꽃이랑 같이 찍혔다구요!"},
+{who:null,text:"간호사 루아, 35살. 축제 의료·건강 부스를 맡았고, 취미인 사진으로 축제 기록 촬영까지 도맡았다. 간호사복 차림에 카메라를 든 모습이 묘하게 잘 어울렸다."},
+{who:"rua",expr:"normal",text:"아, 서연 씨도 계시네요! 루아예요. 이번 전시 주제는 '어른의 내일'이래요. 그래서 말인데요…"},
+{who:"rua",expr:"shy",motion:"lean",text:"{name} 씨의 내일, 제가 찍어도 돼요? 일하는 모습 말고, 진짜 모습으로요."},
+{choiceQ:"카메라를 든 루아에게, 뭐라고 답할까?",
+ choice:[
+  {text:"「내 내일은, 네가 찍어줘」",aff:{rua:2},lines:[
+    {who:"me",text:"그래요. 내 내일은 루아 씨가 찍어줘요. 진짜 모습으로."},
+    {who:"rua",expr:"shy",motion:"bounce",text:"…! 약속한 거예요? 그럼 축제 날 밤, 제일 솔직한 순간을 놓치지 않을게요."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"카메라를 받아 루아를 찍어준다",aff:{rua:2},lines:[
+    {who:"me",text:"찍는 사람도 가끔은 찍혀야죠. 자, 웃어봐요."},
+    {sfx:"shutter"},
+    {who:"rua",expr:"surprised",text:"에엣?! 저를 찍는 건 반칙이에요… 이 나이에도 심장이 셔터보다 빨리 뛰잖아요."},
+    {effect:"hearts",sfx:"chime"},
+    {who:"rua",expr:"shy",text:"…그 사진, 저한테만 보여줘요. 약속이에요."}
+  ]},
+  {text:"「프로젝트 회의부터 하자」고 한다",aff:{rua:1},lines:[
+    {who:"me",text:"전시도 좋지만, 회의부터 하죠. 다 같이."},
+    {who:"rua",expr:"wink",motion:"bounce",text:"네! {name} 씨랑 같이 일하면 뭐든 재밌을 것 같아요!"}
+  ]}
+]},
+{bg:"cafe",bgm:"cafe",amb:null},
+{chars:[["haru","left","happy"],["seoyeon","center","normal"],["rua","right","happy"]]},
+{who:null,text:"점심시간. 네 사람은 축제 준비실 앞 카페에 모였다. 봄 축제 준비위의 첫 회식은, 케이크와 커피로 시작됐다."},
+{who:"haru",expr:"happy",motion:"bounce",text:"여기 딸기 케이크가 진짜 맛있어. {name}, 한 입 줄까? 아— 해봐."},
+{unlock:"cg-haru-cafe"},
+{who:"seoyeon",expr:"normal",text:"하루 씨는 {name} 씨를 오래 봐온 티가 나네요. …부러워요, 그런 거리감이."},
+{who:"rua",expr:"wink",text:"저는 사진으로 거리를 좁힐래요! {name} 씨, 테스트 촬영 한 번만요. 셔터 타이밍 맞춰보세요!"},
+{choiceQ:"점심 자리, 누구 옆에 앉을까?",
+ choice:[
+  {text:"하루 옆에 앉는다",aff:{haru:1},lines:[
+    {who:"haru",expr:"shy",text:"…옆자리, 비워둔 거 어떻게 알았어? 케이크 반 나눠줄게."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"서연 옆에 앉는다",aff:{seoyeon:1},lines:[
+    {who:"seoyeon",expr:"shy",text:"제 옆이요? …그럼 이 작은 꽃 한 송이, 테이블에 꽂아둘게요. 커피 취향은… 알아갈게요. 꽃 취향도요."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"루아 옆에 앉는다",aff:{rua:1},lines:[
+    {who:"rua",expr:"happy",motion:"bounce",text:"앗싸! 그럼 촬영 각도 딱 좋아요. 웃어봐요, {name} 씨!"},
+    {effect:"hearts",sfx:"chime"}
+  ]}
+]},
+{who:"rua",expr:"normal",text:"자, 테스트 촬영이에요. 마커가 분홍 구간에 들어왔을 때 셔터를 눌러주세요. 세 번 중 두 번 성공하면 합격!"},
+{minigame:"photo",aff:{rua:1},
+ win:[
+  {sfx:"shutter"},
+  {who:"rua",expr:"happy",motion:"bounce",text:"와, 타이밍 감각 최고예요! 이 사진, 전시 후보에 넣을게요!"},
+  {unlock:"cg-rua-street"},
+  {effect:"hearts",sfx:"chime"}
+ ],
+ lose:[
+  {who:"rua",expr:"pout",text:"아깝다… 그래도 흔들린 사진도 나름의 매력이 있어요. 다음엔 꼭 맞춰봐요!"},
+  {unlock:"cg-rua-street"}
+ ]},
+{sfx:"bell"},
+{who:null,text:"회의 알림이 울렸다. 벚꽃잎 한 장이, 아직도 내 어깨에 붙어 있었다."},
+{bg:"park",bgm:"sunset",amb:"wind"},
+{chars:[["taesik","far-left","normal","enter"],["haru","mid-left","normal"],["seoyeon","mid-right","normal"],["mira","far-right","serious","enter"]]},
+{who:null,text:"회의 알림 대신, 등불 장인 태식 아저씨가 축제 벚나무 아래로 우리를 불렀다. 곁에는 처음 보는 여자가 나무줄기에 손바닥을 얹고 서 있었다."},
+{who:"taesik",expr:"normal",text:"소개하마. 수목치료사 미라 씨다. 이 벚나무, 내가 마흔 해 전에 집사람이랑 심은 나무야. 올해 꽃이 마지막일지도 모른단다."},
+{who:"mira",expr:"serious",text:"미라예요, 45살. 뿌리 한쪽이 썩었고, 큰 가지도 약해졌어요. 축제는 열 수 있지만, 그 뒤에는 가지치기와 치료를 해야 해요. 어쩌면… 나무를 베어야 할 수도 있어요."},
+{who:"seoyeon",expr:"sad",text:"베어야 한다고요? 이 나무 아래에서 고백한 손님만 해도… 제 꽃집 압화 책갈피 절반이 이 나무 꽃잎인데요."},
+{who:"haru",expr:"sad",text:"학생들한테는 '내일에게 쓰는 편지'를 받겠다고 했는데… 정작 이 나무의 내일은 없는 거야?"},
+{who:"taesik",expr:"normal",text:"그래서 올해 주제를 바꾸자. '마지막 축제'가 아니라, '내일에게 쓰는 편지'로. 나무가 살든, 묘목으로 이어지든, 우리가 먼저 내일을 믿어주는 거야."},
+{who:"mira",expr:"sad",text:"저는 십 년 전에 고향 은행나무를 살리겠다고 약속했다가, 결국 베어낸 적이 있어요. 그래서 쉽게 '살릴 수 있다'고 말하지 못해요. 거짓 희망은, 작별보다 잔인하니까요."},
+{choiceQ:"벚나무의 진단을 들은 뒤, 뭐라고 말할까?",
+ choice:[
+  {text:"「거짓 희망 말고, 진짜 방법을 같이 찾아요」",lines:[
+    {who:"me",text:"거짓 희망은 말고요. 진짜 방법을 같이 찾아요, 미라 씨. 나무도, 이 동네도요."},
+    {effect:"hearts",sfx:"heartbeat"},
+    {who:"mira",expr:"shy",text:"…그런 말을 해주는 사람은 오랜만이에요. 좋아요. 대신, 결과가 어떻든 끝까지 같이 봐줘요."}
+  ]},
+  {text:"「편지 행사는 제가 맡을게요」",aff:{haru:1,seoyeon:1},lines:[
+    {who:"me",text:"편지 행사는 제가 맡을게요. 하루의 글, 서연 씨의 꽃 카드, 루아 씨의 사진까지 전부 모아서요."},
+    {who:"taesik",expr:"normal",text:"그래, 그게 축제지. 등불은 내가 만들 테니, 너희는 내일을 넣어라."},
+    {effect:"sparkle",sfx:"chime"}
+  ]},
+  {text:"주머니 속 사직서를 만지작거린다",lines:[
+    {who:"me",text:"(떠나겠다고 말하려던 입이, 떨어지지 않았다. 이 나무의 마지막 봄을, 나는 정말 보고 싶은 걸까.)"},
+    {who:"mira",expr:"normal",text:"{name} 씨, 괜찮아요? 얼굴이… 나무보다 더 아파 보이네요."}
+  ]}
+]},
+{who:"mira",expr:"normal",text:"축제까지 사흘. 저는 매일 뿌리와 가지를 확인할게요. 서연 씨는 꽃 아치를, 하루 씨는 편지를, 루아 씨는 기록을 맡아줘요. 그리고 {name} 씨는… 도망가지 말고 여기 있어줘요."},
+{bg:"studio",bgm:"sunset"},
+{chars:[["haru","left","normal"],["seoyeon","center","normal"],["rua","right","normal"]]},
+{who:null,text:"노을이 축제 준비실 창을 주황빛으로 물들였다. 화이트보드에는 '봄 축제 준비위'라고 적혀 있다. 축제까지, 남은 시간은 사흘."},
+{who:"haru",expr:"normal",text:"정리하면, 나는 축제 안내문 마감, 서연 씨는 꽃 아치랑 편지 꽃 카드, 루아 씨는 의료 부스랑 사진 전시 공간 확보. {name}, 너는 전체 총괄."},
+{who:"seoyeon",expr:"serious",text:"꽃 아치는 오늘 밤까지 뼈대를 세워야 해요. 그런데 생화가 비를 맞으면… 편지 꽃 카드까지, 혼자서는 벅차네요."},
+{who:"rua",expr:"pout",motion:"shake",text:"저는 전시 공간이 모자라요! 이대로면 제 사진이 의료 부스 벽에 붙는다구요!"},
+{who:"haru",expr:"sad",text:"나는 원고 마감이 오늘 밤이야. 혼자서는 도저히 못 끝낼 것 같아."},
+{who:"mira",expr:"serious",text:"저는 오늘 밤 벚나무 뿌리 치료제를 넣어야 해요. 혼자서는 호스를 잡을 손이 모자라요."},
+{who:null,text:"모두가 동시에 나를 쳐다본다. 오늘 밤, 누구와 남아 일할까. 어른의 밤은, 선택으로 만들어진다."},
+
+{chapter:["제2장","야근, 그리고 와인 한 잔"]},
+{choiceQ:"오늘 밤, 누구와 남아 일할까?",
+ choice:[
+  {text:"하루와 남아 안내문을 마감한다",aff:{haru:3},lines:[
+    {bg:"studio",bgm:"night"},
+    {chars:[["haru","center","happy"]]},
+    {who:"haru",expr:"happy",motion:"bounce",text:"정말? 나랑 남아주는 거야? 그럼 이 원고, 마지막 문장만 같이 봐줘."},
+    {who:null,text:"자정이 가까워질수록 축제 준비실은 조용해졌다. 하루는 구두를 벗고 의자에 다리를 올린 채 원고를 읽었다. 와인 한 잔씩을 나눈 뒤였다."},
+    {sfx:"pour"},
+    {who:"haru",expr:"shy",text:"있잖아, {name}. 우리 벌써 몇 년째야? 선후배로 지낸 시간 말이야. …가끔은, 그 이상이면 어떨까 생각해."},
+    {who:"me",text:"…하루, 그 말. 취해서 하는 말이야?"},
+    {who:"haru",expr:"shy",motion:"lean",text:"아니. 취해서 용기가 난 거야. 오늘 아침 네 어깨에 꽃잎이 닿은 거 봤어. 네가 본 내일에… 나도 있었어?"},
+    {choiceQ:"하루의 질문에, 솔직하게 답할까?",
+     choice:[
+      {text:"「응. 제일 먼저 보인 게 너였어」",aff:{haru:2},lines:[
+        {who:"me",text:"응. 제일 먼저 보인 게, 너였어."},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:null,text:"하루의 손끝이 내 손등을 스치고, 그대로 멈췄다. 피하지 않는 어른의 손이었다."},
+        {who:"haru",expr:"happy",text:"…그럼 그 내일, 내가 꼭 이뤄줄게. 축제 날 밤에, 약속해."}
+      ]},
+      {text:"「아직은 모르겠어. 같이 확인하자」",aff:{haru:1},lines:[
+        {who:"me",text:"아직은 모르겠어. 대신, 같이 확인하자. 축제 날 밤까지."},
+        {who:"haru",expr:"happy",motion:"nod",text:"응, 그 대답도 좋아. 어른답게, 천천히 확인하는 거네."}
+      ]}
+     ]},
+    {who:null,text:"원고의 마지막 문장은 이렇게 끝났다. '벚꽃이 닿으면, 내일이 보인다. 그리고 그 내일은, 혼자 보는 게 아니다.'"}
+  ]},
+  {text:"서연의 꽃집에서 꽃 아치를 함께 만든다",aff:{seoyeon:3},lines:[
+    {bg:"cafe",bgm:"cafe"},
+    {chars:[["seoyeon","center","serious"]]},
+    {who:null,text:"밤의 서연화원. 셔터를 반쯤 내린 가게 안은 장미와 유칼립투스 향으로 가득했다. 서연은 앞치마를 두르고 긴 머리를 한쪽 어깨로 넘긴 채, 꽃 아치의 뼈대에 덩굴을 감고 있었다."},
+    {who:"seoyeon",expr:"serious",text:"도와주신다고요? 그럼 이 덩굴, 제가 묶을 동안 잡아주세요. 가시에 찔리면 바로 말하고요. 꽃집 주인의 명령이에요."},
+    {who:"me",text:"네, 사장님. 그런데 이 꽃들은 왜 전부 흰색이에요?"},
+    {who:"seoyeon",expr:"normal",text:"흰 튤립은 '새로운 시작', 안개꽃은 '영원한 사랑', 그리고 이 벚꽃 가지는… 작별이 아니라 '다시 만나요'라는 뜻으로 넣을 거예요."},
+    {who:null,text:"그녀의 손끝은 빠르고 정확했다. 그런데 계산대 아래, '임대차 계약 해지 안내'라고 적힌 봉투가 반쯤 삐져나와 있었다."},
+    {who:"me",text:"서연 씨, 이 봉투… 가게, 접는 거예요?"},
+    {who:"seoyeon",expr:"sad",text:"…봤어요? 재개발로 임대료가 두 배가 됐어요. 어머니가 물려준 가게인데, 축제까지만 버티고 접을까 생각 중이에요. 단골들한테는 아직 말 못 했어요."},
+    {choiceQ:"가게를 접을지도 모르는 서연에게, 뭐라고 말할까?",
+     choice:[
+      {text:"「꽃은 시들어도, 가게의 계절은 아직 안 끝났어요」",aff:{seoyeon:2},lines:[
+        {who:"me",text:"꽃은 시들어도, 이 가게의 계절은 아직 안 끝났어요. 축제에서 사람들한테 알려요. 혼자 접지 말고요."},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:"seoyeon",expr:"shy",motion:"lean",text:"…꽃집 주인한테 꽃으로 위로하는 사람은 처음이에요. {name} 씨, 그 말… 꽃 카드에 적어둘게요. 제일 좋은 자리에요."}
+      ]},
+      {text:"말없이 덩굴을 더 단단히 잡아준다",aff:{seoyeon:1},lines:[
+        {who:"me",text:"…일단 이 아치부터 완성해요. 결정은, 축제 밤에 해도 늦지 않아요."},
+        {who:"seoyeon",expr:"happy",motion:"nod",text:"네. 오늘 밤은 꽃부터 살려요. 제 마음도, 조금은요."}
+      ]}
+     ]},
+    {who:null,text:"자정이 넘을 무렵, 꽃 아치가 완성됐다. 서연은 남은 프리지아 한 송이를 내 셔츠 주머니에 꽂아주며 웃었다. '새로운 시작', 그 꽃말이 가슴께에서 향기로 번졌다."}
+  ]},
+  {text:"루아의 의료 부스·전시 공간을 함께 찾는다",aff:{rua:3},lines:[
+    {bg:"cafe",bgm:"cafe"},
+    {chars:[["rua","center","happy"]]},
+    {who:"rua",expr:"wink",motion:"bounce",text:"{name} 씨! 이 카페 사장님이 벽 한쪽을 빌려주신대요! 전시는 여기서 열어요. 밤에는 와인바도 겸한다니까, 밤 전시로 딱이죠?"},
+    {who:null,text:"벽에 사진을 거는 동안 루아는 계속 내 옆에서 재잘거렸다. 그러다 문득, 조용해졌다."},
+    {who:"rua",expr:"shy",text:"이 사진 봐요. 오늘 아침에 찍은 거예요. 벚꽃잎이 {name} 씨 어깨에 닿은 순간."},
+    {who:"rua",expr:"shy",motion:"lean",text:"제목은 '어른의 내일'로 정했어요. …그 내일에, 저도 있고 싶어서요. 일 말고, 여자로요."},
+    {choiceQ:"루아의 고백 같은 말에, 어떻게 답할까?",
+     choice:[
+      {text:"「이미 있어요, 이 사진 안에」",aff:{rua:2},lines:[
+        {who:"me",text:"이미 있어요, 루아 씨. 이 사진 안에."},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:null,text:"루아의 손이 내 셔츠 소매를 살짝 잡았다. 놓을 생각이 없어 보이는 손이었다."},
+        {who:"rua",expr:"happy",motion:"bounce",text:"그럼 축제 날 밤 사진은, 둘이 같이 찍어요. 카메라 없이도요."}
+      ]},
+      {text:"「축제 날 밤에 대답할게요」",aff:{rua:1},lines:[
+        {who:"me",text:"대답은 축제 날 밤에 할게요. 제일 솔직한 순간에."},
+        {who:"rua",expr:"wink",text:"좋아요. 그날 밤, 카메라 들고 기다릴게요. 대답도, 표정도 전부 찍을 거예요."}
+      ]}
+     ]},
+    {who:null,text:"카페 벽에 걸린 사진 속 나는, 벚꽃잎을 어깨에 얹고 웃고 있었다. 저런 표정을 지을 줄 몰랐다."}
+  ]}
+]},
+{choiceQ:"아직 밤은 남아 있다. 벚나무 치료를 도우러 갈까?",
+ choice:[
+  {text:"미라와 벚나무 뿌리 치료를 돕는다",lines:[
+    {bg:"park",bgm:"night",amb:"wind",warm:true},
+    {chars:[["mira","center","serious"]]},
+    {who:null,text:"밤의 벚나무 아래. 미라는 작업등을 켜고 뿌리 주변 흙을 조심스럽게 파냈다. 씨앗 펜던트가 작업복 위에서 흔들렸다."},
+    {who:"mira",expr:"serious",text:"호스 잡아줘요. 치료제는 천천히, 뿌리가 놀라지 않게요. …나무도 사람처럼, 갑작스러운 친절에는 놀라거든요."},
+    {who:"me",text:"미라 씨는 나무한테도 말을 거네요."},
+    {who:"mira",expr:"normal",text:"걸어요. '아프지, 조금만 참아'라고요. 십 년 전 은행나무한테는 마지막까지 그 말만 했어요. 살려주겠다는 약속은 못 지켰지만요."},
+    {who:null,text:"그녀의 손이 흙 속에서 멈췄다. 썩은 뿌리 옆, 연한 새 뿌리 한 가닥이 꿈틀대듯 뻗어 있었다."},
+    {who:"mira",expr:"surprised",text:"…새 뿌리예요. 아직 포기하지 않았어요, 이 나무. {name} 씨, 봤어요? 내일이, 흙 속에도 있어요."},
+    {choiceQ:"새 뿌리를 본 미라에게, 뭐라고 말할까?",
+     choice:[
+      {text:"「그럼 우리도 포기하지 말아요」",lines:[
+        {who:"me",text:"그럼 우리도 포기하지 말아요. 나무도, 동네도, 우리 내일도요."},
+        {who:"mira",expr:"happy",text:"…그 말, 치료제보다 잘 듣네요. 축제 날 밤, 이 나무가 버티는 모습을 같이 봐줘요."}
+      ]},
+      {text:"흙 묻은 그녀의 손을 닦아준다",lines:[
+        {who:"me",text:"손, 흙투성이에요. 닦아줄게요."},
+        {who:"mira",expr:"happy",text:"고마워요. 나무를 만지는 손을 닦아주는 사람은, 처음이에요."}
+      ]}
+     ]}
+  ]},
+  {text:"오늘은 이만 돌아간다",lines:[
+    {who:"me",text:"(주머니 속 사직서가 유난히 무겁게 느껴졌다.)"}
+  ]}
+]},
+{bg:"studio",bgm:"night",amb:"rain"},
+{chars:[["haru","left","normal"],["seoyeon","center","normal"],["rua","right","normal"]]},
+{who:null,text:"일이 끝나갈 무렵, 창밖에서 빗소리가 들리기 시작했다. 새벽 한 시의 비였다."},
+{who:"rua",expr:"surprised",text:"비다! 우산 있는 사람? 택시도 안 잡힐 시간인데…"},
+{who:"seoyeon",expr:"serious",text:"저는 차를 가져왔어요. 한 명은 태워다 드릴 수 있어요."},
+{who:"haru",expr:"normal",text:"나는 우산 없어. {name}, 너는? 우리 집 방향 같은 거 알지?"},
+{choiceQ:"비 오는 새벽, 누구와 함께 갈까?",
+ choice:[
+  {text:"하루와 비를 맞으며 걷는다",aff:{haru:2},lines:[
+    {who:"me",text:"나도 없어. 하루, 저기 처마까지 같이 뛰자. 그다음은… 천천히 걸어도 되고."},
+    {who:"haru",expr:"happy",motion:"bounce",text:"응! 비 맞는 것도 너랑이면 추억이 될 것 같아. 젖은 셔츠는… 내가 책임질게."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"서연의 차에 탄다",aff:{seoyeon:2},lines:[
+    {who:"me",text:"서연 씨, 집까지만 태워주실 수 있어요?"},
+    {who:"seoyeon",expr:"shy",motion:"lean",text:"…네. 조수석에 앉으세요. 안전벨트, 제가 매드릴까요? 가까이 와요."},
+    {effect:"hearts",sfx:"chime"}
+  ]},
+  {text:"루아에게 재킷을 씌워준다",aff:{rua:2},lines:[
+    {who:"me",text:"루아 씨, 카메라 젖으면 안 되잖아요. 내 재킷 써요."},
+    {who:"rua",expr:"shy",motion:"bounce",text:"{name} 씨 냄새 난다… 아, 아니! 고맙다는 뜻이에요! …조금은, 그 뜻도 맞지만요."},
+    {effect:"hearts",sfx:"chime"}
+  ]}
+]},
+{who:null,text:"빗소리 너머로, 축제까지 남은 시간이 조금씩 줄어들고 있었다."},
+
+{chapter:["제3장","주말의 약속"]},
+{bg:"street",bgm:"spring",amb:"wind"},
+{chars:[]},
+{who:null,text:"축제 이틀 전, 토요일. 일주일 내내 야근한 대가로 얻은, 귀한 하루의 휴일이었다."},
+{who:null,text:"휴대폰이 울렸다. 세 사람에게서, 거의 동시에 메시지가 와 있었다."},
+{sfx:"phone"},
+{who:"me",text:"(하루는 '서점 가자', 서연 씨는 '꽃집에 놀러 와요', 루아 씨는 '사진 산책 어때요'…)"},
+{who:"me",text:"(어른의 휴일은 하나뿐이다. 누구와 보낼까.)"},
+{choiceQ:"귀한 휴일, 누구와 보낼까?",
+ choice:[
+  {text:"하루와 서점·카페 데이트",aff:{haru:3},lines:[
+    {bg:"cafe",bgm:"cafe",amb:null},
+    {chars:[["haru","center","happy"]]},
+    {who:"haru",expr:"happy",motion:"bounce",text:"왔네! 서점에서 이 책 샀어. '어른의 연애는 속도가 아니라 방향이다'래. …뭐야 그 표정, 제목 보고 웃은 거지?"},
+    {who:"me",text:"아니, 너답다고 생각했어. 하루는 늘 방향이 확실하잖아."},
+    {who:"haru",expr:"shy",text:"…그 방향이, 요즘은 자꾸 네 쪽을 향해서 문제야."},
+    {who:null,text:"카페 창가에 나란히 앉아 케이크를 나눠 먹었다. 하루는 포크를 들다 말고, 내 입가에 묻은 크림을 엄지로 닦아냈다."},
+    {who:"haru",expr:"shy",motion:"lean",text:"가만히 있어. …다 됐다. 선배 교사의 손길, 어때?"},
+    {choiceQ:"크림을 닦아준 하루에게, 어떻게 반응할까?",
+     choice:[
+      {text:"그 손을 잡고 놓지 않는다",aff:{haru:2},lines:[
+        {who:"me",text:"…이 손, 조금만 더 잡고 있어도 돼?"},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:"haru",expr:"surprised",text:"…! {name}, 너 진짜… 어른이 됐네. …응, 잡고 있어. 나도 놓기 싫어."}
+      ]},
+      {text:"「교사 손길은 섬세하네」라고 웃는다",aff:{haru:1},lines:[
+        {who:"me",text:"교사 손길은 섬세하네. 학생들 답안지도 이렇게 다뤄?"},
+        {who:"haru",expr:"happy",motion:"sway",text:"학생들보다 소중한 사람한테만 이래. …알아들었으면 됐어."}
+      ]}
+     ]},
+    {who:"haru",expr:"normal",text:"축제 끝나면, 우리 얘기 제대로 하자. 일 얘기 말고, 우리 얘기."},
+    {who:"me",text:"응. 축제 날 밤, 벚나무 아래에서."}
+  ]},
+  {text:"서연의 꽃집에 놀러 간다",aff:{seoyeon:3},lines:[
+    {bg:"cafe",bgm:"cafe",amb:null},
+    {chars:[["seoyeon","center","happy"]]},
+    {who:"seoyeon",expr:"happy",text:"오셨네요. 꽃집까지 길, 안 잃으셨어요? …저는 제 가게 앞에서도 한 번 헤맸는데."},
+    {who:"me",text:"꽃 향기가 나는 쪽으로 왔어요. 서연 씨가 알려준 대로요."},
+    {who:"seoyeon",expr:"shy",text:"…그 말, 꽃 카드 문구로 써도 돼요? '꽃 향기가 나는 쪽으로'."},
+    {who:null,text:"휴일 오후의 꽃집은 조용했다. 서연은 긴 머리를 풀어 어깨에 늘어뜨린 채, 시든 꽃잎을 골라내고 있었다. 버리는 꽃에도 그녀는 한 번씩 손을 멈췄다."},
+    {who:"seoyeon",expr:"normal",text:"사람들은 꽃이 시들면 버리지만, 저는 압화로 남겨요. 어머니가 가르쳐줬어요. '끝난 계절도, 눌러두면 책갈피가 된다'고요."},
+    {who:"seoyeon",expr:"sad",text:"가게를 접게 되면, 이 압화들도 갈 곳이 없어지겠죠. 단골들의 고백도, 사과도, 전부 여기 눌려 있는데."},
+    {choiceQ:"압화를 만지는 서연에게, 뭐라고 말할까?",
+     choice:[
+      {text:"「그 책갈피, 제 내일에도 끼워줘요」",aff:{seoyeon:2},lines:[
+        {who:"me",text:"그 책갈피, 제 내일에도 끼워줘요. 서연 씨 가게의 계절이 끝나지 않게, 저도 도울게요."},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:"seoyeon",expr:"shy",motion:"lean",text:"…어른끼리니까 솔직히 말할게요. 그 말, 오늘 들은 어떤 꽃말보다 좋아요. 처음부터, {name} 씨한테 꽃을 주고 싶었어요."}
+      ]},
+      {text:"「축제 날 밤, 꽃 아치 아래서 답을 들어요」",aff:{seoyeon:1},lines:[
+        {who:"me",text:"가게 이야기는 축제 날 밤, 꽃 아치 아래에서 같이 정해요. 혼자 결정하지 마요."},
+        {who:"seoyeon",expr:"happy",motion:"nod",text:"네. 그날 밤, 제일 예쁜 꽃다발을 들고 기다릴게요. 받는 사람은… 정해져 있어요."}
+      ]}
+     ]},
+    {who:null,text:"꽃집을 나설 때, 서연은 압화 책갈피 한 장을 건넸다. 벚꽃잎 다섯 장이 눌려 있었고, 뒷면에는 내 이름이 적혀 있었다."}
+  ]},
+  {text:"루아와 사진 산책을 한다",aff:{rua:3},lines:[
+    {bg:"street",bgm:"spring",amb:"wind"},
+    {chars:[["rua","center","happy"]]},
+    {who:"rua",expr:"wink",motion:"bounce",text:"{name} 씨! 오늘은 제가 가이드예요. 벚꽃 거리에서 제일 예쁜 자리, 전부 알려줄게요!"},
+    {sfx:"shutter"},
+    {who:null,text:"루아는 걷는 내내 셔터를 눌렀다. 꽃잎, 그림자, 그리고 가끔은 내 옆모습."},
+    {who:"rua",expr:"normal",text:"간호사는 말이에요, 좋아하는 사람 심장 소리를 자꾸 듣고 싶어져요. 사진도 마찬가지예요. 좋아하는 걸 자꾸 찍게 돼요. …요즘 제 카메라 롤, {name} 씨 사진이 절반이에요."},
+    {who:"me",text:"그거, 고백으로 들어도 돼요?"},
+    {who:"rua",expr:"shy",motion:"shake",text:"에, 그, 그건…! 이 나이가 돼서도 고백은 떨린단 말이에요!"},
+    {choiceQ:"떨리는 루아에게, 어떻게 답할까?",
+     choice:[
+      {text:"카메라를 내리고 눈을 맞춘다",aff:{rua:2},lines:[
+        {who:"me",text:"루아 씨. 카메라 말고, 저를 봐요. …저도 요즘, 루아 씨만 보여요."},
+        {effect:"hearts",sfx:"heartbeat"},
+        {who:"rua",expr:"shy",motion:"lean",text:"…그 말, 사진보다 선명하게 남을 것 같아요. 축제 날 밤에도, 그렇게 말해줘요."}
+      ]},
+      {text:"「축제 날 밤, 답을 찍어줄게요」",aff:{rua:1},lines:[
+        {who:"me",text:"대답은 축제 날 밤에. 제일 솔직한 표정으로 찍어줘요."},
+        {who:"rua",expr:"wink",text:"좋아요! 그날 밤 제 카메라는 {name} 씨 전용이에요!"}
+      ]}
+     ]},
+    {who:null,text:"돌아오는 길, 루아는 인화한 사진 한 장을 건넸다. 벚꽃 아래 나란히 선 그림자 두 개가 찍혀 있었다."}
+  ]}
+]},
+{bg:"street",bgm:"spring",amb:"wind"},
+{chars:[["mira","center","normal"]]},
+{who:"mira",expr:"normal",text:"{name} 씨, 온실에 들렀다 가는 길이에요. 이건 축제 벚나무 씨앗 봉투예요. 만약 나무를 베어야 한다면, 묘목을 같은 자리에 심을 거예요."},
+{who:"me",text:"끝이 아니라, 이어지는 거네요."},
+{who:"mira",expr:"happy",text:"맞아요. 묘목은 제가 키울 테니, {name} 씨는 축제를 성공시켜줘요. 그게 우리 역할 분담이에요."},
+{chars:[]},
+{who:null,text:"휴일은 짧았고, 축제는 코앞으로 다가왔다. 내 어깨의 꽃잎은, 아직 떨어지지 않았다. 주머니 속 사직서도, 씨앗 봉투도 함께였다."},
+
+{chapter:["제4장","축제 전날, 비와 전화"]},
+{bg:"festival",bgm:"festival",amb:null},
+{chars:[["haru","far-left","happy"],["seoyeon","mid-left","normal"],["rua","mid-right","happy"],["mira","far-right","normal"]]},
+{who:null,text:"축제 전날 밤. 등불이 하나둘 켜지고, 벚나무 아래는 내일을 기다리는 설렘으로 가득했다."},
+{who:"haru",expr:"happy",motion:"bounce",text:"홍보 원고 반응이 폭발적이야! 내일 사람 엄청 몰리겠다!"},
+{who:"seoyeon",expr:"normal",text:"꽃 아치도 완성됐어요. 내일 비만 안 오면, 생화가 제일 예쁘게 필 거예요."},
+{who:"seoyeon",expr:"shy",text:"{name} 씨, 꽃 카드에 붙일 꽃말 순서를 외워보세요. 제가 보여주는 꽃의 순서를 기억해서, 그대로 골라보세요."},
+{minigame:"piano",aff:{seoyeon:1},
+ win:[
+  {who:"seoyeon",expr:"happy",text:"정확해요…! {name} 씨, 꽃말을 외우는 감각이 있네요. 내일 꽃 카드, 맡겨도 되겠어요."},
+  {unlock:"cg-festival-trio"},
+  {effect:"hearts",sfx:"chime"}
+ ],
+ lose:[
+  {who:"seoyeon",expr:"happy",motion:"nod",text:"후후, 괜찮아요. 틀린 꽃도 꽃다발의 일부예요. 내일은 제가 예쁘게 묶어둘게요."},
+  {unlock:"cg-festival-trio"}
+ ]},
+{who:"rua",expr:"wink",motion:"bounce",text:"전시도 완성! '어른의 내일' 사진, 제일 좋은 자리에 걸었어요!"},
+{who:"mira",expr:"normal",text:"뿌리 치료는 끝났어요. 새 뿌리가 버텨주면, 큰 가지만 정리하고 나무는 살 수 있어요. 확실한 건 아니지만… 희망은, 이제 거짓이 아니에요."},
+{who:"seoyeon",expr:"happy",text:"꽃 카드도 다 만들었어요. 편지를 쓰는 사람마다 꽃말을 하나씩 붙였어요. 고백에는 튤립, 사과에는 히아신스, 작별에는… 벚꽃이요."},
+{who:"taesik",expr:"normal",text:"등불 백 개도 완성이다. 집사람이랑 심은 나무 아래, 올해는 너희 편지를 넣어 밝히자꾸나."},
+{who:"me",text:"다들 고생했어. 내일만 잘 넘기면, 우리 프로젝트는 성공이야."},
+{who:null,text:"그때, 하늘에서 빗방울이 떨어지기 시작했다. 축제 전날의 비였다."},
+{amb:"rain",bgm:"night"},
+{who:"rua",expr:"surprised",text:"비?! 내일 축제인데…!"},
+{who:"seoyeon",expr:"sad",text:"일기예보에서는 내일 맑다고 했는데… 괜찮을까요."},
+{who:"haru",expr:"normal",text:"괜찮아. 비 온 뒤 벚꽃이 제일 예쁘잖아. …그리고 소문도 그래. 비 그친 밤에 약속하면, 꼭 이뤄진대."},
+{who:"mira",expr:"serious",text:"비는 뿌리에는 좋아요. 다만 약한 가지가 무거워질 수 있어요. 오늘 밤, 제가 한 번 더 확인할게요. {name} 씨, 같이 가줄래요?"},
+{who:"me",text:"갈게요. …그리고 내일, 축제에서 할 말이 있어요. 다들한테요."},
+{who:null,text:"집에 돌아온 밤 열한 시. 빗소리를 들으며 휴대폰을 들었다. 누구에게 전화할까."},
+{bg:"room",bgm:"night",amb:"rain",warm:true},
+{chars:[]},
+{choiceQ:"비 오는 밤, 누구에게 전화할까?",
+ choice:[
+  {text:"하루에게 전화한다",aff:{haru:2},lines:[
+    {sfx:"phone"},
+    {chars:[["haru","center","shy"]]},
+    {who:"haru",expr:"shy",text:"…{name}? 이 시간에 전화라니. 혹시 내일 걱정돼서?"},
+    {who:"me",text:"응. 그리고… 네 목소리 듣고 싶어서."},
+    {who:"haru",expr:"surprised",text:"…! 너 요즘 진짜 솔직하다. 심장이 먼저 반응하잖아."},
+    {who:"haru",expr:"shy",text:"내일 축제 끝나면, 벚나무 아래에서 만나. 할 말이 있어. …아니, 듣고 싶은 말이 있어."},
+    {effect:"hearts",sfx:"heartbeat"}
+  ]},
+  {text:"서연에게 전화한다",aff:{seoyeon:2},lines:[
+    {sfx:"phone"},
+    {chars:[["seoyeon","center","shy"]]},
+    {who:"seoyeon",expr:"shy",text:"{name} 씨…? 비 오는 밤에 전화라니, 무슨 일 있어요?"},
+    {who:"me",text:"내일 꽃 아치, 비 맞을까 봐 걱정돼서요. 그리고… 목소리가 듣고 싶었어요."},
+    {who:"seoyeon",expr:"happy",text:"후후. 그럼 전화로 꽃말 하나 알려드릴게요. 비 오는 밤에 피는 수국, 꽃말은 '진심'이에요."},
+    {who:"seoyeon",expr:"shy",text:"내일 축제가 끝나면, 꽃 아치 아래로 가요. 약속이에요, {name} 씨."},
+    {effect:"hearts",sfx:"heartbeat"}
+  ]},
+  {text:"루아에게 전화한다",aff:{rua:2},lines:[
+    {sfx:"phone"},
+    {chars:[["rua","center","shy"]]},
+    {who:"rua",expr:"shy",text:"{name} 씨?! 이 시간에 전화는 반칙이에요… 심장이 셔터보다 빨리 뛰잖아요."},
+    {who:"me",text:"내일 전시 걱정될까 봐요. 그리고, 목소리 듣고 싶어서요."},
+    {who:"rua",expr:"happy",motion:"bounce",text:"그럼 내일 제일 먼저 제 전시 보러 와요. '어른의 내일' 앞에서 기다릴게요."},
+    {who:"rua",expr:"shy",text:"그리고 축제 끝나면 벚나무 아래요. 대답, 들으러 갈 거예요."},
+    {effect:"hearts",sfx:"heartbeat"}
+  ]}
+]},
+{who:null,text:"전화를 끊고 창밖을 보니, 비가 그치고 있었다. 젖은 벚꽃잎이 가로등 빛에 반짝였다."},
+{who:"me",text:"(내일 밤, 벚나무 아래에서. 내 내일을 정해야 한다.)"},
+
+{chapter:["최종장","축제의 밤, 어른의 약속"]},
+{bg:"festival",bgm:"festival",amb:null,warm:false},
+{chars:[]},
+{who:null,text:"축제 당일 밤. 비 그친 하늘 아래 등불이 켜지고, 벚나무 아래는 꽃잎과 웃음소리, 와인잔 부딪히는 소리로 가득했다."},
+{who:null,text:"소문에 따르면, 축제 밤에 벚나무 아래에서 약속하면 그 약속은 반드시 이뤄진다고 한다. 어른들의 약속은, 대개 그날 밤부터 시작된다."},
+{sfx:"bell"},
+{chars:[["haru","far-left","happy"],["seoyeon","mid-left","happy"],["rua","mid-right","happy"],["mira","far-right","happy"]]},
+{who:"haru",expr:"happy",motion:"bounce",text:"{name}! 홍보 원고, 대성공이었어! 다 네 덕분이야!"},
+{who:"seoyeon",expr:"happy",text:"꽃 아치 아래에서 편지 꽃 카드를 나눠줬어요. 사람들 틈에서 {name} 씨를 찾았는데… 바로 보였어요."},
+{who:"rua",expr:"wink",motion:"bounce",text:"전시도 대박이에요! '어른의 내일' 사진 앞에 사람이 제일 많이 몰렸어요!"},
+{who:"seoyeon",expr:"happy",text:"꽃 아치도 무사해요. 그리고… 가게 접는다는 소문을 들은 단골들이, 오늘 꽃을 두 배로 사 갔어요. 아직 결정은 못 했지만, 혼자는 아니네요."},
+{who:"mira",expr:"happy",text:"벚나무도 버텼어요. 새 뿌리가 물을 끌어올리고 있어요. 큰 가지는 정리해야 하지만, 나무는 살아요. 올해가 마지막이 아니에요."},
+{who:"taesik",expr:"normal",text:"자, 이제 편지를 등불에 넣자. 집사람한테도 한 장 썼다. '올해도 꽃이 폈어. 젊은것들이 내일을 심고 있어'라고."},
+{who:null,text:"나는 주머니에서 사직서를 꺼냈다. 그리고 그 뒷면에, 내일에게 쓰는 편지를 적기 시작했다."},
+{who:"me",text:"다들, 할 말이 있어. 축제가 끝나면 떠나려고 했어. 사직서도 써뒀고. 그런데… 이 나무도, 꽃집도, 편지도, 전부 '이어지는 이야기'더라. 나도 도망치지 않을게. 내년 봄에도 여기 있을게."},
+{who:null,text:"잠시 침묵이 흘렀다. 그리고 하루가 울면서 웃었고, 서연은 꽃 한 송이를 내 주머니에 꽂았고, 루아는 그 순간을 찍었고, 미라는 씨앗 봉투를 내 손에 다시 쥐여줬다."},
+{who:"mira",expr:"happy",text:"잘 돌아왔어요, {name} 씨. 내일은, 심는 사람한테 오는 거예요."},
+{effect:"sparkle",sfx:"chime"},
+{who:"haru",expr:"happy",text:"아, 축제 이벤트 시작한다! 떨어지는 벚꽃잎을 잡으면 소원이 이뤄진대. {name}, 도전해봐!"},
+{minigame:"petals",aff:{haru:1,seoyeon:1,rua:1},
+ win:[
+  {who:"haru",expr:"happy",motion:"bounce",text:"잡았다! 소원 이뤄지겠다, {name}!"},
+  {who:"seoyeon",expr:"happy",text:"꽃잎이 손바닥에 앉았네요. …좋은 징조예요."},
+  {who:"rua",expr:"wink",text:"그 순간, 찍었어요! 오늘의 베스트 컷이에요!"},
+  {who:"mira",expr:"happy",text:"꽃잎이 씨앗 봉투 위에 앉았네요. …내일이, 정말 오려나 봐요."},
+  {unlock:"cg-festival-trio"},
+  {effect:"sparkle",sfx:"sparkle"}
+ ],
+ lose:[
+  {who:"haru",expr:"normal",text:"아깝다! 그래도 소원은, 잡으려고 손 뻗은 마음이 중요한 거야."},
+  {unlock:"cg-festival-trio"}
+ ]},
+{who:null,text:"세 사람의 웃음. 그리고 내 어깨에, 또 한 장의 벚꽃잎이 내려앉았다."},
+{effect:"flash",sfx:"sparkle"},
+{who:"me",text:"(내일이… 보여. 내가 선택해야 할 내일이.)"},
+{who:null,text:"축제가 끝나기 전, 벚나무 아래에서 약속하고 싶은 사람이 있다. 누구에게 갈까."},
+{choiceQ:"벚나무 아래, 누구에게 갈까?",
+ choice:[
+  {text:"하루에게 간다 — 연상 선배와의 밤",flag:"haru",lines:[
+    {chars:[["haru","center","shy"]]},
+    {bg:"park",bgm:"romance",warm:true},
+    {unlock:"cg-couple-tree"},
+    {who:"haru",expr:"shy",text:"{name}…? 나를 찾아온 거야? 벚나무 아래로…?"},
+    {who:"me",text:"하루. 아침에 본 내일 말이야. 그 내일에도, 그 다음 내일에도 네가 있었으면 해. 친구가 아니라, 여자로."},
+    {sfx:"heartbeat"},
+    {who:"haru",expr:"surprised",text:"…! 그거, 무슨 뜻인지 알고 말하는 거지? 우리 이제 어른이야. 되돌리기 없어."},
+    {who:"me",text:"알고 말해. 좋아해, 하루. 오래전부터."},
+    {effect:"hearts",sfx:"chime"},
+    {who:"haru",expr:"happy",motion:"lean",text:"나도… 나도 좋아해! 그럼 오늘 밤, 우리 집으로 가자. 와인 한 병 사둔 거 있어. …아니, 와인은 핑계고."},
+    {cine:true},
+    {fade:"black"},
+    {bg:"room",bgm:"romance",warm:true},
+    {chars:[["haru","center","shy"]]},
+    {fade:"clear"},
+    {who:null,text:"하루의 집 현관문이 닫히자마자, 그녀는 안경을 벗어 탁자에 놓고 내 넥타이를 잡아당겼다. 몇 년을 참은 키스는 서툴지 않았다."},
+    {sfx:"heartbeat"},
+    {who:"haru",expr:"shy",text:"정말 괜찮아? 내일 아침에 후회하면, 나 진짜 화낼 거야."},
+    {who:"me",text:"후회는 없어. 오늘 밤도, 내일 아침도, 네 옆에 있을게."},
+    {effect:"hearts"},
+    {who:null,text:"흰 셔츠 단추가 하나씩 풀리고, 와인빛 스커트의 지퍼가 천천히 내려갔다. 서른여덟의 하루는 부끄러워하면서도 물러서지 않았다. 오히려 내 손을 잡아 자기 허리에 둘렀다."},
+    {who:"haru",expr:"shy",text:"…봐도 돼. 아니, 봐줘. 이 나이에도 떨리는 건 똑같네. {name}, 오늘 밤은 선배 말고… 여자로 안아줘."},
+    {choiceQ:"하루를 어떻게 안을까?",
+     choice:[
+      {text:"천천히, 몇 년의 시간을 되갚듯",aff:{haru:2},lines:[
+        {who:null,text:"나는 서두르지 않았다. 목덜미에서 어깨로, 쇄골에서 가슴으로, 입술이 닿을 때마다 하루의 숨이 짧게 끊겼다. 그녀의 손가락이 내 등에서 떨리다 이내 단단히 매달렸다."},
+        {who:"haru",expr:"shy",text:"아… {name}, 거기… 응, 그렇게 천천히… 몇 년을 기다린 보람이 있네."}
+      ]},
+      {text:"깊게, 더는 참지 않고",aff:{haru:2},lines:[
+        {who:null,text:"참아온 몇 년이 한꺼번에 무너졌다. 하루는 웃음 섞인 비명을 지르며 내 목을 끌어안았고, 침대 시트가 우리 무게에 깊게 가라앉았다."},
+        {who:"haru",expr:"surprised",text:"앗…! {name}, 갑자기… 아, 응…! 좋아, 더 가까이… 놓지 마."}
+      ]}
+    ]},
+    {chars:[]},
+    {cg:"cg-haru-night"},
+    {sfx:"heartbeat"},
+    {who:null,text:"조명을 낮춘 침대 위, 실크 슬립 차림의 하루가 나를 올려다봤다. 안경 없는 눈은 평소보다 훨씬 솔직했고, 그 눈이 '와도 돼'라고 말하고 있었다."},
+    {who:"me",text:"하루, 마지막으로 물을게. 정말 괜찮아?"},
+    {who:"haru",expr:"shy",text:"응. 어른끼리 합의한 거야. …들어와, {name}. 오늘 밤은 네가 내 내일이야."},
+    {effect:"hearts",sfx:"heartbeat"},
+    {cg:"cg-haru-expose"},
+    {who:null,text:"와인빛 슬립이 허리 아래로 흘러내리며 하루의 맨가슴이 그대로 드러났다. 부끄러움에 뺨을 붉히면서도 그녀는 가리지 않았다. 오히려 시트를 움켜쥔 채, 봐달라는 듯 나를 올려다봤다."},
+    {who:null,text:"몸이 겹쳐지자 하루의 다리가 내 허리를 감았고, 뜨거운 숨결이 귓가를 적셨다. 처음의 조심스러움은 금세 사라지고, 리듬은 점점 깊고 빠르게 맞물렸다. 그녀의 손톱이 등에서, 목소리가 목덜미에서 번갈아 나를 붙잡았다."},
+    {who:"haru",expr:"shy",text:"아… 아, {name}…! 거기, 응…! 나, 벌써… 아아…!"},
+    {who:null,text:"하루가 몸을 활처럼 젖히며 떨었고, 그 떨림에 나도 함께 무너졌다. 몇 년의 선후배 관계가, 땀과 숨결과 서로의 이름으로 완전히 다른 것이 되어 있었다."},
+    {who:null,text:"한참 뒤, 그녀는 내 가슴에 얼굴을 묻은 채 웃었다. 창밖에서는 벚꽃잎이 여전히 흩날리고 있었다."},
+    {who:"haru",expr:"happy",text:"…선배로서 말하는데, 방금 건 만점이야. 아니, 여자로서 말하는 거야. 한 번 더…는 내일 아침에 하자."},
+    {cgOff:true},
+    {chars:[["haru","center","happy"]]},
+    {fade:"clear"},
+    {who:"haru",expr:"happy",text:"…{name}. 내일 아침, 내가 커피 내릴게. 그러니까 도망가지 마."},
+    {who:"me",text:"도망 안 가. 내일도, 그 다음 날도 여기 있을게."},
+    {unlock:"cg-morning"},
+    {who:"haru",expr:"happy",text:"…일어났어? 커피 내렸어. 그리고 이거, 어제 네 어깨에 붙어 있던 꽃잎. 책갈피로 만들어뒀어."},
+    {who:"me",text:"그 책갈피, 우리 이야기의 첫 페이지에 끼워두자."},
+    {cine:false},
+    {who:null,text:"새벽빛이 커튼 사이로 스며들 때, 하루는 내 팔을 베고 잠들어 있었다. 소문이 보여준 내일은, 바로 이 아침이었다."}
+  ]},
+  {text:"서연에게 간다 — 꽃집 주인의 밤",flag:"seoyeon",lines:[
+    {chars:[["seoyeon","center","shy"]]},
+    {bg:"park",bgm:"romance",warm:true},
+    {unlock:"cg-couple-tree"},
+    {who:"seoyeon",expr:"shy",text:"{name} 씨… 꽃 아치 아래로, 저를 찾아오신 건가요?"},
+    {who:"me",text:"서연 씨. 당신의 꽃집처럼, 내일도 그 다음 날도 곁에서 계절을 맞고 싶어요. 꽃집 주인이 아니라, 여자로서요."},
+    {sfx:"heartbeat"},
+    {who:"seoyeon",expr:"surprised",text:"…첫날, 꽃 상자를 들어준 사람이 당신이었어요. 그날부터, 가게에 꽃을 들일 때마다 당신 얼굴이 떠올랐어요."},
+    {who:"me",text:"좋아해요, 서연 씨. 가게도, 계절도, 혼자 접지 않게 옆에 있을게요."},
+    {effect:"hearts",sfx:"chime"},
+    {who:"seoyeon",expr:"happy",motion:"lean",text:"그럼 이 꽃다발, 받아요. 흰 튤립이에요. '새로운 시작'. …오늘 밤, 가게 위 제 방으로 가요. 압화도 있고, 와인도 있고, 침대도 있어요."},
+    {cine:true},
+    {fade:"black"},
+    {bg:"room",bgm:"romance",warm:true},
+    {chars:[["seoyeon","center","shy"]]},
+    {fade:"clear"},
+    {who:null,text:"꽃집 위 작은 방. 벽에는 계절마다 눌러둔 압화가 액자처럼 걸려 있었다. 서연은 긴 머리를 풀어 어깨에 늘어뜨리고, 압화 펜던트를 탁자에 내려놓았다."},
+    {sfx:"heartbeat"},
+    {who:"seoyeon",expr:"shy",text:"정말 괜찮아요? 어른끼리니까, 확실하게 대답해줘요. 꽃말로 돌려 말하지 말고요."},
+    {who:"me",text:"확실해요. 오늘 밤, 당신 곁에 있고 싶어요."},
+    {effect:"hearts"},
+    {who:null,text:"청록 니트가 천천히 벗겨지고, 긴 검은 머리카락이 침대 위로 흘러내렸다. 마흔둘의 서연은 우아함을 잃지 않은 채, 오히려 그 우아함으로 나를 끌어당겼다."},
+    {who:"seoyeon",expr:"shy",text:"…{name} 씨. 꽃 앞에서는 손이 떨린 적 없는데, 지금은 떨리네요. 그래도 멈추지 마세요. 이 떨림까지, 오늘 밤의 계절이에요."},
+    {choiceQ:"서연과의 밤, 어떤 속도로?",
+     choice:[
+      {text:"꽃잎을 펼치듯, 한 장씩 천천히",aff:{seoyeon:2},lines:[
+        {who:null,text:"나는 그녀의 손등에 입을 맞추고, 손목, 팔, 어깨로 천천히 올라갔다. 서연의 숨이 흔들릴 때마다 그녀의 손가락이 내 셔츠를 쥐었다."},
+        {who:"seoyeon",expr:"shy",text:"아… 그런 식으로 만지면, 저… 꽃말을 다 잊어버려요. 응, 계속해요."}
+      ]},
+      {text:"만개한 밤처럼, 깊고 솔직하게",aff:{seoyeon:2},lines:[
+        {who:null,text:"꽃이 한꺼번에 피듯, 우리는 서로에게 달려들었다. 서연의 긴 머리가 침대 위로 흩어지고, 그녀의 다리가 내 허리를 단단히 감았다."},
+        {who:"seoyeon",expr:"surprised",text:"앗…! {name} 씨, 아…! 응, 좋아요… 더, 더 세게 안아줘요."}
+      ]}
+    ]},
+    {chars:[]},
+    {cg:"cg-seoyeon-night"},
+    {sfx:"heartbeat"},
+    {who:null,text:"압화로 가득한 벽 아래 침대 가장자리, 실크 슬립 차림의 서연이 긴 머리를 흩뜨린 채 나를 기다리고 있었다. 등불 같은 조명이 그녀의 어깨선을 금빛으로 물들였다."},
+    {who:"me",text:"서연 씨, 확실하게 대답해달라고 했죠. 저도 확실해요. 오늘 밤, 당신과 자고 싶어요."},
+    {who:"seoyeon",expr:"shy",text:"…네. 저도요. 어른끼리 합의한 밤이에요. 와요, {name} 씨. 제일 좋은 계절은 이제부터예요."},
+    {effect:"hearts",sfx:"heartbeat"},
+    {cg:"cg-seoyeon-expose"},
+    {who:null,text:"네이비 슬립이 허리까지 내려가고, 긴 머리카락 사이로 서연의 맨가슴이 드러났다. 압화 액자 아래 침대 위에서 그녀는 뺨을 붉힌 채, 가리지 않고 나를 기다리고 있었다."},
+    {who:null,text:"몸이 하나로 겹쳐지자 서연의 허리가 리듬을 타듯 움직였고, 그녀의 목소리가 꽃향기처럼 번졌다. 꽃을 묶던 섬세한 손끝이 내 등을 긁으며 박자를 만들었다."},
+    {who:"seoyeon",expr:"shy",text:"아… 아아, {name} 씨…! 거기예요, 응…! 저, 이제… 아…!"},
+    {who:null,text:"그녀가 내 이름을 부르며 떨었고, 나도 그 떨림 속으로 함께 가라앉았다. 방 안에는 한동안 두 사람의 거친 숨소리와 꽃향기만 남았다."},
+    {who:null,text:"서연은 내 팔을 베고 누워 천장을 보며 작게 웃었다. 가게를 접을지 고민하던 얼굴은 사라지고, 다음 계절을 정한 얼굴이었다."},
+    {who:"seoyeon",expr:"happy",text:"…이 밤, 압화로 남길 수는 없겠네요. 대신 내일 아침, 가게 문을 같이 열어요. 그게 제 대답이에요."},
+    {cgOff:true},
+    {chars:[["seoyeon","center","happy"]]},
+    {fade:"clear"},
+    {who:"seoyeon",expr:"happy",text:"…내일 아침, 꽃집 셔터 여는 소리에 깨는 거예요. 약속이에요."},
+    {who:"me",text:"약속해요. 꽃 향기가 나는 쪽으로, 매일 찾아갈게요."},
+    {unlock:"cg-morning"},
+    {who:"seoyeon",expr:"happy",text:"이 압화 책갈피, 제목을 정했어요. '벚꽃이 닿으면'. …다음 계절은, {name} 씨와 함께 눌러둬요."},
+    {who:"me",text:"좋아요. 매일 아침, 그 계절부터 시작해요."},
+    {cine:false},
+    {who:null,text:"아침 햇살과 함께 꽃집 셔터가 열렸다. 소문이 보여준 내일은, 꽃향기로 시작되는 아침이었다."}
+  ]},
+  {text:"루아에게 간다 — 카메라 없는 밤",flag:"rua",lines:[
+    {chars:[["rua","center","shy"]]},
+    {bg:"park",bgm:"romance",warm:true},
+    {unlock:"cg-couple-tree"},
+    {who:"rua",expr:"shy",text:"{name} 씨…? 저, 지금 카메라 들고 있는데… 이 순간 찍어도 돼요?"},
+    {who:"me",text:"루아 씨. 내 내일을 찍어달라고 했죠. 그 내일에, 찍는 당신도 같이 있었으면 해요. 간호사로서가 아니라, 여자로요."},
+    {sfx:"heartbeat"},
+    {who:"rua",expr:"surprised",motion:"shake",text:"에…? 그 말은, 그러니까…! 저 어른이에요, 그 말의 뜻 다 알아요!"},
+    {who:"me",text:"알고 말해요. 좋아해요, 루아 씨. 다음 사진은 둘이 같이 찍어요."},
+    {effect:"hearts",sfx:"chime"},
+    {who:"rua",expr:"happy",motion:"bounce",text:"네!! 백 장, 천 장 찍어요! …그런데 오늘 밤은 카메라 없이요. 제 집, 여기서 가까워요. 와인잔 두 개 꺼내둘게요."},
+    {cine:true},
+    {fade:"black"},
+    {bg:"room",bgm:"romance",warm:true},
+    {chars:[["rua","center","shy"]]},
+    {fade:"clear"},
+    {who:null,text:"루아의 집 벽에는 그녀가 찍은 사진들이 가득했다. 그녀는 카메라를 선반에 올려놓고, 처음으로 렌즈 없이 나를 똑바로 봤다."},
+    {sfx:"heartbeat"},
+    {who:"rua",expr:"shy",text:"정말 괜찮아요? 저, 한번 잡으면 안 놓는 성격이에요."},
+    {who:"me",text:"놓지 마요. 오늘 밤도, 내일도."},
+    {effect:"hearts"},
+    {who:null,text:"묶었던 분홍 머리가 풀려 어깨로 흘러내리고, 간호사복 단추가 하나씩 풀려갔다. 서른다섯의 루아는 장난스러운 미소 뒤에 진지한 눈을 숨기고 있었다."},
+    {who:"rua",expr:"shy",text:"…{name} 씨. 오늘은 사진으로 안 남길 거예요. 대신 몸으로 기억해줘요. 저, 생각보다 욕심 많아요."},
+    {choiceQ:"루아의 욕심에 어떻게 답할까?",
+     choice:[
+      {text:"카메라 없이, 눈을 보며 천천히",aff:{rua:2},lines:[
+        {who:null,text:"나는 그녀의 뺨을 감싸고 이마, 코끝, 입술 순으로 입을 맞췄다. 루아의 장난기는 사라지고, 대신 뜨거운 숨과 떨리는 손이 남았다."},
+        {who:"rua",expr:"shy",text:"아… 그런 눈으로 보면, 저… 셔터보다 심장이 먼저예요. 응, 계속 봐줘요."}
+      ]},
+      {text:"욕심대로, 깊고 솔직하게",aff:{rua:2},lines:[
+        {who:null,text:"루아를 침대에 눕히자 그녀가 웃으며 내 목을 끌어당겼다. 웃음은 곧 신음으로 바뀌고, 분홍 머리가 시트 위로 흩어졌다."},
+        {who:"rua",expr:"surprised",text:"앗…! {name} 씨, 아…! 응, 좋아요… 저 안 놓는다고 했죠? 당신도 놓지 마요."}
+      ]}
+    ]},
+    {chars:[]},
+    {cg:"cg-rua-night"},
+    {sfx:"heartbeat"},
+    {who:null,text:"사진으로 가득한 벽 아래 침대 위, 금빛 실크 차림의 루아가 풀린 머리를 흩뜨린 채 나를 올려다봤다. 렌즈 없는 그녀의 눈은 어떤 사진보다 솔직했다."},
+    {who:"me",text:"루아 씨, 정말 괜찮아요? 한번 잡으면 안 놓는다고 했죠."},
+    {who:"rua",expr:"shy",text:"네, 합의 완료예요. 들어와요, {name} 씨. 오늘 밤의 베스트 컷은, 우리 둘만 아는 거예요."},
+    {effect:"hearts",sfx:"heartbeat"},
+    {cg:"cg-rua-expose"},
+    {who:null,text:"금빛 실크가 허리 아래로 미끄러지며 루아의 맨가슴이 그대로 드러났다. 장난스러운 미소와 붉어진 뺨이 함께였다. 그녀는 가리지 않았다. 오히려 한쪽 허벅지까지 드러낸 채 나를 올려다봤다."},
+    {who:null,text:"몸이 겹쳐지자 루아의 다리가 내 허리를 감고, 그녀의 목소리가 귓가에서 솔직하게 흘러나왔다. 웃음과 신음이 번갈아 터졌고, 리듬은 점점 깊어졌다."},
+    {who:"rua",expr:"shy",text:"아… 아아, {name} 씨…! 거기, 응…! 저, 벌써… 아…!"},
+    {who:null,text:"루아가 내 등을 끌어안으며 떨었고, 나도 함께 무너졌다. 사진으로는 절대 담을 수 없는 체온이, 그 밤의 유일한 기록이 됐다."},
+    {who:null,text:"한참 뒤 루아는 내 가슴에 턱을 괴고 웃었다. 카메라를 들지 않은 그녀의 얼굴이, 가장 예쁜 사진 같았다."},
+    {who:"rua",expr:"happy",text:"…이 순간, 안 찍길 잘했어요. 대신 내일 아침 얼굴은 꼭 찍을 거예요. 각오해요."},
+    {cgOff:true},
+    {chars:[["rua","center","happy"]]},
+    {fade:"clear"},
+    {who:"rua",expr:"happy",text:"…내일 아침, 제일 먼저 당신 얼굴 찍을 거예요. 잠든 얼굴도, 깬 얼굴도 전부요."},
+    {who:"me",text:"좋아요. 내일도, 그 다음 날도 찍어줘요. 같이."},
+    {unlock:"cg-morning"},
+    {who:"rua",expr:"happy",text:"이 사진 제목은 '내일, 첫 장'이에요. 사진첩은 이제부터 둘이 채우는 거예요."},
+    {who:"me",text:"백 장, 천 장 찍자. 전부 같이."},
+    {cine:false},
+    {who:null,text:"아침, 셔터 소리에 눈을 떴다. 소문이 보여준 내일은, 이 사진 한 장으로 시작되고 있었다."}
+  ]},
+  {text:"아직은, 혼자 벚나무를 올려다본다",flag:"alone",lines:[
+    {chars:[]},
+    {bg:"park",bgm:"night",warm:false},
+    {who:null,text:"나는 벚나무 아래 혼자 서서, 와인잔을 기울이며 흩날리는 꽃잎을 올려다보았다."},
+    {who:"me",text:"연인은 아직 정하지 않았어. 그래도 이 동네의 내일은, 이제 도망치지 않고 같이 심을 거야."},
+    {who:null,text:"어깨의 꽃잎이 바람에 실려 밤하늘로 사라졌다. 선택하지 않은 내일도, 언젠가는 선택할 내일이 된다."}
+  ]}
+]},
+{ending:true}
+];
+
+var ENDINGS = {
+  haru:{portrait:IMG_DATA["assets/haru-happy.webp"],
+    title:"하루 엔딩 — 「연상 선배의 내일」",
+    trueText:"벚꽃잎이 닿은 날 본 내일은, 하루와 한 침대에서 맞는 아침이었다. 몇 년의 선후배 관계는 하룻밤 사이에 연인의 관계가 됐고, 소문은 진짜였다. 다만 내일을 보여준 건 꽃잎이 아니라, 늘 곁에 있던 하루의 마음이었다.",
+    softText:"하루는 웃으며 내 손을 잡았다. 아직 서툰 두 어른이지만, 벚나무 아래의 약속과 그날 밤의 온기는 분명히 시작되고 있었다. 다음 봄에는, 더 가까워져 있을 것이다."},
+  seoyeon:{portrait:IMG_DATA["assets/seoyeon-happy.webp"],
+    title:"서연 엔딩 — 「꽃향기의 내일」",
+    trueText:"서연화원의 셔터가 아침 햇살과 함께 열렸다. 가게를 접을까 고민하던 꽃집 주인은 이제 내 곁이라는 계절을 찾았고, 압화로 가득한 방의 밤은 연인의 아침으로 이어졌다. 내일은 그 꽃향기처럼 따뜻할 것이다.",
+    softText:"서연은 수줍게 웃으며 압화 책갈피를 건넸다. 뒷면에는 오늘의 날짜와 내 이름이 적혀 있었다. 이 계절의 다음 페이지는, 둘이 함께 눌러둘 것이다."},
+  rua:{portrait:IMG_DATA["assets/rua-wink.webp"],
+    title:"루아 엔딩 — 「사진 속의 내일」",
+    trueText:"찰칵, 셔터 소리와 함께 두 사람의 아침이 한 장의 사진에 담겼다. 간호사 루아의 청진기보다 먼저, 그녀의 웃음이 내 심장을 뛰게 했다. 루아의 사진첩 첫 장에는 '어른의 내일'이라는 제목과, 나란히 웃는 우리가 있었다. 이 사진첩은 이제부터 둘이 채워 갈 것이다.",
+    softText:"루아는 카메라를 내리고 처음으로 렌즈 너머가 아닌, 바로 눈앞의 나를 보며 웃었다. 그 미소가, 다음 사진의 제목이 될 것이다."},
+  alone:{portrait:IMG_DATA["assets/bg-park.webp"],
+    title:"노멀 엔딩 — 「아직 정해지지 않은 내일」",
+    trueText:"꽃잎은 바람에 실려 밤하늘로 사라졌다. 연인은 아직 정하지 않았지만, 사직서 뒷면에 쓴 편지와 씨앗 봉투가 주머니에 남아 있었다. 어른의 봄은, 도망치지 않는 쪽으로 이어지고 있었다.",
+    softText:"꽃잎은 바람에 실려 밤하늘로 사라졌다. 연인은 아직 정하지 않았지만, 사직서 뒷면에 쓴 편지와 씨앗 봉투가 주머니에 남아 있었다. 어른의 봄은, 도망치지 않는 쪽으로 이어지고 있었다."}
+};
+
+/* ================= 사이드 에피소드 ================= */
+var EPISODES = [
+{id:"ep-haru",tag:"사이드 에피소드",title:"하루의 야식",
+ desc:"마감 전날 밤, 하루의 집 앞 편의점. 축제 안내문과 야식과, 조금 솔직해진 대화.",
+ steps:[
+  {chapter:["사이드 에피소드","하루의 야식"]},
+  {bg:"cafe",bgm:"cafe",amb:null,warm:true},
+  {chars:[["haru","center","sad"]]},
+  {who:null,text:"마감 전날 밤 열한 시. 하루에게서 메시지가 왔다. '안내문이 안 끝나. 편의점 야식 사줄 사람 구함.'"},
+  {who:"haru",expr:"sad",text:"왔네… 교사가 안내문 앞에서 울고 있으면, 그건 진짜 힘든 거야."},
+  {who:"me",text:"삼각김밥이랑 컵라면, 그리고 네가 좋아하는 딸기우유. 자."},
+  {who:"haru",expr:"happy",motion:"bounce",text:"딸기우유까지 기억해? …너는 진짜, 사람 마음을 잘 알아."},
+  {who:null,text:"편의점 앞 파라솔 아래, 나란히 앉아 컵라면 김을 쐬었다. 밤공기가 차가웠다."},
+  {who:"haru",expr:"shy",text:"있잖아. 일 힘들 때 제일 먼저 생각나는 사람이, 너야. 옛날부터 그랬어."},
+  {choiceQ:"하루의 솔직한 말에, 어떻게 답할까?",
+   choice:[
+    {text:"「나도 그래. 그래서 왔어」",aff:{haru:1},lines:[
+      {who:"me",text:"나도 그래. 그래서 왔어."},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:"haru",expr:"shy",motion:"lean",text:"…그 말, 안내문보다 오래 남겠다. 고마워, {name}."}
+    ]},
+    {text:"재킷을 어깨에 걸쳐준다",aff:{haru:1},lines:[
+      {who:"me",text:"춥지? 이거 걸쳐. 원고는 내가 옆에서 봐줄게."},
+      {who:"haru",expr:"happy",text:"…따뜻하다. 재킷도, 너도."},
+      {effect:"hearts",sfx:"chime"}
+    ]}
+   ]},
+  {who:"haru",expr:"happy",text:"좋아, 충전 완료! 안내문 끝내고, 다음엔 내가 야식 살게. 약속이야."},
+  {unlock:"cg-haru-cafe"},
+  {episodeEnd:true}
+ ]},
+{id:"ep-seoyeon",tag:"사이드 에피소드",title:"서연의 꽃다발 수업",
+ desc:"꽃집 주인 서연의 일대일 꽃다발 수업. 줄기를 잡은 손보다, 닿은 손등이 더 신경 쓰인다.",
+ steps:[
+  {chapter:["사이드 에피소드","서연의 꽃다발 수업"]},
+  {bg:"cafe",bgm:"cafe",amb:null,warm:true},
+  {chars:[["seoyeon","center","happy"]]},
+  {who:"seoyeon",expr:"happy",text:"오늘은 {name} 씨에게 꽃다발 묶는 법을 가르쳐드릴게요. 자, 옆에 서세요. 작업대는 하나뿐이라… 좁을 거예요."},
+  {who:"me",text:"(긴 머리카락이 어깨에 닿는다. 프리지아 향이 난다.)"},
+  {who:"seoyeon",expr:"normal",text:"줄기는 이렇게, 나선으로 겹쳐서 잡아요. …아, 손에 힘이 너무 들어갔어요. 제가 잡아드릴게요."},
+  {who:null,text:"서연의 손이 내 손등을 감쌌다. 차갑던 손끝이, 닿은 자리부터 따뜻해졌다."},
+  {who:"seoyeon",expr:"shy",text:"…심장 소리가, 꽃집 종소리보다 크게 들리는 것 같아요. 제 것인지, {name} 씨 것인지 모르겠어요."},
+  {choiceQ:"닿은 손을, 어떻게 할까?",
+   choice:[
+    {text:"손을 뒤집어 맞잡는다",aff:{seoyeon:1},lines:[
+      {who:"me",text:"둘 다예요. …이 손, 놓기 싫어요."},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:"seoyeon",expr:"shy",motion:"lean",text:"…수업은, 다음 시간에 이어서 해요. 오늘은 이대로 조금만 더 있어요."}
+    ]},
+    {text:"「선생님, 다음 꽃은요?」",aff:{seoyeon:1},lines:[
+      {who:"me",text:"선생님, 다음 꽃은 뭐예요?"},
+      {who:"seoyeon",expr:"happy",motion:"nod",text:"후후, 열심이네요. 다음 꽃은… 제일 좋아하는 꽃이에요. 꽃말은 비밀이에요."},
+      {effect:"hearts",sfx:"chime"}
+    ]}
+   ]},
+  {who:"seoyeon",expr:"happy",text:"오늘 수업은 여기까지. 다음 시간에는, 두 사람이 묶는 꽃다발을 준비해둘게요."},
+  {unlock:"cg-festival-trio"},
+  {episodeEnd:true}
+ ]},
+{id:"ep-rua",tag:"사이드 에피소드",title:"루아의 야간 촬영",
+ desc:"별이 보이는 공원에서 간호사 루아의 야간 촬영. 카메라 너머가 아닌, 바로 옆의 루아.",
+ steps:[
+  {chapter:["사이드 에피소드","루아의 야간 촬영"]},
+  {bg:"park",bgm:"night",amb:"wind",warm:false},
+  {chars:[["rua","center","happy"]]},
+  {who:"rua",expr:"wink",motion:"bounce",text:"{name} 씨! 오늘 밤은 별이 잘 보여요. 야간 촬영 어시스턴트, 해주실 거죠?"},
+  {who:"me",text:"삼각대 들고 따라다니는 역할이면 자신 있어요."},
+  {sfx:"shutter"},
+  {who:"rua",expr:"normal",text:"장노출이라 셔터 누르고 한참 기다려야 해요. …기다리는 동안, 얘기해요. 우리 얘기."},
+  {who:"rua",expr:"shy",text:"저는요, 사진 찍을 때 제일 솔직해져요. 그래서 좋아하는 사람 앞에서는 카메라를 들어요. 숨으려고요."},
+  {who:"me",text:"그럼 지금은, 숨고 싶은 거예요?"},
+  {who:"rua",expr:"shy",motion:"shake",text:"…아니요. 오늘은 카메라 없이 보고 싶어요. {name} 씨를, 바로 눈앞에서요."},
+  {choiceQ:"카메라를 내린 루아에게, 어떻게 답할까?",
+   choice:[
+    {text:"손을 잡고 별을 올려다본다",aff:{rua:1},lines:[
+      {who:"me",text:"그럼 같이 봐요. 별도, 서로도."},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:"rua",expr:"happy",motion:"lean",text:"…이 순간은 사진으로 못 남기겠네요. 대신, 기억에 남길게요. 평생요."}
+    ]},
+    {text:"「그럼 제가 찍을게요, 루아 씨를」",aff:{rua:1},lines:[
+      {sfx:"shutter"},
+      {who:"rua",expr:"surprised",text:"에엣, 또 반칙! …그래도 그 사진, 저한테만 보여줘요. 약속이에요."},
+      {effect:"hearts",sfx:"chime"}
+    ]}
+   ]},
+  {who:"rua",expr:"happy",text:"오늘 촬영, 대성공이에요. 별 사진보다 더 좋은 걸 얻었으니까요."},
+  {unlock:"cg-rua-street"},
+  {episodeEnd:true}
+ ]},
+{id:"ep-beach",tag:"사이드 에피소드 · 수영복",title:"여름 바다, 세 사람의 수영복",
+ desc:"축제 뒤풀이로 떠난 여름 바다. 수영복 차림의 세 사람과, 어른의 여름날.",
+ steps:[
+  {chapter:["사이드 에피소드","여름 바다, 세 사람의 수영복"]},
+  {bg:"beach",bgm:"festival",amb:"wind",warm:true},
+  {chars:[]},
+  {who:null,text:"축제가 끝나고 첫 주말. 뒤풀이를 겸해, 네 사람은 여름 바다로 왔다. 파라솔 아래 돗자리를 펴고 고개를 들었을 때——"},
+  {cg:"cg-haru-swimsuit"},
+  {sfx:"chime"},
+  {who:null,text:"와인빛 비키니 차림의 하루가 물가에 서서 머리카락을 쓸어 넘겼다. 「뭐야, {name}. 그렇게 빤히 보면… 어른이라도 부끄럽다고?」 말과 달리, 그녀는 도망가지 않았다."},
+  {who:"me",text:"(선배의 수영복 차림은… 심장에 안 좋다. 진짜로.)"},
+  {cg:"cg-haru-swimsuit-back"},
+  {who:null,text:"하루가 바다 쪽으로 걸어가다 뒤를 돌아봤다. 물결에 젖은 모래 위, 비키니 아래로 이어지는 허리와 엉덩이의 곡선이 햇빛에 반짝였다. 「안 들어올 거야? 물, 생각보다 따뜻해.」"},
+  {cg:"cg-seoyeon-swimsuit"},
+  {who:null,text:"네이비 비키니에 하늘빛 사롱을 두른 서연이 물가에서 조용히 웃었다. 긴 검은 머리카락이 바닷바람에 흩날렸다. 「꽃집 앞치마를 벗으니까, 조금 어색하네요. {name} 씨, 이상하지 않아요?」"},
+  {who:"me",text:"전혀요. 오히려… 눈을 어디 둬야 할지 모르겠어요."},
+  {cg:"cg-seoyeon-swimsuit-back"},
+  {who:null,text:"서연이 사롱을 손에 들고 천천히 물속으로 걸어 들어갔다. 허리까지 내려오는 긴 머리카락 아래로 드러난 등, 물결이 닿을 때마다 움찔하는 허리와 엉덩이. 뒤돌아본 그녀가 살짝 웃었다. 「…봐도 돼요. 오늘은, 그런 날이니까요.」"},
+  {cg:"cg-rua-swimsuit"},
+  {sfx:"shutter"},
+  {who:null,text:"머스타드빛 비키니의 루아가 카메라를 들고 윙크했다. 간호사복을 벗은 모습은 평소와 또 달랐다. 「찰칵! {name} 씨, 지금 표정 최고예요! 수영복 차림 세 명한테 둘러싸인 남자의 얼굴, 전시 후보예요!」"},
+  {cg:"cg-rua-swimsuit-back"},
+  {who:null,text:"루아가 파도 속으로 뛰어들다 뒤를 돌아봤다. 물방울이 튀는 다리, 비키니 아래의 둥근 엉덩이가 햇빛을 받아 반짝였다. 「빨리 와요! 안 오면 이 뒷모습, 사진으로만 남길 거예요!」"},
+  {cgOff:true},
+  {who:null,text:"파라솔 그늘 아래, 세 사람이 나란히 앉아 수박을 나눠 먹었다. 미라는 래시가드 차림으로 묘목 화분을 그늘에 옮겨두고 웃었다. 바다보다 눈부신 여름이, 바로 옆에 있었다."},
+  {choiceQ:"돗자리 위, 누구 옆에 앉을까?",
+   choice:[
+    {text:"하루 옆 — 선배의 어깨에 기대어",aff:{haru:1},lines:[
+      {who:"me",text:"하루, 옆자리 비었어?"},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:null,text:"하루가 수박을 한 입 건네며 웃었다. 「앉아. …그리고 아까 내 뒷모습, 너무 오래 봤더라? 뭐, 봐도 된다고 했으니까.」"}
+    ]},
+    {text:"서연 옆 — 파도 소리를 들으며",aff:{seoyeon:1},lines:[
+      {who:"me",text:"서연 씨 옆에 앉아도 돼요?"},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:null,text:"서연이 사롱 자락을 살짝 걷어 자리를 내줬다. 「파도 소리가… 꽃집 종소리보다 좋네요. 옆에 있어 주니까요.」"}
+    ]},
+    {text:"루아 옆 — 카메라를 함께 보며",aff:{rua:1},lines:[
+      {who:"me",text:"루아 씨, 아까 찍은 사진 보여줘요."},
+      {effect:"hearts",sfx:"heartbeat"},
+      {who:null,text:"루아가 카메라를 내밀며 어깨를 붙여왔다. 「이 사진 제목은 '여름의 내일'이에요. …다음 여름도, 같이 와요.」"}
+    ]}
+   ]},
+  {who:null,text:"해가 기울 무렵, 네 사람은 젖은 발자국을 모래 위에 남기며 돌아왔다. 어른의 여름은, 생각보다 뜨거웠다."},
+  {episodeEnd:true}
+ ]}
+];
+</script>
+<script>
+"use strict";
+/* ================= 게임 엔진 ================= */
+var $=function(id){ return document.getElementById(id); };
+var state=null, typing=null, busy=false;
+var autoMode=false, skipMode=false, autoTimer=null, skipTimer=null;
+var saveSlots=[null,null,null,null,null,null], lastSnapshot=null;
+var bgFlip=false, currentBg=null, charEls={};
+var lastVoiceLine=null;
+
+function newState(){
+  return { queue:STORY.slice(), stage:[], bg:null, bgm:null,  amb:null,
+    warm:false, cine:false, cg:null, aff:{haru:0,seoyeon:0,rua:0}, flag:null,
+    name:($("playerName").value.trim()||"지훈"), backlog:[], chapter:"프롤로그",
+    lastLine:null, pendingChoice:null };
+}
+function fmt(text){ return text.split("{name}").join(state?state.name:"지훈"); }
+function heartsFor(aff){
+  var n = aff>=13?5 : aff>=10?4 : aff>=7?3 : aff>=4?2 : aff>=1?1 : 0;
+  var s="";
+  for(var i=0;i<5;i++) s+= i<n ? "♥" : '<span class="off">♥</span>';
+  return s;
+}
+function renderAffection(){
+  if(!state) return;
+  HEROINE_IDS.forEach(function(id){ if(typeof state.aff[id]!=="number") state.aff[id]=0; });
+  $("affection").innerHTML=HEROINE_IDS.map(function(id){
+    return '<div class="aff-chip">'+CHARS[id].short+
+      ' <span class="hearts">'+heartsFor(state.aff[id])+'</span></div>';
+  }).join("");
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2400);
+}
+function setBg(name,instant){
+  if(!BG_SRC[name]) return;
+  unlockCG("bg-"+name,true);
+  if(name===currentBg && !instant) return;
+  currentBg=name;
+  var showEl=bgFlip?$("bgA"):$("bgB"), hideEl=bgFlip?$("bgB"):$("bgA");
+  bgFlip=!bgFlip;
+  showEl.innerHTML='<img src="'+BG_SRC[name]+'" alt="">';
+  if(instant){ showEl.style.transition="none"; hideEl.style.transition="none"; }
+  showEl.classList.add("on"); hideEl.classList.remove("on");
+  if(instant) setTimeout(function(){ showEl.style.transition=""; hideEl.style.transition=""; },60);
+}
+var CG_SRC={"cg-haru-night":IMG_DATA["assets/cg-haru-night.webp"],"cg-seoyeon-night":IMG_DATA["assets/cg-seoyeon-night.webp"],
+  "cg-rua-night":IMG_DATA["assets/cg-rua-night.webp"],
+  "cg-haru-expose":IMG_DATA["assets/cg-haru-expose.webp"],"cg-seoyeon-expose":IMG_DATA["assets/cg-seoyeon-expose.webp"],
+  "cg-rua-expose":IMG_DATA["assets/cg-rua-expose.webp"],
+  "cg-haru-swimsuit":IMG_DATA["assets/cg-haru-swimsuit.webp"],"cg-haru-swimsuit-back":IMG_DATA["assets/cg-haru-swimsuit-back.webp"],
+  "cg-seoyeon-swimsuit":IMG_DATA["assets/cg-seoyeon-swimsuit.webp"],"cg-seoyeon-swimsuit-back":IMG_DATA["assets/cg-seoyeon-swimsuit-back.webp"],
+  "cg-rua-swimsuit":IMG_DATA["assets/cg-rua-swimsuit.webp"],"cg-rua-swimsuit-back":IMG_DATA["assets/cg-rua-swimsuit-back.webp"],
+  };
+function showEventCg(id){
+  var box=$("eventCg");
+  if(!id){ box.classList.remove("on","video-on"); if(state) state.cg=null; return; }
+  box.querySelector("img").src=CG_SRC[id]||id;
+  box.classList.remove("video-on"); box.classList.add("on");
+  if(state) state.cg=id;
+  unlockCG(id,true);
+}
+var videoDone=null;
+function playEventVideo(src){
+  var box=$("eventCg"), v=box.querySelector("video");
+  busy=true;
+  box.classList.add("on","video-on");
+  if(v.getAttribute("src")!==src) v.src=src;
+  v.currentTime=0;
+  var finished=false;
+  videoDone=function(){
+    if(finished) return; finished=true; videoDone=null;
+    try{ v.pause(); }catch(e){}
+    box.classList.remove("on","video-on");
+    busy=false; advance();
+  };
+  v.onended=videoDone; v.onerror=videoDone;
+  var p=v.play(); if(p&&p.catch) p.catch(function(){ /* 자동재생이 막히면 탭으로 진행 */ });
+}
+/* 메쉬 리깅: 스프라이트를 가로 스트립 메쉬로 나눠 호흡(가슴 확장)·
+   고개 기울임·머리카락 흔들림을 정점 단위로 변형한다.
+   얼굴 영역은 한 덩어리로 이동해 눈·입 오버레이와 어긋나지 않는다. */
+var SPRITE_SIZE={haru:[558,1152],seoyeon:[518,1152],rua:[542,1152],mira:[530,1152],taesik:[555,1152]};
+var spriteImgs={}, meshReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spriteImg(src){
+  if(!spriteImgs[src]){ var im=new Image(); im.src=src; spriteImgs[src]=im; }
+  return spriteImgs[src];
+}
+function headOffset(id,t,talking){
+  var phase=id==="seoyeon"?2.1:id==="rua"?4.2:id==="mira"?5.6:id==="taesik"?1.2:0;
+  return Math.sin(t/2600+phase)*3.4+Math.sin(t/4100+phase*1.7)*1.6
+    +(talking?Math.sin(t/190)*1.2:0);
+}
+/* 깜빡임 상태: 캐릭터마다 독립 타이밍, 190ms 동안 부드럽게 감겼다 뜬다.
+   눈꺼풀 패치를 얹지 않고 눈 높이의 메쉬 스트립을 세로로 압축해
+   실제 눈이 감기는 것처럼 보이게 한다 */
+function blinkAmount(el,t){
+  if(meshReduced||el.dataset.expr==="wink") return 0;
+  if(!el._nextBlink) el._nextBlink=t+900+Math.random()*2600;
+  if(t>=el._nextBlink&&!el._blinkStart){
+    el._blinkStart=t;
+    el._blinkDur=170+Math.random()*60;
+    el._nextBlink=t+2600+Math.random()*3000+(Math.random()<.14?340:0);
+    if(el._nextBlink-t<700) el._doubleBlink=true;
+  }
+  if(el._blinkStart){
+    var p=(t-el._blinkStart)/el._blinkDur;
+    if(p>=1){
+      el._blinkStart=0;
+      if(el._doubleBlink){ el._doubleBlink=false; el._nextBlink=t+130; }
+      return 0;
+    }
+    return Math.sin(p*Math.PI);
+  }
+  return 0;
+}
+function drawMesh(canvas,id,t,talking,blink,mouth){
+  var src=canvas.dataset.src; if(!src) return;
+  var img=spriteImg(src);
+  if(!img.complete||!img.naturalWidth) return;
+  if(meshReduced&&canvas._drawnSrc===src) return;
+  canvas._drawnSrc=src;
+  var ctx=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  var phase=id==="seoyeon"?2.1:id==="rua"?4.2:id==="mira"?5.6:id==="taesik"?1.2:0;
+  var breath=meshReduced?0:Math.sin(t/1500+phase)+Math.sin(t/2300+phase)*.35;
+  var head=meshReduced?0:headOffset(id,t,talking);
+  var tilt=meshReduced?0:Math.sin(t/3400+phase)*.011+(talking?Math.sin(t/380+phase)*.006:0);
+  var sway=meshReduced?0:Math.sin(t/4300+phase*1.3);
+  var face=FACE[id], eyeY=face.eye, mouthY=face.mouth;
+  /* 캔버스 양쪽 4% 여백: 호흡 확장·고개 이동에도 팔/머리가 잘리지 않는다 */
+  var innerW=W*.92, x0=W*.04;
+  var y=0;
+  while(y<H){
+    var step=(y<H*.42)?3:11;
+    if(y+step>H) step=H-y;
+    var yF=(y+step/2)/H;
+    /* 세로 워프 역변환: 깜빡임은 눈 띠를 압축, 말할 때는 입 띠를 확장 */
+    var srcYF=yF, srcScale=1;
+    if(blink>0){
+      var de=(yF-eyeY)/.016, ge=Math.exp(-de*de);
+      srcYF+=blink*.84*(yF-eyeY)*ge;
+      srcScale+=blink*3.4*ge;
+    }
+    if(mouth>0){
+      var dm=(yF-mouthY)/.013, gm=Math.exp(-dm*dm);
+      srcYF-=mouth*.38*(yF-mouthY)*gm;
+      srcScale-=mouth*.30*gm;
+    }
+    var headW=Math.max(0,(0.48-yF)/0.48); headW=headW*headW*(3-2*headW);
+    var hairW=(yF>0.04&&yF<0.58&&!meshReduced)?
+      Math.sin(t/820+phase+yF*10)*2.0*(1-headW)*Math.min(1,(yF-.04)/.1):0;
+    var hipW=Math.exp(-Math.pow((yF-face.hip)/0.14,2));
+    var xOff=head*headW+tilt*(0.44-yF)*H*headW+hairW+sway*2.4*hipW-sway*1.2*headW;
+    var chest=Math.exp(-Math.pow((yF-face.chest)/0.11,2));
+    var scaleX=1+0.003*breath+0.015*breath*chest-0.005*breath*hipW;
+    var bob=(talking&&!meshReduced)?Math.sin(t/190)*1.7*headW:0;
+    var rise=-breath*1.9*headW-breath*.7*chest;
+    var dw=innerW*scaleX;
+    var srcY=srcYF*img.naturalHeight, srcH=step/H*img.naturalHeight*srcScale;
+    ctx.drawImage(img,0,Math.max(0,srcY-srcH/2),img.naturalWidth,srcH,
+      x0+(innerW-dw)/2+xOff,y+bob+rise,dw,step+1.4);
+    y+=step;
+  }
+}
+function meshLoop(t){
+  requestAnimationFrame(meshLoop);
+  if(document.hidden) return;
+  document.querySelectorAll("#chars .char").forEach(function(el){
+    var id=el.dataset.id, talking=el.classList.contains("talking");
+    var blink=blinkAmount(el,t);
+    var target=talking?Math.max(0,Math.sin(t/95)*.62+Math.sin(t/57+1.3)*.38):0;
+    el._mouth=(el._mouth||0)+(target-(el._mouth||0))*.45;
+    var a=el.querySelector(".layer-a"), b=el.querySelector(".layer-b");
+    if(a) drawMesh(a,id,t,talking,blink,el._mouth);
+    if(b&&b.dataset.src&&+b.style.opacity>0) drawMesh(b,id,t,talking,blink,el._mouth);
+  });
+}
+function renderStage(speaker){
+  var wrap=$("chars"), seen={};
+  wrap.dataset.count=state.stage.length;
+  state.stage.forEach(function(c){
+    seen[c.id]=true;
+    var el=charEls[c.id];
+    if(!el){
+      el=document.createElement("div");
+      el.className="char"; el.dataset.id=c.id;
+      var sz=SPRITE_SIZE[c.id], cw=Math.round(760*sz[0]/sz[1]*1.087);
+      el.innerHTML='<div class="inner"><canvas class="layer-a" width="'+cw+'" height="760" role="img" aria-label="'+CHARS[c.id].short+'"></canvas>'+
+                   '<canvas class="layer-b" width="'+cw+'" height="760"></canvas></div>';
+      el.querySelector(".layer-a").dataset.src=spriteSrc(c.id,c.expr);
+      el.dataset.expr=c.expr;
+      wrap.appendChild(el); charEls[c.id]=el;
+      if(c.motion==="enter"||c.motion==="enter-left"){
+        el.classList.add(c.motion==="enter-left"?"enter-left":"enter");
+        setTimeout(function(){ el.classList.remove("enter","enter-left"); },850);
+      }
+    }
+    /* className을 통째로 갈면 깜빡임·입 움직임 클래스가 대사마다
+       지워져 눈꺼풀/입이 툭 끊겨 번쩍이므로 상태를 보존한다 */
+    el.className="char pos-"+c.pos+(speaker===c.id?" speaking":"")+
+      (el.classList.contains("talking")?" talking":"");
+    if(el.dataset.expr!==c.expr){
+      el.dataset.expr=c.expr;
+      var a=el.querySelector(".layer-a"), b=el.querySelector(".layer-b");
+      var newSrc=spriteSrc(c.id,c.expr), newImg=spriteImg(newSrc);
+      if(newImg.complete&&newImg.naturalWidth){
+        b.dataset.src=newSrc; b._drawnSrc=null;
+        b.style.opacity="1";
+        /* 같은 그림이 겹친 채 페이드아웃하면 알파 경계가 진해졌다 옅어져
+           번쩍이므로, 교체 순간 b를 즉시 숨긴다 */
+        setTimeout(function(){
+          a.dataset.src=b.dataset.src; a._drawnSrc=null;
+          b.style.transition="none"; b.style.opacity="0";
+          void b.offsetWidth; b.style.transition="";
+        },390);
+      }else{
+        /* 아직 안 받아진 표정을 페이드인하면 빈 캔버스가 뒤늦게
+           팝인하며 번쩍인다 — 로드된 뒤 한 번에 교체한다 */
+        newImg.onload=function(){
+          if(el.dataset.expr===c.expr){ a.dataset.src=newSrc; a._drawnSrc=null; }
+        };
+      }
+    }
+    if(c.motion && c.motion!=="enter" && c.motion!=="enter-left"){
+      var cls="motion-"+c.motion;
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(function(){ el.classList.remove(cls); },2400);
+    }
+    c.motion=null;
+  });
+  Object.keys(charEls).forEach(function(id){
+    if(!seen[id]){
+      var gone=charEls[id]; delete charEls[id];
+      gone.classList.add("exit");
+      setTimeout(function(){ gone.remove(); },520);
+    }
+  });
+}
+function spawnFx(kind,speaker){
+  var stage=$("stage");
+  var baseX=50;
+  if(speaker){
+    var c=state.stage.filter(function(s){return s.id===speaker})[0];
+    if(c) baseX = c.pos==="far-left"?12 : c.pos==="left"?24 : c.pos==="mid-left"?37 : c.pos==="mid-right"?63 : c.pos==="right"?76 : c.pos==="far-right"?88 : 50;
+  }
+  var n = kind==="hearts"?8:12;
+  for(var i=0;i<n;i++){
+    var el=document.createElement("div");
+    el.className = kind==="hearts"?"heart-pop":"spark-pop";
+    el.textContent = kind==="hearts"?"♥":"✦";
+    el.style.left=(baseX+(Math.random()*16-8))+"%";
+    el.style.top=(38+Math.random()*22)+"%";
+    el.style.fontSize=(15+Math.random()*19)+"px";
+    el.style.animationDelay=(Math.random()*.45)+"s";
+    stage.appendChild(el);
+    (function(e){ setTimeout(function(){ e.remove(); },2600); })(el);
+  }
+}
+function doEffect(effect,speaker){
+  if(effect==="flash"){
+    var f=$("flash"); f.style.opacity=".92";
+    setTimeout(function(){ f.style.opacity="0"; },130);
+  } else if(effect==="hearts"||effect==="sparkle"){
+    spawnFx(effect,speaker);
+  }
+}
+function advance(){
+  if(busy||!state) return;
+  if(state.pendingChoice) return;
+  var step=state.queue.shift();
+  if(!step) return;
+  handleStep(step);
+}
+function handleStep(step){
+  if(step.chapter){
+    busy=true; stopVoice();
+    state.chapter=step.chapter[0]+" "+step.chapter[1];
+    var card=$("chapterCard");
+    card.querySelector(".ch-no").textContent=step.chapter[0];
+    card.querySelector(".ch-name").textContent=step.chapter[1];
+    card.classList.add("show");
+    sfx("chime");
+    setTimeout(function(){
+      card.classList.remove("show"); busy=false; advance();
+    }, skipMode?500:2400);
+    return;
+  }
+  if(step.fade){
+    busy=true;
+    var f=$("fade");
+    if(step.fade==="clear"){
+      f.style.opacity="0";
+      setTimeout(function(){ busy=false; advance(); }, skipMode?60:650);
+    } else {
+      f.className=step.fade==="white"?"white":"";
+      f.style.opacity="1";
+      setTimeout(function(){ busy=false; advance(); }, skipMode?60:950);
+    }
+    return;
+  }
+  if(step.cine!==undefined && !step.text){
+    state.cine=step.cine;
+    document.body.classList.toggle("cine",step.cine);
+    advance(); return;
+  }
+  if(step.bg||step.bgm||step.amb!==undefined||step.warm!==undefined){
+    if(step.bg){ state.bg=step.bg; setBg(step.bg); }
+    if(step.bgm){ state.bgm=step.bgm; startBgm(step.bgm); }
+    if(step.amb!==undefined){ state.amb=step.amb; setAmbient(step.amb); }
+    if(step.warm!==undefined){ state.warm=step.warm; $("warmth").classList.toggle("on",step.warm); }
+    if(step.sfx) sfx(step.sfx);
+    if(!step.text && !step.chars && !step.choice){ advance(); return; }
+  }
+  if(step.chars){
+    state.stage=step.chars.map(function(c){
+      return {id:c[0],pos:c[1],expr:c[2]||"normal",motion:c[3]||null};
+    });
+    renderStage(null);
+    if(!step.text && !step.choice){ advance(); return; }
+  }
+  if(step.unlock){ unlockCG(step.unlock); advance(); return; }
+  if(step.cg){ showEventCg(step.cg); if(!step.text){ advance(); return; } }
+  if(step.cgOff){ showEventCg(null); if(!step.text){ advance(); return; } }
+  if(step.video){ playEventVideo(step.video); return; }
+  if(step.minigame){ startMinigame(step); return; }
+  if(step.episodeEnd){
+    busy=true;
+    toast("에피소드 완료 — 갤러리를 확인해봐");
+    sfx("chime");
+    setTimeout(function(){ busy=false; toTitle(); },1800);
+    return;
+  }
+  if(step.choice){ showChoices(step); return; }
+  if(step.ending){ showEnding(); return; }
+  if(step.effect||step.sfx){
+    if(step.sfx) sfx(step.sfx);
+    if(step.effect) doEffect(step.effect,null);
+    if(!step.text){ advance(); return; }
+  }
+  if(step.text!==undefined){ showLine(step); return; }
+  advance();
+}
+function showLine(step){
+  var who=step.who||null;
+  var text=fmt(step.text);
+  if(who && CHARS[who]){
+    var c=state.stage.filter(function(s){return s.id===who})[0];
+    if(c){
+      if(step.expr) c.expr=step.expr;
+      if(step.motion) c.motion=step.motion;
+    } else {
+      state.stage=[{id:who,pos:"center",expr:step.expr||"normal",motion:step.motion||null}];
+    }
+  }
+  renderStage(who && CHARS[who] ? who : null);
+  if(step.sfx) sfx(step.sfx);
+  if(step.effect) doEffect(step.effect,who);
+  var tag=$("nameTag");
+  if(who && CHARS[who]){
+    tag.textContent=CHARS[who].name;
+    tag.style.background=CHARS[who].color;
+    tag.classList.remove("narrator");
+  } else if(who==="me"){
+    tag.textContent=state.name;
+    tag.style.background="linear-gradient(120deg,#8a7bd8,#6a5acd)";
+    tag.classList.remove("narrator");
+  } else {
+    tag.classList.add("narrator");
+  }
+  var dlg=$("dlgText");
+  dlg.className = who? "" : "narration";
+  state.lastLine={who:who,text:step.text};
+  state.backlog.push({who:who,text:text});
+  if(state.backlog.length>220) state.backlog.shift();
+  lastSnapshot=snapshot();
+  $("btnContinue").disabled=false;
+  /* 타이핑 */
+  if(typing && typing.timer) clearTimeout(typing.timer);
+  var chars=Array.from(text), shown=0;
+  typing={full:text,done:false,voiceDone:false};
+  dlg.textContent="";
+  $("nextMark").classList.remove("show");
+  var baseDelay = skipMode?0:(46-settings.speed*40);
+  function tick(){
+    if(!typing||typing.done) return;
+    if(shown>=chars.length){ finishTyping(); return; }
+    var ch=chars[shown++];
+    dlg.textContent=chars.slice(0,shown).join("");
+    var d=baseDelay;
+    if("。…".indexOf(ch)>=0||ch==="…") d=baseDelay*7;
+    else if(".!?".indexOf(ch)>=0) d=baseDelay*5;
+    else if(",、".indexOf(ch)>=0) d=baseDelay*3;
+    typing.timer=setTimeout(tick,Math.max(0,d));
+  }
+  if(baseDelay<=1){ dlg.textContent=text; finishTyping(); }
+  else tick();
+  /* 목소리 */
+  var vb=$("voiceBtn");
+  if(who && CHARS[who]){
+    lastVoiceLine={who:who,text:step.text};
+    vb.classList.toggle("show",!!VOICE_MAP[who+"|"+step.text]);
+    speak(who,step.text,function(){
+      if(typing) typing.voiceDone=true;
+      maybeAuto();
+    });
+    if(!settings.voice) typing.voiceDone=true;
+  } else {
+    vb.classList.remove("show");
+    typing.voiceDone=true;
+  }
+  if(skipMode) scheduleSkip();
+}
+function finishTyping(){
+  if(!typing) return;
+  typing.done=true;
+  if(typing.timer) clearTimeout(typing.timer);
+  $("dlgText").textContent=typing.full;
+  if(!voicePlaying) $("nextMark").classList.add("show");
+  maybeAuto();
+}
+function maybeAuto(){
+  if(!autoMode||!typing||!typing.done||!typing.voiceDone) return;
+  if(state.pendingChoice||busy) return;
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(function(){
+    if(autoMode&&!state.pendingChoice&&!busy) advance();
+  }, 500+(1-settings.auto)*2600);
+}
+function scheduleSkip(){
+  clearTimeout(skipTimer);
+  skipTimer=setTimeout(function(){
+    if(!skipMode||!state||state.pendingChoice||busy) return;
+    if(typing&&!typing.done) finishTyping();
+    advance();
+  },90);
+}
+function showChoices(step){
+  stopVoice();
+  state.pendingChoice=step;
+  lastSnapshot=snapshot();
+  var box=$("choices");
+  box.innerHTML="";
+  if(step.choiceQ){
+    var q=document.createElement("div");
+    q.className="choice-q"; q.textContent=fmt(step.choiceQ);
+    box.appendChild(q);
+  }
+  step.choice.forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button"; b.className="choice-btn"; b.textContent=fmt(opt.text);
+    b.addEventListener("click",function(){ pickChoice(opt); });
+    box.appendChild(b);
+  });
+  box.classList.add("show");
+  sfx("pop");
+}
+function pickChoice(opt){
+  $("choices").classList.remove("show");
+  state.pendingChoice=null;
+  sfx("pop");
+  state.backlog.push({who:"choice",text:fmt(opt.text)});
+  if(opt.flag) state.flag=opt.flag;
+  if(opt.aff){
+    Object.keys(opt.aff).forEach(function(id){
+      if(typeof state.aff[id]!=="number") state.aff[id]=0;
+      state.aff[id]+=opt.aff[id];
+      toast(CHARS[id].short+"의 호감도가 올랐다 ♥");
+      spawnFx("hearts",id);
+    });
+    renderAffection();
+  }
+  var lines=(opt.lines||[]).slice();
+  state.queue=lines.concat(state.queue);
+  advance();
+}
+function showEnding(){
+  stopVoice(); setAmbient(null);
+  var key=state.flag||"alone";
+  var end=ENDINGS[key];
+  var isTrue = key!=="alone" && state.aff[key]>=10;
+  $("endPortrait").src=end.portrait;
+  $("endPortrait").alt=key!=="alone"?CHARS[key].short:"벚나무 아래";
+  $("endPortrait").style.borderRadius = key==="alone" ? "18px" : "0";
+  document.querySelector("#endingCard .end-label").textContent =
+    key==="alone" ? "NORMAL ENDING" : (isTrue?"TRUE ENDING":"ENDING");
+  $("endTitle").textContent=end.title;
+  $("endText").textContent=fmt(isTrue?end.trueText:end.softText);
+  $("endAff").innerHTML=HEROINE_IDS.map(function(id){
+    return '<div class="aff-chip">'+CHARS[id].short+
+      ' <span class="hearts">'+heartsFor(state.aff[id])+'</span></div>';
+  }).join("");
+  $("endingCard").classList.add("show");
+  $("dialogue").style.display="none";
+  startBgm("title");
+  sfx("chime");
+  spawnFx("hearts",key!=="alone"?key:null);
+  lastSnapshot=null;
+}
+/* ---------- 저장 / 불러오기 ---------- */
+function snapshot(){
+  if(!state) return null;
+  return JSON.parse(JSON.stringify({
+    queue:state.queue, stage:state.stage, bg:state.bg, bgm:state.bgm,
+    amb:state.amb, warm:state.warm, cine:state.cine, cg:state.cg,
+    aff:state.aff, flag:state.flag, name:state.name, backlog:state.backlog,
+    chapter:state.chapter, lastLine:state.lastLine, pendingChoice:state.pendingChoice,
+    unlocked:Object.keys(unlockedCG)
+  }));
+}
+function restore(snap){
+  if(!snap) return;
+  stopVoice();
+  state=Object.assign(newState(),JSON.parse(JSON.stringify(snap)));
+  if(!state.aff) state.aff={};
+  HEROINE_IDS.forEach(function(id){ if(typeof state.aff[id]!=="number") state.aff[id]=0; });
+  (snap.unlocked||[]).forEach(function(id){ unlockedCG[id]=true; });
+  $("playerName").value=state.name;
+  $("titleScreen").classList.add("hide");
+  $("endingCard").classList.remove("show");
+  $("topbar").style.display="flex";
+  $("dialogue").style.display="block";
+  document.body.classList.toggle("cine",!!state.cine);
+  $("warmth").classList.toggle("on",!!state.warm);
+  currentBg=null; setBg(state.bg||"street",true);
+  showEventCg(state.cg||null);
+  if(state.bgm) startBgm(state.bgm);
+  setAmbient(state.amb||null);
+  Object.keys(charEls).forEach(function(id){ charEls[id].remove(); });
+  charEls={};
+  renderStage(null); renderAffection();
+  busy=false;
+  var f=$("fade"); f.style.opacity="0";
+  if(state.pendingChoice){
+    var pc=state.pendingChoice; state.pendingChoice=null;
+    if(state.lastLine) showLineSilent(state.lastLine);
+    showChoices(pc);
+  } else if(state.lastLine){
+    showLineSilent(state.lastLine);
+  } else {
+    advance();
+  }
+  toast("불러왔어 — "+state.chapter);
+}
+function showLineSilent(line){
+  var who=line.who, text=fmt(line.text);
+  var tag=$("nameTag");
+  if(who&&CHARS[who]){
+    tag.textContent=CHARS[who].name; tag.style.background=CHARS[who].color;
+    tag.classList.remove("narrator");
+    renderStage(who);
+    lastVoiceLine={who:who,text:line.text};
+    $("voiceBtn").classList.toggle("show",!!VOICE_MAP[who+"|"+line.text]);
+  } else if(who==="me"){
+    tag.textContent=state.name;
+    tag.style.background="linear-gradient(120deg,#8a7bd8,#6a5acd)";
+    tag.classList.remove("narrator");
+    $("voiceBtn").classList.remove("show");
+  } else {
+    tag.classList.add("narrator");
+    $("voiceBtn").classList.remove("show");
+  }
+  var dlg=$("dlgText");
+  dlg.className=who?"":"narration";
+  dlg.textContent=text;
+  typing={full:text,done:true,voiceDone:true};
+  $("nextMark").classList.add("show");
+}
+function encodeSave(snap){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
+}
+function decodeSave(code){
+  return JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+}
+var saveMode="save";
+function openSaveModal(mode){
+  saveMode=mode;
+  $("saveTitle").textContent=mode==="save"?"저장":"불러오기";
+  var list=$("slotList"); list.innerHTML="";
+  saveSlots.forEach(function(snap,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="slot";
+    var info=snap
+      ? "<b>"+snap.chapter+"</b> · "+snap.name+"<br>"+
+        (snap.lastLine?fmt(snap.lastLine.text).slice(0,42)+"…":"")
+      : "비어 있는 슬롯";
+    b.innerHTML='<span class="slot-no">슬롯 '+(i+1)+'</span><span class="slot-info">'+info+"</span>";
+    b.addEventListener("click",function(){
+      if(saveMode==="save"){
+        if(!state){ toast("게임을 먼저 시작해줘"); return; }
+        saveSlots[i]=snapshot();
+        toast("슬롯 "+(i+1)+"에 저장했어");
+        openSaveModal("save");
+      } else {
+        if(!snap){ toast("비어 있는 슬롯이야"); return; }
+        closeModals(); restore(snap);
+      }
+    });
+    list.appendChild(b);
+  });
+  $("saveModal").classList.add("show");
+}
+function closeModals(){
+  document.querySelectorAll(".modal.show").forEach(function(m){ m.classList.remove("show"); });
+}
+/* ---------- 화면 흐름 ---------- */
+function startGame(){
+  initAudio(); stopVoice();
+  state=newState();
+  lastSnapshot=null;
+  $("titleScreen").classList.add("hide");
+  $("endingCard").classList.remove("show");
+  $("topbar").style.display="flex";
+  $("dialogue").style.display="block";
+  document.body.classList.remove("cine");
+  $("warmth").classList.remove("on");
+  var f=$("fade"); f.style.opacity="0"; f.className="";
+  Object.keys(charEls).forEach(function(id){ charEls[id].remove(); });
+  charEls={}; currentBg=null; busy=false;
+  showEventCg(null);
+  renderAffection();
+  advance();
+}
+function toTitle(){
+  stopVoice(); setAmbient(null);
+  autoMode=false; skipMode=false;
+  $("btnAuto").classList.remove("on"); $("btnSkip").classList.remove("on");
+  document.body.classList.remove("cine");
+  $("warmth").classList.remove("on");
+  var f=$("fade"); f.style.opacity="0";
+  $("endingCard").classList.remove("show");
+  $("choices").classList.remove("show");
+  $("topbar").style.display="none";
+  $("dialogue").style.display="none";
+  $("titleScreen").classList.remove("hide");
+  $("btnContinue").disabled=!lastSnapshot;
+  initAudio(); startBgm("title");
+}
+
+/* ---------- 갤러리 ---------- */
+var CG_LIST=[
+  {id:"cg-haru-cafe",src:IMG_DATA["assets/cg-haru-cafe.webp"],title:"하루 — 카페의 케이크",hint:"하루와 카페 장면"},
+  {id:"cg-rua-street",src:IMG_DATA["assets/cg-rua-street.webp"],title:"루아 — 벚꽃 거리",hint:"루아의 촬영 장면"},
+  {id:"cg-festival-trio",src:IMG_DATA["assets/cg-festival-trio.webp"],title:"축제의 밤, 세 사람",hint:"최종장 축제"},
+  {id:"cg-couple-tree",src:IMG_DATA["assets/cg-couple-tree.webp"],title:"벚나무 아래의 약속",hint:"누군가에게 고백"},
+  {id:"cg-morning",src:IMG_DATA["assets/cg-morning.webp"],title:"내일 아침",hint:"히로인 엔딩"},
+  {id:"cg-haru-night",src:IMG_DATA["assets/cg-haru-night.webp"],title:"하루 — 어른의 밤",hint:"하루 엔딩의 밤"},
+  {id:"cg-seoyeon-night",src:IMG_DATA["assets/cg-seoyeon-night.webp"],title:"서연 — 어른의 밤",hint:"서연 엔딩의 밤"},
+  {id:"cg-rua-night",src:IMG_DATA["assets/cg-rua-night.webp"],title:"루아 — 어른의 밤",hint:"루아 엔딩의 밤"},
+  {id:"cg-haru-expose",src:IMG_DATA["assets/cg-haru-expose.webp"],title:"하루 — 노출의 밤 (19+)",hint:"하루 엔딩의 밤"},
+  {id:"cg-seoyeon-expose",src:IMG_DATA["assets/cg-seoyeon-expose.webp"],title:"서연 — 노출의 밤 (19+)",hint:"서연 엔딩의 밤"},
+  {id:"cg-rua-expose",src:IMG_DATA["assets/cg-rua-expose.webp"],title:"루아 — 노출의 밤 (19+)",hint:"루아 엔딩의 밤"},
+  {id:"cg-haru-swimsuit",src:IMG_DATA["assets/cg-haru-swimsuit.webp"],title:"하루 — 여름 바다의 수영복",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"cg-haru-swimsuit-back",src:IMG_DATA["assets/cg-haru-swimsuit-back.webp"],title:"하루 — 바다로 가는 뒷모습",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"cg-seoyeon-swimsuit",src:IMG_DATA["assets/cg-seoyeon-swimsuit.webp"],title:"서연 — 여름 바다의 수영복",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"cg-seoyeon-swimsuit-back",src:IMG_DATA["assets/cg-seoyeon-swimsuit-back.webp"],title:"서연 — 바다로 가는 뒷모습",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"cg-rua-swimsuit",src:IMG_DATA["assets/cg-rua-swimsuit.webp"],title:"루아 — 여름 바다의 수영복",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"cg-rua-swimsuit-back",src:IMG_DATA["assets/cg-rua-swimsuit-back.webp"],title:"루아 — 바다로 가는 뒷모습",hint:"수영복 에피소드 「여름 바다」"},
+  {id:"bg-street",src:IMG_DATA["assets/bg-street.webp"],title:"배경 — 벚꽃 거리",hint:"제1장"},
+  {id:"bg-studio",src:IMG_DATA["assets/bg-studio.webp"],title:"배경 — 노을의 축제 준비실",hint:"축제 준비실 장면"},
+  {id:"bg-cafe",src:IMG_DATA["assets/bg-cafe.webp"],title:"배경 — 카페",hint:"카페 장면"},
+  {id:"bg-festival",src:IMG_DATA["assets/bg-festival.webp"],title:"배경 — 축제의 밤",hint:"축제 장면"},
+  {id:"bg-park",src:IMG_DATA["assets/bg-park.webp"],title:"배경 — 달빛 공원",hint:"밤 공원 장면"},
+  {id:"bg-room",src:IMG_DATA["assets/bg-room.webp"],title:"배경 — 밤의 방",hint:"밤 실내 장면"},
+  {id:"bg-beach",src:IMG_DATA["assets/bg-beach.webp"],title:"배경 — 여름 바다",hint:"수영복 에피소드 「여름 바다」"}
+];
+var unlockedCG={};
+function unlockCG(id,silent){
+  if(!id||unlockedCG[id]) return;
+  unlockedCG[id]=true;
+  if(!silent) toast("갤러리에 새 CG가 열렸어 ♥");
+}
+/* 성인 장면 미리보기 — 최종장에서 히로인을 선택하면 그날 밤 바로 이어지는 장면.
+   갤러리에서 CG·장면 발췌를 바로 보고, 그 장면부터 플레이할 수 있다 */
+var ADULT_PREVIEW={
+  haru:{cg:IMG_DATA["assets/cg-haru-night.webp"],expose:IMG_DATA["assets/cg-haru-expose.webp"],title:"하루 (38) — 어른의 밤",
+    sub:"연상 선배의 집, 와인은 핑계고",
+    excerpt:["하루의 집 현관문이 닫히자마자, 그녀는 안경을 벗어 탁자에 놓고 내 넥타이를 잡아당겼다. 몇 년을 참은 키스는 서툴지 않았다.",
+      "하루: 「…봐도 돼. 아니, 봐줘. 이 나이에도 떨리는 건 똑같네. 오늘 밤은 선배 말고… 여자로 안아줘.」",
+      "조명을 낮춘 침대 위, 실크 슬립 차림의 하루가 나를 올려다봤다. 안경 없는 눈은 평소보다 훨씬 솔직했고, 그 눈이 '와도 돼'라고 말하고 있었다.",
+      "하루: 「응. 어른끼리 합의한 거야. …들어와. 오늘 밤은 네가 내 내일이야.」",
+      "와인빛 슬립이 허리 아래로 흘러내리며 하루의 맨가슴이 그대로 드러났다. 부끄러움에 뺨을 붉히면서도 그녀는 가리지 않았다."]},
+  seoyeon:{cg:IMG_DATA["assets/cg-seoyeon-night.webp"],expose:IMG_DATA["assets/cg-seoyeon-expose.webp"],title:"서연 (42) — 어른의 밤",
+    sub:"꽃집 주인의 방, 압화 아래의 밤",
+    excerpt:["꽃집 위 작은 방. 벽에는 계절마다 눌러둔 압화가 액자처럼 걸려 있었다. 서연은 긴 머리를 풀어 어깨에 늘어뜨리고, 압화 펜던트를 탁자에 내려놓았다.",
+      "서연: 「…꽃 앞에서는 손이 떨린 적 없는데, 지금은 떨리네요. 그래도 멈추지 마세요. 이 떨림까지, 오늘 밤의 계절이에요.」",
+      "압화로 가득한 벽 아래 침대 가장자리, 실크 슬립 차림의 서연이 긴 머리를 흩뜨린 채 나를 기다리고 있었다.",
+      "서연: 「…네. 저도요. 어른끼리 합의한 밤이에요. 와요. 제일 좋은 계절은 이제부터예요.」",
+      "네이비 슬립이 허리까지 내려가고, 긴 머리카락 사이로 서연의 맨가슴이 드러났다."]},
+  rua:{cg:IMG_DATA["assets/cg-rua-night.webp"],expose:IMG_DATA["assets/cg-rua-expose.webp"],title:"루아 (35) — 어른의 밤",
+    sub:"간호사의 집, 카메라 없는 밤",
+    excerpt:["루아의 집 벽에는 그녀가 찍은 사진들이 가득했다. 그녀는 카메라를 선반에 올려놓고, 처음으로 렌즈 없이 나를 똑바로 봤다.",
+      "루아: 「…오늘은 사진으로 안 남길 거예요. 대신 몸으로 기억해줘요. 저, 생각보다 욕심 많아요.」",
+      "사진으로 가득한 벽 아래 침대 위, 금빛 실크 차림의 루아가 풀린 머리를 흩뜨린 채 나를 올려다봤다.",
+      "루아: 「네, 합의 완료예요. 들어와요. 오늘 밤의 베스트 컷은, 우리 둘만 아는 거예요.」",
+      "금빛 실크가 허리 아래로 미끄러지며 루아의 맨가슴이 그대로 드러났다. 그녀는 가리지 않았다."]}
+};
+var lbPreviewId=null;
+function openAdultPreview(id,variant){
+  var p=ADULT_PREVIEW[id]; if(!p) return;
+  lbPreviewId=id;
+  var isExpose=variant!=="night";
+  $("lbImg").src=isExpose?p.expose:p.cg; $("lbImg").alt=p.title;
+  $("lbCap").textContent=p.title+(isExpose&&p.expose!==p.cg?" · 노출 CG (19+)":"");
+  $("lbText").innerHTML='<div class="lb-when">최종장 「축제의 밤, 어른의 약속」 — 벚나무 아래에서 '+
+    CHARS[id].short+'를 선택하면 그날 밤 바로 이어져 (호감도 조건 없음)</div>'+
+    p.excerpt.map(function(t){ return "<p>"+t+"</p>"; }).join("");
+  $("lbText").classList.add("show");
+  $("lbPlay").classList.add("show");
+  $("lightbox").classList.add("show","preview");
+}
+function playAdultScene(id){
+  var steps=null;
+  STORY.forEach(function(step){
+    if(step.choice) step.choice.forEach(function(opt){
+      if(opt.flag===id) steps=opt.lines;
+    });
+  });
+  if(!steps) return;
+  var start=0;
+  steps.forEach(function(s,i){ if(s.cine===true) start=i; });
+  $("lightbox").classList.remove("show","preview");
+  startReplay(steps.slice(start).concat([{episodeEnd:true}]),
+    CHARS[id].short+" — 어른의 밤 (미리보기)");
+  if(state) state.flag=id;
+}
+function openGallery(){
+  var grid=$("cgGrid");
+  var open=CG_LIST.filter(function(c){return unlockedCG[c.id]}).length;
+  $("galleryCount").textContent="("+open+" / "+CG_LIST.length+")";
+  grid.innerHTML="";
+  CG_LIST.forEach(function(c){
+    var cgMatch=c.id.match(/^cg-(haru|seoyeon|rua)-(night|expose)$/);
+    var nightId=cgMatch?cgMatch[1]:null, cgVariant=cgMatch?cgMatch[2]:null;
+    var isOpen=!!unlockedCG[c.id]||!!nightId;
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="cg-thumb"+(isOpen?"":" locked");
+    b.innerHTML='<img src="'+c.src+'" alt="">'+
+      '<span class="cg-cap">'+(isOpen?c.title+(nightId&&!unlockedCG[c.id]?" · 미리보기":"")
+        :"？？？ — "+c.hint)+"</span>";
+    b.addEventListener("click",function(){
+      if(nightId){ openAdultPreview(nightId,cgVariant); return; }
+      if(!unlockedCG[c.id]){ toast("아직 잠겨 있어 — "+c.hint); return; }
+      lbPreviewId=null;
+      $("lbImg").src=c.src; $("lbImg").alt=c.title; $("lbCap").textContent=c.title;
+      $("lbText").classList.remove("show"); $("lbPlay").classList.remove("show");
+      $("lightbox").classList.remove("preview");
+      $("lightbox").classList.add("show");
+    });
+    grid.appendChild(b);
+  });
+  var btns=$("adultBtns"); btns.innerHTML="";
+  Object.keys(ADULT_PREVIEW).forEach(function(id){
+    var p=ADULT_PREVIEW[id], b=document.createElement("button");
+    b.type="button"; b.className="adult-btn";
+    b.innerHTML=p.title+"<span>"+p.sub+" — CG·장면 일부 바로 보기</span>";
+    b.addEventListener("click",function(){ openAdultPreview(id); });
+    btns.appendChild(b);
+  });
+  $("galleryModal").classList.add("show");
+}
+/* ---------- 회상 · 에피소드 ---------- */
+function startReplay(steps,label){
+  initAudio(); stopVoice(); closeModals();
+  state=newState();
+  state.queue=JSON.parse(JSON.stringify(steps));
+  state.chapter=label;
+  $("titleScreen").classList.add("hide");
+  $("endingCard").classList.remove("show");
+  $("topbar").style.display="flex";
+  $("dialogue").style.display="block";
+  document.body.classList.remove("cine");
+  $("warmth").classList.remove("on");
+  var f=$("fade"); f.style.opacity="0"; f.className="";
+  Object.keys(charEls).forEach(function(id){ charEls[id].remove(); });
+  charEls={}; currentBg=null; busy=false;
+  renderAffection();
+  advance();
+}
+function openRecollect(){
+  var list=$("episodeList"); list.innerHTML="";
+  var chapters=[];
+  STORY.forEach(function(step,i){
+    if(step.chapter) chapters.push({idx:i,no:step.chapter[0],name:step.chapter[1]});
+  });
+  chapters.forEach(function(ch){
+    var b=document.createElement("button");
+    b.type="button"; b.className="ep-btn";
+    b.innerHTML='<span class="ep-tag">본편 회상</span><b>'+ch.no+" — "+ch.name+"</b>"+
+      "<span>이 장부터 다시 플레이해. 선택과 호감도는 처음부터 다시 쌓여.</span>";
+    b.addEventListener("click",function(){
+      startReplay(STORY.slice(ch.idx),ch.no+" "+ch.name);
+    });
+    list.appendChild(b);
+  });
+  EPISODES.forEach(function(ep){
+    var b=document.createElement("button");
+    b.type="button"; b.className="ep-btn";
+    b.innerHTML='<span class="ep-tag">'+ep.tag+"</span><b>"+ep.title+"</b><span>"+ep.desc+"</span>";
+    b.addEventListener("click",function(){ startReplay(ep.steps,ep.title); });
+    list.appendChild(b);
+  });
+  $("recollectModal").classList.add("show");
+}
+/* ---------- 미니게임 ---------- */
+var mgState=null;
+function startMinigame(step){
+  stopVoice();
+  if(skipMode){
+    state.queue=(step.lose||[]).concat(state.queue);
+    advance(); return;
+  }
+  busy=true;
+  mgState={step:step,done:false};
+  $("minigame").classList.add("show");
+  if(step.minigame==="photo") mgPhoto();
+  else if(step.minigame==="piano") mgPiano();
+  else if(step.minigame==="petals") mgPetals();
+  else finishMinigame(false);
+}
+function finishMinigame(win){
+  if(!mgState||mgState.done) return;
+  mgState.done=true;
+  var step=mgState.step;
+  if(mgState.cleanup) mgState.cleanup();
+  setTimeout(function(){
+    $("minigame").classList.remove("show");
+    busy=false;
+    if(win&&step.aff){
+      Object.keys(step.aff).forEach(function(id){
+        if(typeof state.aff[id]!=="number") state.aff[id]=0;
+        state.aff[id]+=step.aff[id];
+      });
+      renderAffection();
+    }
+    state.queue=((win?step.win:step.lose)||[]).concat(state.queue);
+    mgState=null;
+    advance();
+  },650);
+}
+function mgShell(title,desc,bodyHtml){
+  $("mgPanel").innerHTML="<h3>"+title+'</h3><p class="mg-desc">'+desc+"</p>"+
+    '<div class="mg-score" id="mgScore"></div>'+bodyHtml+
+    '<div class="mg-actions" id="mgActions">'+
+    '<button class="mg-btn ghost" id="mgSkip" type="button">건너뛰기</button></div>';
+  $("mgSkip").addEventListener("click",function(){ finishMinigame(false); });
+}
+function mgPhoto(){
+  mgShell("📸 루아의 테스트 촬영",
+    "마커가 분홍 구간에 들어왔을 때 셔터를 눌러줘. 세 번 중 두 번 성공하면 합격이야.",
+    '<div id="photoTrack"><div id="photoZone"></div><div id="photoMarker"></div></div>');
+  var zone=$("photoZone"),marker=$("photoMarker"),score=$("mgScore");
+  var actions=$("mgActions");
+  var btn=document.createElement("button");
+  btn.className="mg-btn"; btn.type="button"; btn.textContent="셔터!";
+  actions.insertBefore(btn,actions.firstChild);
+  var shot=0,hits=0,pos=0,dir=1,raf=null,zoneL=0,zoneW=17,lastT=0,lastMsg="";
+  function newZone(){
+    zoneW=Math.max(11,19-shot*3);
+    zoneL=8+Math.random()*(84-zoneW);
+    zone.style.left=zoneL+"%"; zone.style.width=zoneW+"%";
+    score.textContent=(lastMsg?lastMsg+" · ":"")+"촬영 "+(shot+1)+" / 3 · 성공 "+hits;
+  }
+  newZone();
+  /* 마커 속도: 초당 % 단위 (1차 52%/s, 촬영마다 35%씩 빨라짐).
+     프레임 간격 기반이라 주사율이 달라도 같은 속도로 움직인다 */
+  function loop(t){
+    if(!mgState||mgState.done) return;
+    if(!lastT) lastT=t;
+    var dt=Math.min(50,t-lastT); lastT=t;
+    pos+=dir*52*(1+shot*.35)*dt/1000;
+    if(pos>100){pos=100;dir=-1} if(pos<0){pos=0;dir=1}
+    marker.style.left=pos+"%";
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  mgState.cleanup=function(){ cancelAnimationFrame(raf); };
+  btn.addEventListener("click",function(){
+    if(shot>=3) return;
+    var hit=pos>=zoneL&&pos<=zoneL+zoneW;
+    if(hit){ hits++; sfx("shutter"); spawnFx("sparkle","rua"); lastMsg="찰칵! 성공 ♥"; }
+    else { sfx("thud"); lastMsg="아깝다, 구간 밖이야"; }
+    shot++;
+    if(shot>=3){
+      cancelAnimationFrame(raf);
+      score.textContent=(hit?"찰칵! 성공 ♥ · ":"아깝다… · ")+
+        (hits>=2?"합격! 성공 "+hits+" / 3":"불합격… 성공 "+hits+" / 3");
+      finishMinigame(hits>=2);
+    } else newZone();
+  });
+}
+function mgPiano(){
+  mgShell("🌸 서연의 꽃말 순서 기억하기",
+    "서연이 보여주는 꽃의 순서를 보고, 그대로 골라줘. 두 라운드를 모두 맞히면 성공이야.",
+    '<div class="piano-keys" id="pianoKeys"></div>');
+  var notes=[{n:"벚꽃",m:72},{n:"튤립",m:74},{n:"수선화",m:76},{n:"라벤더",m:79},{n:"장미",m:81}];
+  var wrap=$("pianoKeys"),score=$("mgScore");
+  var keys=notes.map(function(note,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="piano-key"; b.textContent=note.n;
+    b.addEventListener("click",function(){ press(i); });
+    wrap.appendChild(b); return b;
+  });
+  var round=0,seq=[],input=[],accepting=false,timers=[];
+  function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+  mgState.cleanup=function(){ timers.forEach(clearTimeout); };
+  function playSeq(){
+    accepting=false; input=[];
+    seq=[]; var len=4+round;
+    for(var i=0;i<len;i++) seq.push(Math.floor(Math.random()*notes.length));
+    score.textContent="라운드 "+(round+1)+" / 2 · 서연이 꽃을 보여줘…";
+    seq.forEach(function(idx,i){
+      later(function(){
+        keys[idx].classList.add("lit");
+        pianoNote(notes[idx].m,AC?AC.currentTime:0,.16);
+        later(function(){ keys[idx].classList.remove("lit"); },330);
+      },650+i*560);
+    });
+    later(function(){
+      accepting=true;
+      score.textContent="라운드 "+(round+1)+" / 2 · 이제 꽃 순서를 골라봐 ("+seq.length+"송이)";
+    },650+seq.length*560);
+  }
+  function press(i){
+    if(!accepting) return;
+    pianoNote(notes[i].m,AC?AC.currentTime:0,.16);
+    keys[i].classList.add("lit");
+    setTimeout(function(){ keys[i].classList.remove("lit"); },220);
+    if(i!==seq[input.length]){
+      accepting=false;
+      keys[i].classList.add("bad");
+      score.textContent="틀렸어… 꽃다발이 흐트러졌어.";
+      sfx("thud");
+      finishMinigame(false);
+      return;
+    }
+    input.push(i);
+    if(input.length>=seq.length){
+      accepting=false;
+      keys.forEach(function(k){ k.classList.add("good"); });
+      sfx("chime");
+      round++;
+      if(round>=2){
+        score.textContent="완벽해! 두 라운드 모두 성공!";
+        finishMinigame(true);
+      } else {
+        score.textContent="좋아! 다음 라운드…";
+        later(function(){
+          keys.forEach(function(k){ k.classList.remove("good"); });
+          playSeq();
+        },1100);
+      }
+    }
+  }
+  playSeq();
+}
+function mgPetals(){
+  mgShell("🌸 벚꽃잎 잡기",
+    "떨어지는 벚꽃잎을 눌러서 잡아줘. 15초 동안 10장을 잡으면 소원이 이뤄져!",
+    '<div id="petalArea"></div>');
+  var area=$("petalArea"),score=$("mgScore");
+  var caught=0,left=15,spawnTimer=null,countTimer=null;
+  function update(){ score.textContent="잡은 꽃잎 "+caught+" / 10 · 남은 시간 "+left+"초"; }
+  update();
+  function spawn(){
+    if(!mgState||mgState.done) return;
+    var b=document.createElement("button");
+    b.type="button"; b.className="mg-petal"; b.textContent="❀";
+    b.style.left=(Math.random()*88)+"%";
+    b.style.top="0";
+    b.style.animationDuration=(2.4+Math.random()*1.6)+"s";
+    b.setAttribute("aria-label","벚꽃잎 잡기");
+    b.addEventListener("click",function(){
+      caught++; sfx("pop"); update();
+      b.remove();
+      if(caught>=10){
+        score.textContent="10장 잡았다! 소원이 이뤄질 거야!";
+        finishMinigame(true);
+      }
+    });
+    b.addEventListener("animationend",function(){ b.remove(); });
+    area.appendChild(b);
+  }
+  spawn(); spawn(); spawn();
+  spawnTimer=setInterval(spawn,520);
+  countTimer=setInterval(function(){
+    left--; update();
+    if(left<=0){
+      score.textContent="시간 종료 — "+caught+"장 잡았어.";
+      finishMinigame(caught>=10);
+    }
+  },1000);
+  mgState.cleanup=function(){ clearInterval(spawnTimer); clearInterval(countTimer); };
+}
+
+/* ---------- 이벤트 ---------- */
+function bindEvents(){
+  $("dialogue").addEventListener("click",function(){
+    if(document.querySelector(".modal.show")) return;
+    if(state&&state.pendingChoice) return;
+    if(busy) return;
+    initAudio();
+    if(typing&&!typing.done){ finishTyping(); return; }
+    if(voicePlaying) return; /* 음성이 끝까지 재생된 뒤에 넘어간다 */
+    sfx("click"); advance();
+  });
+  $("eventCg").addEventListener("click",function(){ if(videoDone) videoDone(); });
+  $("voiceBtn").addEventListener("click",function(e){
+    e.stopPropagation();
+    if(!lastVoiceLine) return;
+    initAudio();
+    speak(lastVoiceLine.who,lastVoiceLine.text,null);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA") return;
+    if(e.code==="Space"||e.code==="Enter"){
+      e.preventDefault();
+      if(document.querySelector(".modal.show")) return;
+      if(!$("titleScreen").classList.contains("hide")) return;
+      if(state&&state.pendingChoice) return;
+      if(busy) return;
+      if(typing&&!typing.done){ finishTyping(); return; }
+      if(voicePlaying) return;
+      advance();
+    }
+  });
+  $("btnStart").addEventListener("click",function(){ initAudio(); unlockVoice(); sfx("pop"); startGame(); });
+  $("btnContinue").addEventListener("click",function(){
+    if(lastSnapshot){ initAudio(); restore(lastSnapshot); }
+  });
+  $("btnAgain").addEventListener("click",function(){ startGame(); });
+  $("btnEndTitle").addEventListener("click",toTitle);
+  $("btnTitle").addEventListener("click",toTitle);
+  $("btnCast").addEventListener("click",function(){ $("castModal").classList.add("show"); });
+  $("btnGallery").addEventListener("click",openGallery);
+  $("btnRecollect").addEventListener("click",openRecollect);
+  $("btnCompare").addEventListener("click",function(){ $("compareModal").classList.add("show"); });
+  $("lbClose").addEventListener("click",function(){ $("lightbox").classList.remove("show","preview"); });
+  $("lbPlay").addEventListener("click",function(){
+    if(lbPreviewId) playAdultScene(lbPreviewId);
+  });
+  $("lightbox").addEventListener("click",function(e){
+    if(e.target===this) this.classList.remove("show","preview");
+  });
+  $("btnTitleSettings").addEventListener("click",function(){ $("settingsModal").classList.add("show"); });
+  $("btnSettings").addEventListener("click",function(){ $("settingsModal").classList.add("show"); });
+  $("btnSave").addEventListener("click",function(){ openSaveModal("save"); });
+  $("btnLoad").addEventListener("click",function(){ openSaveModal("load"); });
+  $("btnLog").addEventListener("click",function(){
+    var list=$("backlogList");
+    if(!state||!state.backlog.length){
+      list.innerHTML='<div class="bl narr">아직 기록이 없어.</div>';
+    } else {
+      list.innerHTML=state.backlog.map(function(b){
+        if(b.who&&CHARS[b.who])
+          return '<div class="bl"><b style="color:var(--pink2)">'+CHARS[b.who].name+"</b>"+b.text+"</div>";
+        if(b.who==="me")
+          return '<div class="bl"><b style="color:#b3a6e8">'+state.name+"</b>"+b.text+"</div>";
+        if(b.who==="choice")
+          return '<div class="bl"><b style="color:var(--gold)">선택</b>'+b.text+"</div>";
+        return '<div class="bl narr">'+b.text+"</div>";
+      }).join("");
+    }
+    $("logModal").classList.add("show");
+    var box=$("logModal").querySelector(".modal-box");
+    box.scrollTop=box.scrollHeight;
+  });
+  $("btnAuto").addEventListener("click",function(){
+    autoMode=!autoMode;
+    if(autoMode){ skipMode=false; $("btnSkip").classList.remove("on"); }
+    this.classList.toggle("on",autoMode);
+    toast(autoMode?"자동재생 켜짐":"자동재생 꺼짐");
+    maybeAuto();
+  });
+  $("btnSkip").addEventListener("click",function(){
+    skipMode=!skipMode;
+    if(skipMode){ autoMode=false; $("btnAuto").classList.remove("on"); stopVoice(); }
+    this.classList.toggle("on",skipMode);
+    toast(skipMode?"스킵 중 — 선택지에서 멈춰":"스킵 꺼짐");
+    if(skipMode) scheduleSkip();
+  });
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",closeModals);
+  });
+  document.querySelectorAll(".modal").forEach(function(m){
+    m.addEventListener("click",function(e){ if(e.target===m) closeModals(); });
+  });
+  /* 설정 */
+  $("setVoice").addEventListener("click",function(){
+    settings.voice=!settings.voice;
+    this.classList.toggle("on",settings.voice);
+    this.textContent=settings.voice?"켜짐":"꺼짐";
+    if(!settings.voice) stopVoice();
+  });
+  $("setBgm").addEventListener("input",function(){
+    settings.bgm=this.value/100;
+    if(bgmGain) bgmGain.gain.value=settings.bgm*.62;
+  });
+  $("setSfx").addEventListener("input",function(){
+    settings.sfx=this.value/100;
+    if(sfxGain) sfxGain.gain.value=settings.sfx;
+    sfx("pop");
+  });
+  /* 테마 토글: 기본 라이트, 버튼 세 곳(타이틀·상단바·설정) 상태 동기화 */
+  function syncTheme(){
+    var light=document.body.classList.contains("light");
+    document.querySelectorAll(".theme-toggle").forEach(function(b){
+      b.setAttribute("aria-pressed",light?"true":"false");
+      if(b.id==="setTheme"){ b.textContent=light?"라이트":"다크"; b.classList.toggle("on",light); }
+      else b.textContent=light?"🌙 다크":"☀ 라이트";
+    });
+  }
+  document.querySelectorAll(".theme-toggle").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.body.classList.toggle("light");
+      syncTheme(); sfx("click");
+    });
+  });
+  syncTheme();
+  $("setSpeed").addEventListener("input",function(){ settings.speed=this.value/100; });
+  $("setAuto").addEventListener("input",function(){ settings.auto=this.value/100; });
+  /* 저장 코드 */
+  $("btnCopyCode").addEventListener("click",function(){
+    if(!state){ toast("게임을 먼저 시작해줘"); return; }
+    var code=encodeSave(snapshot());
+    $("saveCode").value=code;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(
+        function(){ toast("저장 코드를 복사했어"); },
+        function(){ toast("코드를 직접 복사해줘"); });
+    } else toast("코드를 직접 복사해줘");
+  });
+  $("btnImportCode").addEventListener("click",function(){
+    try{
+      var snap=decodeSave($("saveCode").value);
+      if(!snap||!snap.queue) throw new Error("bad");
+      closeModals(); initAudio(); restore(snap);
+    }catch(e){ toast("코드가 올바르지 않아"); }
+  });
+  /* 첫 터치에서 오디오 시작 + 타이틀 곡 */
+  document.addEventListener("pointerdown",function once(){
+    initAudio(); unlockVoice();
+    if(!$("titleScreen").classList.contains("hide")&&!bgmMood) startBgm("title");
+  },{once:true});
+}
+function buildCast(){
+  $("castCards").innerHTML=Object.keys(CHARS).map(function(id){
+    var c=CHARS[id];
+    return '<div class="char-card"><img src="'+spriteSrc(id,"normal")+'" alt="'+c.short+'">'+
+      "<h4>"+c.name+'</h4><div class="cv">'+(c.support?"조연 · ":"히로인 · ")+c.cv+"</div><p>"+c.desc+"</p></div>";
+  }).join("");
+}
+function preload(){
+  var srcs=[];
+  Object.keys(BG_SRC).forEach(function(k){ srcs.push(BG_SRC[k]); });
+  Object.keys(CHARS).forEach(function(id){
+    CHARS[id].exprs.forEach(function(e){ srcs.push(spriteSrc(id,e)); });
+  });
+  var done=0;
+  srcs.forEach(function(src){
+    var img=new Image();
+    img.onload=img.onerror=function(){
+      if(++done>=srcs.length) $("loading").classList.add("hide");
+    };
+    img.src=src;
+  });
+  setTimeout(function(){ $("loading").classList.add("hide"); },3500);
+}
+/* 마우스 패럴랙스: 배경과 캐릭터가 반대로 살짝 움직인다 */
+(function(){
+  var tx=0,cx=0;
+  document.addEventListener("pointermove",function(e){
+    tx=(e.clientX/window.innerWidth-.5)*2;
+  });
+  var lastPx=null;
+  (function loop(){
+    cx+=(tx-cx)*.045;
+    if(Math.abs(tx-cx)<.001) cx=tx;
+    var v=cx.toFixed(3);
+    if(v!==lastPx){ lastPx=v; document.getElementById("stage").style.setProperty("--px",v); }
+    requestAnimationFrame(loop);
+  })();
+})();
+bindEvents();
+buildCast();
+requestAnimationFrame(meshLoop);
+preload();
+</script>
+<script>document.querySelectorAll("[data-img]").forEach(function(el){el.src=IMG_DATA[el.getAttribute("data-img")]||"";});</script>
+</body>
+</html>
