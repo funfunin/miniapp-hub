@@ -232,7 +232,7 @@ window.Module = window.Module || {};
     show('게임 불러오는 중… (처음엔 시간이 걸려요)');
     const [wasm,data,game,pre] = await Promise.all([
       load(['wasm.0.txt','wasm.1.txt','wasm.2.txt']), load(['data.0.txt','data.1.txt','data.2.txt']),
-      load(['game.0.txt?v=2','game.1.txt?v=2','game.2.txt?v=2','game.3.txt?v=2','game.4.txt?v=2','game.5.txt?v=2']), load(['presplash.0.txt'])]);
+      load(['game.0.txt?v=3','game.1.txt?v=3','game.2.txt?v=3','game.3.txt?v=3','game.4.txt?v=3','game.5.txt?v=3']), load(['presplash.0.txt'])]);
     const urls={'renpy.wasm':URL.createObjectURL(wasm),'renpy.data':URL.createObjectURL(data)};
     window.Module.locateFile = p => urls[p] || p;
     window.gameZipURL = URL.createObjectURL(game);
